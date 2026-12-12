@@ -4,14 +4,27 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.5-green.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](package.json)
 
 作者：[FelixSun](https://github.com/FelixRaySun)
 
 DSH 只有归档：归档只是往一个 id 数组里加一项，日志文件一个字节都不动。想真正释放磁盘、抹掉历史，官方目前没给功能。这个插件补上这一层，而且**不需要退出应用、不需要手改 `workspace.json`**。
 
-![会话清理页面](docs/images/overview.jpg)
+![会话清理页面](docs/images/hero.jpg)
 
-<sub>会话列表：每个会话的日志大小、投影缓存大小、所属工作区与状态；顶部是五项总量指标。</sub>
+<sub>完整界面：六张指标卡（回收站与孤儿残留可点击进入弹窗）、会话状态与空间分析两张分布图、右侧活跃度热力图，以及带筛选、搜索与行内操作的会话表。</sub>
+
+---
+
+## 目录
+
+- [为什么不用手改 `workspace.json`](#为什么不用手改-workspacejson)
+- [一次删除做了什么](#一次删除做了什么)
+- [界面功能](#界面功能)
+- [安装](#安装)
+- [接口](#接口)
+- [支持范围与已知限制](#支持范围与已知限制)
+- [友好链接](#友好链接)
 
 ---
 
@@ -28,107 +41,172 @@ DSH 只有归档：归档只是往一个 id 数组里加一项，日志文件一
 | 步骤 | 动作 | 为什么 |
 |---|---|---|
 | 1 | **预检** | 拒绝还有运行中轮次 / 子代理 / 后台任务 / 定时任务的会话 |
-| 2 | **记账** | 在回收站写 `manifest.json`，记下 id、原路径、工作区、大小、标题 |
+| 2 | **记录** | 在回收站写 `manifest.json`，记下 id、原路径、工作区、大小、标题 |
 | 3 | **解绑** | 取消归档，再从所属工作区 `detachSession`。走 API，实时广播 |
-| 4 | **搬走** | 同卷 `rename` 到回收站。原子、瞬时、不拷贝 |
+| 4 | **移动** | 同卷 `rename` 到回收站。原子、瞬时、不拷贝 |
 | 5 | **清缓存** | 删掉该会话的投影缓存文档。派生数据，删失败只记警告 |
 | 6 | **广播** | `api-session/removed`，客户端立刻丢行 |
 | 7 | **报告** | 逐条结果与释放字节数 |
 
 **为什么必须同时动注册表和文件**：侧栏的行来自「live 会话 ∪ 持久化 listing」，`workspace.json` 的 `sessionIds` 只决定归到哪个工作区。只解绑不删文件，行会掉进「未分组」还在侧栏；只删文件不解绑，留下点开报 `session/not-found` 的空行。
 
----
+### 可删性判据：看活动，不看 `live`
 
-## 「能不能删」的判据
+DSH **从不驱逐**打开过的会话（归档也不驱逐），所以 `ctx.sessions.list()` 里长期躺着所有历史会话。实测中一台机器上的会话全部 `live: true`——按 `live` 判断等于插件失效。
 
-**不看 `live`，只看有没有真的在跑。**
-
-这是实测结论。DSH 从不驱逐打开过的会话——归档也不驱逐——所以 `ctx.sessions.list()` 里长期躺着所有你打开过的会话。在一台有 4 个历史会话的机器上，4 个全部 `live: true`。按「live 即拒绝」处理的话，这个插件几乎删不掉任何东西。
-
-真正的判据是 `ctx.waterfall('workspace/session-activity')`：组合里的提供者会报告这个会话上还有没有运行中的轮次、子代理、后台任务或定时任务。
-
-| 页面标签 | 含义 | 可删 |
-|---|---|---|
-| 有任务 | 有运行中的轮次 / 子代理 / 后台任务 / 定时任务 | 否 |
-| 已归档 | 在归档集合里 | 是 |
-| 空闲驻留 | 还在内存里，但没在工作 | 是 |
-| 可删除 | 不在内存里 | 是 |
+正确判据是 `ctx.waterfall('workspace/session-activity')`：报告有没有运行中的 turn / subagent / job / schedule。
 
 ---
 
-## 功能
+## 界面功能
 
-### 会话列表
+### 页头
 
-- 标题（取自投影缓存，回落到目录名）、cwd、所属工作区
-- **日志大小** 与 **投影缓存大小** 分列显示，一眼看出谁占地方
-- 状态标签：可删除 / 空闲驻留 / 已归档 / 有任务
-- 批量勾选；不可删的会话勾选框直接禁用，不是点了才报错
-- 顶部五个指标：会话数、日志占用、投影缓存、现在可回收、回收站
+```
+会话清理  [⚙ 插件设置] [⟳ 重新扫描 刚刚]  ────  [2026-11-13 → 2026-12-12 ⌄] [今天|近7天|近30天]
+```
 
-### 孤儿清理
+- **插件设置** —— 配置项 + 关于（版本 / 作者 / 协议 / DSH 支持范围）
+- **重新扫描** —— 触发全量盘点
+- **日期范围** —— 双端点日历，选中区间实时过滤
 
-| 类型 | 说明 |
+| 插件设置 | 日期范围 |
 |---|---|
-| **孤儿日志目录** | 磁盘上有、注册表里没有。它们本来就不出现在侧栏，删掉不会留下报错的行。同样先进回收站 |
-| **孤儿投影缓存** | 没有对应日志的派生数据。缓存过期只会让回放慢一点，不会算错，所以直接删，不备份 |
+| ![](docs/images/settings.png) | ![](docs/images/date-range.png) |
 
-### 回收站
+### 指标与图表
 
-删掉的日志不会立刻消失，默认保留 **7 天**（`retentionDays` 可配）。
+六张指标卡（2×3）：
 
-- **还原** — 日志 `rename` 回原位，再 `attachSession` 挂回工作区。工作区目录已不存在时落到「未分组」，不算失败
-- **永久删除** — 只在保留期过后才可用，必须显式点名那一批
+| 卡片 | 说明 |
+|---|---|
+| 会话数 | 可删除 N · 已归档 N |
+| 磁盘占用 | 日志总量 |
+| **回收站** | 入口 · 点击打开汇总弹窗 |
+| **孤儿残留** | 入口 · 点击打开汇总弹窗 |
+| 平均每会话 | (日志 + 缓存) ÷ 会话数 |
+| 实际占用 | 日志 + 缓存 + 回收站（去掉可回收的孤儿） |
 
-![孤儿清理与回收站](docs/images/trash-and-orphans.jpg)
+右侧两张分布图：
 
-<sub>页面下半部分：孤儿日志目录、孤儿投影缓存，以及带剩余天数的回收站批次——每批可以单独还原或永久删除。</sub>
+- **会话状态**（饼图）—— 可删除 / 已归档 / 有任务 / 空闲驻留 / 未落盘
+- **空间分析**（环形图）—— 会话日志 / 投影缓存 / 回收站 / 孤儿残留
+
+图例可点击筛选会话表。
+
+### 活跃度热力图
+
+GitHub 贡献图样式，16 周 × 7 天，三种模式：
+
+| 模式 | 数据源 |
+|---|---|
+| 按日期 | 日志 mtime 聚合，点击某天可筛选 |
+| 会话 | 同上的总量视角 |
+| 回收站 | manifest `createdAt`，每日删除量 |
+
+### 会话表
+
+![会话表](docs/images/session-table.png)
+
+七列：勾选 / 标题 / 工作区 / 大小 / 状态 / 最近活动 / 操作
+
+- 状态筛选（全部 / 可删除 / 已归档 / 有任务）
+- 实时搜索标题与路径
+- 点标题列排序
+- 分页，默认 10 条（设置里可改 5 / 20 / 50）
+- **行内操作按状态变化**：可删除 → 回收 / 删除；已归档 → 删除 / 取消归档；有任务 → 停止 / 删除（禁用）
+
+### 弹窗
+
+孤儿残留与回收站都是**只显示汇总**，不展明细：
+
+![回收站弹窗](docs/images/trash.png)
+
+直接删除有独立确认框，含警示文案与待删对象。
 
 ---
 
 ## 安装
 
-### 方式一：从本地目录安装（推荐）
+### 从发布包
 
 ```bash
-git clone <this-repo> ~/Workspace/DSHWork/dsh-session-cleanup
+tar -xzf dsh-session-cleanup-1.1.0.tar.gz -C ~/plugins/
 ```
 
-在 DSH 里打开 **插件 → 添加插件**，填入该目录的绝对路径，选择安装，然后 **立即启用**。
+然后在 **DSH → 插件 → 从本地目录安装** 里选择 `~/plugins/dsh-session-cleanup-1.1.0`。
 
-启用后左侧图标栏会出现「会话清理」，点开即用。首次加载若图标未出现，`Cmd+Shift+R` 硬刷新一次。
-
-### 方式二：命令行
+### 从源码
 
 ```bash
-dsh plugin --profile desktop add ~/Workspace/DSHWork/dsh-session-cleanup
+git clone https://github.com/FelixRaySun/dsh-session-cleanup.git
+cd dsh-session-cleanup
 ```
 
-> **Desktop 用户注意**：`dsh plugin --profile desktop` 要求 profile 已被应用初始化过，并且**必须先完整退出 DSH**（`Cmd+Q`，不是关窗口）再执行，否则会因文件锁失败。装完重新打开应用即可。
+同上，在 **DSH → 插件 → 从本地目录安装** 里选择克隆下来的目录。
 
-### 卸载
-
-插件管理页里关掉开关，或：
-
-```bash
-dsh plugin --profile desktop remove dsh-session-cleanup
-```
-
-卸载不会动你的会话数据，也不会删回收站里已有的备份。
+安装后侧栏出现「会话清理」入口。
 
 ---
 
-## 配置
+## 接口
 
-在 profile 的 `cordis.patch.yml` 里改：
+所有数据来自一个端点：
 
-```yaml
-- insert:
-    - id: dsh-session-cleanup
-      name: dsh-session-cleanup
-      config:
-        retentionDays: 7   # 回收站保留天数，0 表示随时可永久删除
 ```
+GET /api/dsh-session-cleanup/inventory
+```
+
+返回：
+
+```jsonc
+{
+  "ok": true,
+  "home": "/Users/you/.dsh",
+  "plugin": { "name", "version", "author", "license", "repository", "dshMinimum", "dshTested" },
+  "retentionDays": 7,
+  "sessions": [ { "id", "title", "bytes", "cacheBytes", "workspaceTitle", "archived", "live",
+                  "activity", "deletable", "blocked", "updatedAt", "createdAt" } ],
+  "orphans": [ { "id", "dir", "bytes", "cacheBytes" } ],
+  "orphanCaches": [ { "id", "path", "bytes" } ],
+  "trash": [ { "stamp", "createdAt", "bytes", "purgeable", "remainingDays", "entries" } ],
+  "activity":      { "days": [ { "date": "2026-12-12", "sessions": 3 } ] },
+  "trashActivity": { "days": [ { "date": "2026-12-12", "sessions": 0 } ] },
+  "totals": {
+    "sessionBytes", "sessionCacheBytes", "orphanBytes", "orphanCacheBytes",
+    "trashBytes", "reclaimable", "averageSessionBytes", "actualBytes"
+  }
+}
+```
+
+写操作（均要求 `content-type: application/json` 且同源）：
+
+| 端点 | 作用 |
+|---|---|
+| `POST /delete` | 移到回收站，body `{ ids: [] }` |
+| `POST /restore` | 从回收站还原 |
+| `POST /sweep` | 清理孤儿 |
+| `POST /empty-trash` | 永久删除到期批次，body `{ stamps: [] }` |
+
+---
+
+## 支持范围与已知限制
+
+| 项 | 值 |
+|---|---|
+| DSH | **≥ 0.2.2-rc.5，< 0.3.0** |
+| 已验证 | 0.2.2-rc.5 |
+| 平台 | Web（macOS 实测） |
+| 依赖的宿主能力 | `workspaceRegistry` · `sessionPersistence` · `sessions` · `waterfall('workspace/session-activity')` · `webServer.register` |
+
+> **不提供 GitHub 版本检查。**
+>
+> 1.0.x 尝试加这个功能时，只要新增该接口，`inventory` 在 gzip 编码下就会被连接重置（`Empty reply from server`）。试过全局 `fetch`、`node:https`、独立 exact 路由、常量返回，全部复现；回退后立即恢复正常。原因未定位，本版放弃。
+
+其他限制：
+
+- 跨页全选未实现（Host 不提供完整 id 集合，只能选当前页）
+- 深色模式未实测（色值取自主题 token，理论上自动跟随）
 
 ---
 
@@ -136,110 +214,23 @@ dsh plugin --profile desktop remove dsh-session-cleanup
 
 | 内容 | 路径 |
 |---|---|
-| 会话日志 | `<DSH_HOME>/sessions/<工作区编码>/<会话 id>/` |
-| 投影缓存 | `<DSH_HOME>/storages/session_projcache/sessions/<会话 id>.json` |
-| 回收站 | `<DSH_HOME>/trash/dsh-session-cleanup/<时间戳>/` |
+| 会话日志 | `~/.dsh/sessions/<project>/<session-id>/` |
+| 投影缓存 | `~/.dsh/storages/session-projection/` |
+| 回收站 | `~/.dsh/trash/dsh-session-cleanup/<stamp>/` |
+| 工作区注册表 | `~/.dsh/storages/workspace.json` |
 
-`<DSH_HOME>` 默认是 `~/.dsh`，可用 `DSH_HOME` 覆盖。
-
----
-
-## 本地 HTTP 接口
-
-Host 侧在 `/api/dsh-session-cleanup` 下注册五个方法，全部同源校验；POST 只接受 `application/json`。
-
-| 方法 | 路径 | 作用 |
-|---|---|---|
-| `GET` | `/inventory` | 盘点：会话、孤儿目录、孤儿缓存、回收站、总计 |
-| `POST` | `/delete` | `{"ids":[...]}` 删除指定会话 |
-| `POST` | `/sweep` | 清理全部孤儿目录与孤儿缓存 |
-| `POST` | `/restore` | `{"ids":[...]}` 从回收站还原 |
-| `POST` | `/empty-trash` | `{"stamps":[...]}` 永久删除指定批次 |
+回收站保留 7 天（可在设置里改）。`manifest.json` 记录每个批次的原始路径与工作区，还原即按原路放回。
 
 ---
 
-## 安全边界
+## 友好链接
 
-- **不碰** `~/.dsh/profiles`（插件与凭据）、`settings`、`~/.dsh/attachments`
-- **不手写** `workspace.json`；注册表只通过官方 API 修改
-- **只 rename 不 rm**；真删只发生在 `empty-trash`，且必须显式点名时间戳、必须已过保留期
-- **不自动停会话**：运行中的会话直接拒绝。删除是不可逆的权威操作，需要人确认
-- 回收站目录用非递归 `mkdir` 独占分配，同一秒内多次操作追加 `-1`、`-2` 后缀——否则会撞名并覆盖前一批的 `manifest.json`，导致那批永久失去还原能力
+- 相关问题与手工流程：[DeepSeek Harness 会话历史清理](https://github.com/FelixRaySun/dsh-session-cleanup/blob/main/docs/DETAIL.md)
+- 更新日志：[RELEASE-v1.1.0.md](docs/RELEASE-v1.1.0.md)
+- 设计取舍：[docs/DETAIL.md](docs/DETAIL.md)
 
 ---
 
-## 实测记录
+## License
 
-在 DSH `0.2.2-rc.5` / macOS 上跑过真实数据，不是推演：
-
-| 验证项 | 结果 |
-|---|---|
-| 孤儿缓存清理 | 8 个 → 0，投影缓存目录 768 KB → 500 KB |
-| 真实删除一个会话 | 日志进回收站，`workspace.json` 里彻底消失（不在任何工作区，也不在归档集合） |
-| 还原 | 日志归位、工作区挂回、回收站自动清空 |
-| 数据完整性 | 还原前后均为 30,694 字节，完全一致 |
-| 保留期保护 | 7 天内 `empty-trash` 返回 `too-young` |
-| 界面闭环 | 勾选 → 确认框 → 删除 → 提示条 → 回收站 → 还原 → 侧栏恢复 |
-| 误删恢复 | 两批误删全部无损还原（47,036 / 30,694 字节精确一致） |
-
-顺带确认一个安全前提：JSONL 后端的 append 走 `open(path, 'a')` 而不是长期持有 fd，所以日志目录被移走后，目录不存在会报 ENOENT，不会静默重建文件。
-
----
-
-## 两个实现上的坑
-
-写 DSH 插件时如果也碰到，可以省点时间：
-
-**`api-session/removed` 不等于「日志删掉了」。** 它的语义是「Agent 被释放」，只清 Client 侧缓存，不驱逐 Host 的会话对象。删完之后 `ctx.sessions.list()` 仍会返回那个会话，`sessionPersistence.stat()` 却已经没有它。插件用日志目录是否存在来区分「新建未落盘」和「已删除的内存残留」。
-
-**locale 服务晚于插件就绪。** Client 侧在 `apply()` 里直接 `ctx.get('locale')` 拿到的是 `undefined`，界面文案会安静地回落成英文，不报错。正确做法是先试一次，拿不到就 `ctx.inject(['locale'], ...)` 等它。
-
----
-
-## 限制
-
-- 附件库 `~/.dsh/attachments` 是内容寻址、没有引用计数的，删会话不会回收它。留待后续版本
-- 删掉一个驻留但空闲的会话后，Host 内存里的对象要等进程重启才消失。这期间它不出现在侧栏（日志已不在），也不出现在插件列表（已排除），属于无害残留
-- 只支持当前会话格式 v4；更早格式需要 DSH 自己先完成迁移
-
----
-
-## 兼容性
-
-| 项 | 值 |
-|---|---|
-| DSH | `>=0.2.2-rc.5 <0.3.0-0` |
-| 平台 | macOS / Linux / Windows（Desktop 与 Web 均可） |
-| 依赖 | 无。纯 ESM，无构建步骤，无第三方包 |
-
-用到的 Host 服务：`webServer`、`sessions`、`workspaceRegistry`、`sessionPersistence`。Client 侧只用 `slots` 与 `locale`。
-
----
-
-## 许可证
-
-[Apache License 2.0](LICENSE)
-
-```
-Copyright 2026 FelixSun
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
-
----
-
-## 作者
-
-**FelixSun**
-
-如果这个插件帮你省了事，欢迎提 Issue 或 PR。
+[Apache-2.0](LICENSE)
