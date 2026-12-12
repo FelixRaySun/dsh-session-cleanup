@@ -540,6 +540,7 @@ export function apply(ctx, config = {}) {
     kind: 'prefix',
     path: ROUTE,
     handler: async (req, res) => {
+      if (rejectedByConnection(ctx, req, res)) return
       const url = new URL(req.url ?? '/', 'http://dsh.internal')
       const method = url.pathname.startsWith(`${ROUTE}/`) ? url.pathname.slice(ROUTE.length + 1) : ''
       try {
@@ -1043,6 +1044,39 @@ async function readJsonBody(req) {
  * @param {any} payload - 载荷。
  * @returns {void}
  */
+
+/**
+ * 回答一个未通过信任/鉴权检查的请求；被拒绝时返回 true。
+ *
+ * 走 ctx.connection.requestRejection(req)：
+ *   · 403 —— 来源不可信（Host/Origin 栅栏）
+ *   · 401 —— 没有已认证的浏览器 Peer
+ *   · undefined —— 放行
+ *
+ * 不加这一层，DSH 0.2.2 及以下的宿主允许浏览器页面直接访问
+ * webServer.register 注册的路由（见 awesome-dsh-plugin#18512）。
+ *
+ * @param {any} ctx - 插件上下文。
+ * @param {any} req - 请求。
+ * @param {any} res - 响应。
+ * @returns {boolean} 是否已被拒绝。
+ */
+function rejectedByConnection(ctx, req, res) {
+  let rejection
+  try {
+    const connection = typeof ctx.get === 'function' ? ctx.get('connection') : undefined
+    if (connection === undefined) return false        // 宿主没有该服务：放行，保持兼容
+    if (typeof connection.requestRejection !== 'function') return false
+    rejection = connection.requestRejection(req)
+  } catch {
+    return false                                      // 服务不可用时不要让插件整体失败
+  }
+  if (rejection === undefined) return false
+  res.statusCode = rejection
+  res.end()
+  return true
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload)
   res.statusCode = status
