@@ -1474,30 +1474,6 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
       return null
     }
 
-    /* -------------------------------------------------------------- 图标 */
-
-    function CleanupIcon(props) {
-      const size = props && typeof props.size === 'number' ? props.size : 20
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
-        stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
-        'aria-hidden': true, style: { display: 'block' },
-      },
-      h('path', { d: 'M4 7h16' }),
-      h('path', { d: 'M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7' }),
-      h('path', { d: 'M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7' }),
-      h('path', { d: 'M10.4 10.6v5.4' }),
-      h('path', { d: 'M13.6 10.6v5.4' }))
-    }
-
-    function RefreshIcon() {
-      return h('svg', {
-        viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8,
-        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
-      },
-      h('path', { d: 'M20 12a8 8 0 1 1-2.6-5.9' }),
-      h('path', { d: 'M20 4.5V9h-4.5' }))
-    }
 
     function GearIcon() {
       return h('svg', {
