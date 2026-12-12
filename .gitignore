@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+
+# 打包产物：只保留压缩包，解压目录不入库
+dist/*/

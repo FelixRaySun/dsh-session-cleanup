@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话清理 · 原型 v2</title>
+<style>
+/* ===========================================================================
+   设计令牌
+   浅色值取自 DSH design-platform.css（neutral-bluish / red-600 / green-500 / amber-500）。
+   在 DSH 内运行时，下面的 --dsw-alias-* 会被宿主主题覆盖，自动跟随深色模式。
+   =========================================================================== */
+:root{
+  --dsw-alias-label-primary: rgb(15,17,21);
+  --dsw-alias-label-secondary: rgb(97,102,107);
+  --dsw-alias-label-tertiary: rgb(129,133,140);
+  --dsw-alias-bg-base: rgb(255,255,255);
+  --dsw-alias-bg-layer-1: rgb(255,255,255);
+  --dsw-alias-bg-layer-2: rgb(249,250,251);
+  /* 画布底色：参考图用的就是这一层浅灰，卡片才是白 —— 这是凸显的根源 */
+  --dsw-static-neutral-bluish-75: rgb(241,243,245);
+  --dsw-alias-border-l1: rgba(0,0,0,.04);
+  --dsw-alias-border-l2: rgba(0,0,0,.10);
+  --dsw-alias-state-error-primary: rgb(236,19,19);
+  --dsw-alias-state-success-primary: rgb(34,197,94);
+  --dsw-alias-state-warn-primary: rgb(245,158,11);
+  --dsw-alias-brand-primary: rgb(15,17,21);
+}
+
+/* 语义色板：只在本原型内派生，全部基于上面的 alias token */
+.sc2{
+  /* 字体栈：优先宿主变量，回落系统 UI 字体；等宽部分单独给 code token */
+  font-family: var(--dsw-font-family-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif);
+  --ink: var(--dsw-alias-label-primary);
+  --muted: var(--dsw-alias-label-secondary);
+  --faint: var(--dsw-alias-label-tertiary);
+  /* 画布用浅灰，卡片用纯白：靠明度差把卡片托起来，而不是靠边框 */
+  --page: var(--dsw-static-neutral-bluish-75);
+  --card: var(--dsw-alias-bg-layer-1);
+  --sunk: var(--dsw-static-neutral-bluish-75);
+  --line: var(--dsw-alias-border-l2);
+  --hair: var(--dsw-alias-border-l1);
+
+  --accent: rgb(37,99,235);          /* 唯一强调色：可交互 / 进度 */
+  --danger: var(--dsw-alias-state-error-primary);
+  --ok: var(--dsw-alias-state-success-primary);
+  --warn: var(--dsw-alias-state-warn-primary);
+
+  /* 状态色：与标签同一套，饼图和图例共用 */
+  --sc-ok: var(--ok);
+  --sc-warn: var(--warn);
+  --sc-danger: var(--danger);
+  --sc-accent: var(--accent);
+  --sc-faint: var(--faint);
+  --hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --press: color-mix(in srgb, var(--ink) 9%, transparent);
+  --tint-accent: color-mix(in srgb, var(--accent) 10%, transparent);
+  --tint-danger: color-mix(in srgb, var(--danger) 9%, transparent);
+  --tint-ok: color-mix(in srgb, var(--ok) 12%, transparent);
+  --tint-warn: color-mix(in srgb, var(--warn) 14%, transparent);
+
+  --r-card: 14px;
+  --r-ctl: 9px;
+  --r-pill: 999px;
+
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: var(--page);
+}
+.sc2 *,.sc2 *::before,.sc2 *::after{box-sizing:border-box}
+.sc2 button{font-family:inherit;font-size:inherit}
+.sc2 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---------------------------------------------------------------- 页头 */
+.sc2-page{max-width:1180px;margin:0 auto;padding:26px 30px 60px;display:flex;flex-direction:column;gap:16px}
+
+.sc2-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sc2-title{font-size:19px;font-weight:650;letter-spacing:-.012em;margin:0}
+.sc2-badge{
+  display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-pill);
+  font-size:11.5px;font-weight:560;color:var(--muted);background:var(--sunk);
+  border:1px solid var(--hair);
+}
+
+/* ---------------------------------------------------- 胶囊控件（页头工具条）
+   规格取自 dsh-context：border-radius 999px、1px 细边框、bg-layer-1 底、
+   文字 label-secondary；强调值用 label-primary，警示值用 warn。            */
+.sc2-pill{
+  appearance:none;font-family:inherit;
+  height:30px;display:inline-flex;align-items:center;gap:6px;
+  padding:0 12px;border-radius:var(--r-pill);
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  box-shadow:0 1px 3px rgba(16,24,40,.06);
+  font-size:12.5px;font-weight:520;white-space:nowrap;cursor:pointer;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.sc2-pill:hover{background:var(--hover);color:var(--ink)}
+.sc2-pill:active{background:var(--press)}
+.sc2-pill:disabled{opacity:.45;cursor:not-allowed}
+.sc2-pill svg{width:14px;height:14px;display:block;flex:0 0 auto}
+.sc2-pill kbd{
+  font:inherit;font-size:10.5px;font-weight:560;line-height:1;
+  padding:2px 5px;border-radius:5px;color:var(--faint);
+  background:var(--sunk);border:1px solid var(--hair);
+}
+.sc2-pill--static{cursor:default}
+.sc2-pill--static:hover{background:var(--card);color:var(--muted)}
+/* 强调数值：账号余额这类需要被一眼看到、但不该抢标题的东西 */
+.sc2-pill-v{color:var(--ink);font-weight:620;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* 可展开：右侧带小箭头 */
+.sc2-pill--menu::after{
+  content:"";width:6px;height:6px;margin-left:1px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg) translateY(-1px);opacity:.65;
+}
+/* 有新版本：整颗换成警示色，不靠小红点 */
+.sc2-pill--accent{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--tint-accent)}
+.sc2-pill--accent:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.sc2-pill--warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 42%,var(--line));background:var(--tint-warn)}
+.sc2-pill--warn:hover{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.sc2-pill--solid{background:var(--ink);border-color:transparent;color:var(--page);font-weight:590}
+.sc2-pill--solid:hover{background:var(--ink);color:var(--page);filter:brightness(1.12)}
+.sc2-pill--danger{background:var(--danger);border-color:transparent;color:#fff;font-weight:590}
+.sc2-pill--danger:hover{background:var(--danger);color:#fff;filter:brightness(1.08)}
+.sc2-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.sc2-spacer{margin-left:auto}
+.sc2-actions{display:flex;align-items:center;gap:8px}
+
+.sc2-btn{
+  appearance:none;height:32px;display:inline-flex;align-items:center;gap:6px;
+  padding:0 12px;border-radius:var(--r-ctl);
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:12.5px;font-weight:530;cursor:pointer;white-space:nowrap;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.sc2-btn:hover{background:var(--hover)}
+.sc2-btn:active{background:var(--press)}
+.sc2-btn:disabled{opacity:.42;cursor:not-allowed;background:var(--card)}
+.sc2-btn svg{width:14px;height:14px;display:block}
+
+.sc2-btn--primary{background:var(--ink);border-color:transparent;color:var(--page);font-weight:590}
+.sc2-btn--primary:hover{background:var(--ink);filter:brightness(1.12)}
+.sc2-btn--primary:active{filter:brightness(.94)}
+
+.sc2-btn--danger{background:var(--danger);border-color:transparent;color:#fff;font-weight:590}
+.sc2-btn--danger:hover{background:var(--danger);filter:brightness(1.08)}
+.sc2-btn--danger:active{filter:brightness(.92)}
+
+.sc2-btn--ghost{background:transparent;border-color:transparent;color:var(--muted)}
+/* 直接删除：不可逆，但默认动作仍是「移到回收站」，所以只描边不着色 */
+.sc2-btn--danger-ghost{
+  background:transparent;border-color:color-mix(in srgb,var(--danger) 34%,var(--line));
+  color:var(--danger);font-weight:530;
+}
+.sc2-btn--danger-ghost:hover{background:var(--tint-danger);border-color:color-mix(in srgb,var(--danger) 48%,var(--line))}
+.sc2-btn--danger-ghost:active{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+.sc2-btn--ghost:hover{background:var(--hover);color:var(--ink)}
+
+.sc2-btn--sm{height:24px;padding:0 9px;font-size:12px;border-radius:7px}
+
+/* ------------------------------------------------------- 指标（可点击筛选） */
+/* 指标卡：对齐参考图的三段居中结构 —— 标签 / 大数值 / 副标签，全部居中 */
+.sc2-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sc2-stat{
+  appearance:none;font-family:inherit;text-align:center;
+  border:1px solid transparent;border-radius:12px;background:var(--card);
+  box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  padding:11px 12px 10px;display:flex;flex-direction:column;align-items:center;
+  gap:2px;min-width:0;cursor:pointer;
+  transition:border-color .14s ease,background-color .14s ease;
+}
+.sc2-stat:hover{border-color:var(--line);box-shadow:0 2px 6px rgba(16,24,40,.08)}
+.sc2-stat[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 62%,var(--line));background:var(--card);box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04)}
+.sc2-stat-k{
+  font-size:12.5px;color:var(--muted);font-weight:450;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.sc2-stat-v{
+  font-size:23px;font-weight:640;letter-spacing:-.024em;
+  font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink);
+}
+.sc2-stat-v em{font-style:normal;font-size:14px;font-weight:520;color:var(--muted);letter-spacing:0;margin-left:2px}
+.sc2-stat-u{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------------------------------------------------------------- 卡片 */
+.sc2-card{border:1px solid var(--hair);border-radius:var(--r-card);background:var(--card);box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);position:relative}
+.sc2-card-h{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--hair);min-width:0}
+.sc2-card-t{font-size:13px;font-weight:620;margin:0;white-space:nowrap}
+.sc2-card-n{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.sc2-card-a{margin-left:auto;display:flex;align-items:center;gap:7px}
+
+/* ------------------------------------------------------------ 筛选条 */
+.sc2-filters{display:flex;align-items:center;gap:8px;padding:9px 15px;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.sc2-seg{display:inline-flex;padding:2px;gap:2px;background:var(--dsw-static-neutral-bluish-100);border-radius:8px}
+.sc2-seg button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:530;cursor:pointer;
+  transition:background-color .14s ease,color .14s ease;
+}
+.sc2-seg button:hover{color:var(--ink)}
+.sc2-seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.sc2-search{
+  flex:1 1 160px;min-width:130px;height:28px;padding:0 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-family:inherit;
+}
+.sc2-search::placeholder{color:var(--faint)}
+.sc2-search:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+
+/* -------------------------------------------------------------- 表格 */
+.sc2-table{width:100%;border-collapse:collapse;table-layout:fixed}
+/* 会话表：标题列限宽，其余列给足，避免标题独占过多 */
+.sc2-card--sessions .sc2-table th:nth-child(2){max-width:none}
+/* 会话表：表头吸顶，超出 10 条时列表区自身滚动 */
+.sc2-card--sessions .sc2-list-body{max-height:none}
+.sc2-table th,.sc2-table td{padding:4px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--hair)}
+.sc2-table th{font-size:11px;font-weight:560;color:var(--muted);white-space:nowrap;background:transparent;padding-top:7px;padding-bottom:6px}
+.sc2-table tbody tr:last-child td{border-bottom:0}
+.sc2-table tbody tr{transition:background-color .1s ease}
+.sc2-table tbody tr:hover{background:var(--hover)}
+.sc2-table tbody tr[data-selected="true"]{background:var(--tint-accent)}
+.sc2-table td{font-size:12.5px}
+.sc2-td-check{width:34px;padding-right:0}
+.sc2-check{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;vertical-align:middle}
+.sc2-check:disabled{cursor:not-allowed;opacity:.35}
+
+.sc2-name{display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.35}
+.sc2-name b{font-weight:540;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.sc2-path{font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+/* 会话 ID 是标识符，用等宽字体 + 数字对齐，比正文更难被误读 */
+.sc2-path[data-mono="true"]{font-family:var(--dsw-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);font-size:10px;letter-spacing:-.01em}
+.sc2-num{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.sc2-num--ink{color:var(--ink)}
+
+/* 占用条：让「谁占地方」一眼可见 */
+.sc2-bar{display:flex;align-items:center;gap:6px;justify-content:flex-end;white-space:nowrap}
+.sc2-bar-track{display:block;width:38px;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden;flex:0 0 auto}
+.sc2-bar-fill{display:block;height:100%;border-radius:2px;background:var(--accent)}
+
+
+/* 行内操作：悬停时浮在行尾，不占列宽、不撑高行 */
+.sc2-table tbody tr{position:relative}
+.sc2-table td.sc2-td-ops{text-align:center;padding-left:0;padding-right:0}
+.sc2-row-ops{
+  display:inline-flex;gap:6px;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .12s ease;
+}
+.sc2-table tbody tr:hover .sc2-row-ops{opacity:1;pointer-events:auto}
+.sc2-row-ops .sc2-btn{height:22px;padding:0;font-size:11px;width:62px;justify-content:center;white-space:nowrap}
+
+/* ---------------------------------------------------------------- 标签 */
+.sc2-tag{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:var(--r-pill);font-size:11px;font-weight:540;white-space:nowrap}
+.sc2-tag[data-tone="ok"]{color:var(--ok);background:var(--tint-ok)}
+.sc2-tag[data-tone="warn"]{color:var(--warn);background:var(--tint-warn)}
+.sc2-tag[data-tone="danger"]{color:var(--danger);background:var(--tint-danger)}
+.sc2-tag[data-tone="muted"]{color:var(--muted);background:var(--sunk)}
+.sc2-tag[data-tone="accent"]{color:var(--accent);background:var(--tint-accent)}
+.sc2-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+
+/* ------------------------------------------------------------ 空状态 */
+.sc2-empty{padding:24px 15px;text-align:center;color:var(--faint);font-size:12.5px}
+
+/* -------------------------------------------------------------- 提示条 */
+.sc2-banner{
+  display:flex;align-items:flex-start;gap:9px;padding:10px 13px;border-radius:10px;
+  font-size:12.5px;border:1px solid var(--line);background:var(--card);
+}
+.sc2-banner[data-tone="ok"]{border-color:color-mix(in srgb,var(--ok) 38%,var(--line));background:var(--tint-ok)}
+.sc2-banner[data-tone="error"]{border-color:color-mix(in srgb,var(--danger) 38%,var(--line));background:var(--tint-danger)}
+.sc2-banner[data-tone="warn"]{border-color:color-mix(in srgb,var(--warn) 40%,var(--line));background:var(--tint-warn)}
+.sc2-banner b{font-weight:600}
+.sc2-banner-x{margin-left:auto;background:none;border:0;color:inherit;opacity:.55;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.sc2-banner-x:hover{opacity:1}
+
+/* -------------------------------------------------------- 右侧分布面板 */
+.sc2-split{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:12px;align-items:stretch}
+/* 会话表独占整行时用单列 */
+.sc2-split--full{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1100px){.sc2-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.sc2-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:940px){.sc2-split{grid-template-columns:minmax(0,1fr)}}
+
+/* 空间分析面板始终可见 */
+.sc2-split[data-session-hidden="true"]{grid-template-columns:minmax(0,1fr)}
+.sc2-split--even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* 等高两栏：卡片撑满行高，列表区自己滚动，分页条固定在底部 */
+.sc2-split--even>.sc2-card{display:flex;flex-direction:column;min-height:0}
+.sc2-list-body{flex:1 1 auto;min-height:0;overflow:auto;border-bottom-left-radius:var(--r-card);border-bottom-right-radius:var(--r-card)}
+
+.sc2-dist{padding:8px 15px 10px;display:flex;flex-direction:column;gap:6px}
+.sc2-dist-row{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}
+.sc2-dist-row span:first-child{flex:0 0 74px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.sc2-dist-track{display:block;flex:1 1 auto;height:5px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.sc2-dist-fill{display:block;height:100%;border-radius:3px}
+.sc2-dist-val{flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:12px;font-weight:500}
+
+/* 环形图（纯 CSS，conic-gradient） */
+.sc2-donut{
+  width:80px;height:80px;border-radius:50%;margin:2px auto 0;
+  background:conic-gradient(
+    var(--accent) 0 88%,
+    var(--ok) 88% 95.6%,
+    var(--warn) 95.6% 100%);
+  display:grid;place-items:center;position:relative;
+}
+.sc2-donut::after{
+  content:"";position:absolute;inset:13px;border-radius:50%;background:var(--card);
+}
+.sc2-donut-in{position:relative;text-align:center;z-index:1;line-height:1.2}
+.sc2-donut-v{font-size:16px;font-weight:660;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sc2-donut-k{font-size:10px;color:var(--faint)}
+
+/* ---------------------------------------------------------- 批量操作条 */
+.sc2-bulk{
+  display:flex;align-items:center;gap:10px;padding:8px 15px;
+  border-top:1px solid var(--hair);background:var(--dsw-static-neutral-bluish-75);
+}
+.sc2-bulk-info{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sc2-bulk-info b{color:var(--ink);font-weight:600}
+.sc2-bulk-a{margin-left:auto;display:flex;gap:7px}
+
+
+
+/* ------------------------------------------------- 会话状态饼图
+   五种状态各自一个颜色，色板与状态标签一致，图例兼作筛选入口。  */
+.sc2-pie{
+  width:80px;height:80px;border-radius:50%;margin:4px auto 0;
+  position:relative;display:grid;place-items:center;
+  background:conic-gradient(
+    var(--sc-ok,#22c55e) 0 63%,          /* 可删除 17 */
+    var(--sc-warn,#f59e0b) 63% 70.4%,     /* 已归档 2 */
+    var(--sc-danger,#ec1313) 70.4% 77.8%,   /* 有任务 2 */
+    var(--sc-accent,#2563eb) 77.8% 92.6%,   /* 空闲驻留 4 */
+    var(--sc-faint,#81858c) 92.6% 100%);    /* 无日志 2 */
+}
+.sc2-pie::after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--card)}
+.sc2-pie-in{position:relative;z-index:1;text-align:center;line-height:1.15}
+.sc2-pie-v{font-size:16px;font-weight:660;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sc2-pie-k{font-size:10px;color:var(--faint)}
+
+/* 图例：每行 = 色块 + 名称 + 数量 + 百分比 */
+.sc2-legend{display:flex;flex-direction:column;gap:0;margin-top:5px}
+.sc2-legend-row{
+  display:flex;align-items:center;gap:7px;padding:0 6px;height:17px;border-radius:5px;
+  font-size:12px;line-height:17px;min-width:0;width:100%;appearance:none;border:0;background:transparent;
+  font-family:inherit;color:inherit;cursor:pointer;text-align:left;
+  transition:background-color .12s ease;
+}
+.sc2-legend-row:hover{background:var(--hover)}
+.sc2-legend-row[aria-pressed="true"]{background:var(--tint-accent)}
+.sc2-swatch{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.sc2-legend-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.sc2-legend-row[aria-pressed="true"] .sc2-legend-name{color:var(--ink);font-weight:560}
+.sc2-legend-n{font-variant-numeric:tabular-nums;font-weight:560;flex:0 0 auto;font-size:12px}
+.sc2-legend-p{font-variant-numeric:tabular-nums;color:var(--faint);flex:0 0 38px;text-align:right;font-size:12px}
+
+/* -------------------------------------------------- 直接删除确认（强确认）
+   跳过回收站不可恢复，所以要求手工输入确认词，而不是点一下按钮。        */
+.sc2-veil{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;
+  background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.42));
+}
+.sc2-veil[hidden]{display:none}
+.sc2-confirm{
+  width:min(430px,100%);background:var(--card);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 22px 52px rgba(0,0,0,.28);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sc2-confirm-h{
+  display:flex;align-items:flex-start;gap:11px;padding:18px 20px 12px;
+}
+.sc2-confirm-ico{
+  flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:var(--tint-danger);color:var(--danger);
+}
+.sc2-confirm-ico svg{width:17px;height:17px;display:block}
+.sc2-confirm-tt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sc2-confirm-t{font-size:14.5px;font-weight:640;margin:0;line-height:1.3}
+.sc2-confirm-sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.sc2-confirm-b{padding:0 20px 16px;display:flex;flex-direction:column;gap:12px}
+.sc2-warnbox{
+  display:flex;gap:8px;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.55;
+  background:var(--tint-danger);border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);
+  color:var(--ink);
+}
+.sc2-warnbox b{color:var(--danger);font-weight:620}
+.sc2-confirm-list{
+  display:flex;flex-direction:column;gap:0;border:1px solid var(--hair);border-radius:10px;overflow:hidden;
+}
+.sc2-confirm-item{
+  display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:12px;
+  border-bottom:1px solid var(--hair);min-width:0;
+}
+.sc2-confirm-item:last-child{border-bottom:0}
+.sc2-confirm-item b{font-weight:540;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}
+.sc2-confirm-item em{font-style:normal;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.sc2-confirm-f button:focus-visible{outline:none}
+.sc2-confirm-f{
+  display:flex;justify-content:flex-end;gap:8px;padding:13px 20px;
+  border-top:1px solid var(--hair);background:var(--dsw-static-neutral-bluish-75);
+}
+
+
+/* ----------------------------------------------- 说明图标（悬停显示）
+   规格取自参考样例 .lc-stat-q：11px 圆形、1px 细边框、cursor:help。
+   说明文字不再占版面，只在需要时出现。                                  */
+.sc2-q{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:13px;height:13px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  font-size:9px;font-weight:700;line-height:1;font-style:normal;
+  cursor:help;user-select:none;margin-left:4px;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+}
+.sc2-q:hover,.sc2-q:focus-visible{color:var(--ink);border-color:var(--ink);background:var(--hover);outline:none}
+.sc2-qwrap{position:relative;display:inline-flex;align-items:center}
+.sc2-tip{
+  position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(-3px);
+  z-index:40;width:max-content;max-width:264px;
+  padding:7px 10px;border-radius:8px;
+  background:var(--ink);color:var(--page);
+  font-size:11.5px;line-height:1.5;font-weight:450;text-align:left;white-space:normal;
+  box-shadow:0 8px 22px rgba(0,0,0,.22);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .14s ease,transform .14s ease,visibility .14s;
+}
+.sc2-tip::before{
+  content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-bottom-color:var(--ink);
+}
+.sc2-qwrap:hover .sc2-tip,
+.sc2-qwrap:focus-within .sc2-tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+/* 靠右的图标：气泡左对齐，避免溢出卡片 */
+.sc2-tip--right{left:auto;right:-4px;transform:translateX(0) translateY(-3px)}
+.sc2-qwrap:hover .sc2-tip--right,.sc2-qwrap:focus-within .sc2-tip--right{transform:translateX(0) translateY(0)}
+.sc2-tip--right::before{left:auto;right:4px;transform:none}
+
+/* 卡片标题行允许放图标，内容不再换行挤 */
+.sc2-card-h{gap:7px}
+
+
+/* 指标卡两种角色：
+   ① 纯筛选（会话总数 / 可删除）—— 点击过滤列表
+   ② 功能入口（日志占用 / 现在可回收 / 回收站 / 投影缓存）—— 点击展开对应面板
+   入口卡用右上角箭头区分，不靠颜色（颜色留给选中态）。      */
+.sc2-stat[data-role="entry"]{position:relative}
+.sc2-stat[data-role="entry"]::after{
+  content:"";position:absolute;top:11px;right:12px;width:5px;height:5px;
+  border-right:1.4px solid var(--faint);border-top:1.4px solid var(--faint);
+  transform:rotate(45deg);transition:border-color .14s ease,transform .14s ease;
+}
+.sc2-stat[data-role="entry"]:hover::after{border-color:var(--muted);transform:rotate(45deg) translate(1px,-1px)}
+.sc2-stat[aria-pressed="true"]::after{border-color:var(--accent)}
+.sc2-stat[data-role="entry"] .sc2-stat-k{padding-right:11px}
+
+/* 面板：默认收起 */
+.sc2-panel[hidden]{display:none}
+/* 面板改为弹窗：遮罩 + 居中大卡片 */
+.sc2-panel{
+  position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:28px;
+  background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.34));
+  backdrop-filter:blur(1.5px);
+}
+.sc2-panel>.sc2-card{
+  width:min(780px,100%);max-height:min(76vh,680px);
+  border-radius:16px;box-shadow:0 24px 56px rgba(0,0,0,.26);
+  display:flex;flex-direction:column;
+}
+.sc2-panel-head{
+  display:flex;align-items:center;gap:9px;padding:12px 15px;
+  border-bottom:1px solid var(--hair);min-width:0;
+}
+.sc2-panel-t{font-size:13px;font-weight:620;margin:0;white-space:nowrap}
+.sc2-panel-x{
+  margin-left:auto;appearance:none;border:0;background:transparent;color:var(--muted);
+  width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:15px;
+}
+.sc2-panel-x:hover{background:var(--hover);color:var(--ink)}
+
+
+
+
+/* ------------------------------ 图 + 图例 左右分布（两卡统一）
+   左：圆形图  右：说明行。窄屏回退为上下。                       */
+.sc2-figure{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 15px 12px;min-width:0;
+}
+.sc2-figure>.sc2-pie{flex:0 0 auto;margin:0}
+.sc2-figure>.sc2-legend{flex:1 1 auto;min-width:0;margin-top:0}
+
+/* 空间分析：环图在左，图例在右 */
+.sc2-dist--row{
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  align-items:center;gap:14px;padding:10px 15px 12px;
+}
+.sc2-dist--row>.sc2-donut{grid-row:1 / span 4;margin:0}
+.sc2-dist--row>.sc2-dist-row{grid-column:2}
+
+@media (max-width:760px){
+  .sc2-figure,.sc2-dist--row{flex-direction:column;display:flex;gap:10px}
+  .sc2-dist--row>.sc2-donut{grid-row:auto}
+}
+/* ---------------------------------------- 概要区：左 2×2 指标卡 + 右两饼图
+   两块同高，与下方会话表左右边界一致。                              */
+.sc2-overview{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+  gap:12px;align-items:stretch;
+}
+.sc2-overview-left,.sc2-overview-right{min-width:0;display:flex;flex-direction:column}
+.sc2-overview-left>.sc2-stats{
+  flex:1 1 auto;row-gap:8px;
+  align-content:stretch;
+  grid-template-rows:repeat(2,minmax(0,1fr));
+}
+/* 左列卡片自然高度，右列饼图压缩到同高 */
+.sc2-overview-left .sc2-stat{justify-content:center;gap:4px;height:100%}
+/* 卡被拉高时，数值与标签同步放大，避免留白 */
+.sc2-overview-left .sc2-stat-k{font-size:12.5px}
+.sc2-overview-left .sc2-stat-v{font-size:22px}
+.sc2-overview-left .sc2-stat-v em{font-size:13px}
+.sc2-overview-left .sc2-stat-u{font-size:11px}
+.sc2-overview-right>.sc2-charts{flex:1 1 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;align-items:stretch}
+.sc2-overview .sc2-charts-col{height:auto}
+.sc2-overview .sc2-charts-col>.sc2-card{height:100%}
+@media (max-width:980px){
+  .sc2-overview{grid-template-columns:minmax(0,1fr)}
+}
+/* ---------------------------------------------- 两个饼图并排（指标卡之后）
+   左：状态分布（数量）  右：空间分析（容量）
+   高度由内容决定，两列顶部对齐。                                    */
+.sc2-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.sc2-charts-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* 右列单卡时撑满列高，避免两列底部错位 */
+.sc2-charts-col>.sc2-card{display:flex;flex-direction:column;height:100%}
+.sc2-charts-col>.sc2-card:only-child .sc2-legend{margin-top:auto;padding-top:10px}
+/* 拉伸后内容垂直居中，避免底部留空白 */
+
+
+@media (max-width:940px){.sc2-charts{grid-template-columns:minmax(0,1fr)}}
+
+/* -------------------------------------------------------------- 分页条 */
+.sc2-pager{
+  display:flex;align-items:center;gap:8px;padding:9px 15px;
+  border-top:1px solid var(--hair);background:var(--card);flex:0 0 auto;
+}
+.sc2-pager-info{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc2-pager-a{margin-left:auto;display:flex;align-items:center;gap:4px}
+.sc2-pg{
+  appearance:none;font-family:inherit;min-width:26px;height:26px;padding:0 7px;
+  border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+  font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;
+  transition:background-color .14s ease,color .14s ease,border-color .14s ease;
+}
+.sc2-pg:hover:not(:disabled):not([aria-current]){background:var(--hover);color:var(--ink)}
+.sc2-pg[aria-current="page"]{background:var(--ink);border-color:transparent;color:var(--page);font-weight:600}
+.sc2-pg:disabled{opacity:.38;cursor:not-allowed}
+.sc2-pg svg{width:12px;height:12px;display:block}
+.sc2-pg-gap{color:var(--faint);font-size:12px;padding:0 1px;user-select:none}
+
+/* -------------------------------------------------------------- 回收站 */
+.sc2-trash-head{
+  display:flex;align-items:center;gap:11px;
+  padding:7px 15px 6px;border-bottom:1px solid var(--hair);
+  font-size:11px;font-weight:560;color:var(--muted);min-width:0;
+  position:sticky;top:0;background:var(--card);z-index:1;
+}
+.sc2-trash-head .sc2-th-main{flex:1 1 auto;min-width:0}
+.sc2-trash-head .sc2-th-days{flex:0 0 auto;white-space:nowrap;margin-left:auto;margin-right:11px}
+.sc2-trash-head .sc2-th-actions{flex:0 0 170px;text-align:right}
+.sc2-trash-row{display:flex;align-items:center;gap:11px;padding:4.5px 15px;border-bottom:1px solid var(--hair);min-width:0}
+.sc2-trash-row:last-child{border-bottom:0}
+.sc2-trash-row:hover{background:var(--hover)}
+.sc2-trash-main{display:flex;flex-direction:column;gap:0;min-width:0;flex:1 1 auto;line-height:1.35}
+.sc2-trash-t{font-size:12.5px;font-weight:540;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.sc2-trash-s{font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.sc2-trash-a{display:flex;gap:7px;flex:0 0 170px;align-items:center;justify-content:flex-end}
+.sc2-days{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto;margin-left:auto;margin-right:11px;text-align:right}
+.sc2-days[data-ready="true"]{color:var(--danger)}
+
+
+/* ------------------------------------------------------------ 弹窗（设置 / 明细）
+   参考宿主 Settings 对话框：14px 圆角、细边框、半透明遮罩。                  */
+.sc2-mask{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
+  background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.34));
+  backdrop-filter:blur(1.5px);
+}
+.sc2-mask[hidden]{display:none}
+.sc2-modal{
+  width:min(520px,100%);max-height:min(78vh,640px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 20px 48px rgba(0,0,0,.22);
+  display:flex;flex-direction:column;
+}
+.sc2-modal-h{
+  display:flex;align-items:center;gap:9px;padding:15px 18px 12px;
+  border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--card);z-index:1;
+}
+.sc2-modal-t{font-size:14px;font-weight:640;margin:0}
+.sc2-modal-x{
+  margin-left:auto;appearance:none;border:0;background:transparent;color:var(--muted);
+  width:26px;height:26px;border-radius:7px;cursor:pointer;display:grid;place-items:center;font-size:17px;line-height:1;
+}
+.sc2-modal-x:hover{background:var(--hover);color:var(--ink)}
+.sc2-modal-b{padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.sc2-modal-f{
+  display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;
+  border-top:1px solid var(--hair);position:sticky;bottom:0;background:var(--card);
+}
+
+/* 表单行 */
+.sc2-field{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.sc2-field-l{flex:0 0 128px;font-size:12.5px;color:var(--ink);font-weight:520;padding-top:5px}
+.sc2-field-l small{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:1px;line-height:1.4}
+.sc2-field-c{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.sc2-input{
+  height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:12.5px;font-family:inherit;width:100%;
+}
+.sc2-input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.sc2-help{font-size:11px;color:var(--faint);line-height:1.45}
+
+/* 开关 */
+.sc2-switch{
+  appearance:none;width:38px;height:22px;border-radius:999px;border:1px solid var(--line);
+  background:var(--sunk);position:relative;cursor:pointer;flex:0 0 auto;
+  transition:background-color .16s ease,border-color .16s ease;
+}
+.sc2-switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:var(--page);box-shadow:0 1px 2px rgba(0,0,0,.22);
+  transition:transform .16s ease;
+}
+.sc2-switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.sc2-switch[aria-checked="true"]::after{transform:translateX(16px)}
+
+/* 明细表 */
+.sc2-kv{display:flex;flex-direction:column;gap:0}
+.sc2-kv-row{
+  display:flex;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--hair);font-size:12.5px;
+}
+.sc2-kv-row:last-child{border-bottom:0}
+.sc2-kv-k{color:var(--muted);flex:0 0 88px;white-space:nowrap}
+.sc2-kv-track{flex:1 1 auto;min-width:0;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.sc2-kv-fill{display:block;height:100%;border-radius:3px}
+.sc2-kv-v{flex:0 0 108px;text-align:right;font-variant-numeric:tabular-nums;font-weight:540;white-space:nowrap}
+.sc2-kv-row--total{border-top:1px solid var(--line);margin-top:2px;padding-top:10px}
+.sc2-kv-row--total .sc2-kv-k{color:var(--ink);font-weight:560}
+
+/* 原型说明条（真实插件里不会有） */
+.sc2-spec{
+  margin-top:6px;border:1px dashed var(--line);border-radius:12px;
+  padding:12px 15px;background:var(--sunk);font-size:12px;color:var(--muted);line-height:1.6;
+}
+.sc2-spec b{color:var(--ink);font-weight:600}
+.sc2-spec code{font-family:var(--dsw-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);font-size:11px;background:var(--card);padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body style="margin:0">
+<div class="sc2">
+<div class="sc2-page">
+
+  <!-- ============================ 页头 ============================ -->
+  <div class="sc2-top">
+    <h1 class="sc2-title">会话清理</h1>
+    <div class="sc2-spacer"></div>
+
+    <div class="sc2-toolbar">
+      <!-- 1. 设置入口（对应参考图的「插件设置」） -->
+      <button class="sc2-pill" id="pill-settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+        插件设置
+      </button>
+
+      <!-- 2. 重新扫描：触发一次全量盘点 -->
+      <button class="sc2-pill" id="pill-rescan" title="重新扫描磁盘与会话，刷新所有统计">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12a8 8 0 1 1-2.6-5.9"/>
+          <path d="M20 4.5V9h-4.5"/>
+        </svg>
+        <span>重新扫描</span>
+        <span class="sc2-pill-v" id="rescan-time">刚刚</span>
+      </button>
+
+      <!-- 3. 有新版（对应参考图的「新版本 ↑v0.93.0」） -->
+      <button class="sc2-pill sc2-pill--accent" id="pill-update" title="有新版本可用">
+        新版本
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px">
+          <path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>
+        </svg>
+        v0.2.0
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 概要区：左侧 4 指标卡（2×2）+ 右侧两个饼图 ============ -->
+
+  <!-- ========== 概要区：左 4 指标卡（2×2）+ 右两饼图 ========== -->
+  <div class="sc2-overview">
+    <div class="sc2-overview-left">
+      <div class="sc2-stats">
+              <div class="sc2-stat">
+                <span class="sc2-stat-k">会话总数</span>
+                <span class="sc2-stat-v">27</span>
+                <span class="sc2-stat-u">可删除 17 · 已归档 2</span>
+              </div>
+              <div class="sc2-stat">
+                <span class="sc2-stat-k">日志占用</span>
+                <span class="sc2-stat-v">7.09<em>MB</em></span>
+                <span class="sc2-stat-u">含投影缓存 512 KB</span>
+              </div>
+              <button class="sc2-stat" data-role="entry" aria-expanded="false" aria-controls="panel-回收站">
+                <span class="sc2-stat-k">回收站</span>
+                <span class="sc2-stat-v">3</span>
+                <span class="sc2-stat-u">批 · 293 KB · 2 个有任务</span>
+              </button>
+              <button class="sc2-stat" data-role="entry" aria-expanded="false" aria-controls="panel-孤儿残留">
+                <span class="sc2-stat-k">孤儿残留</span>
+                <span class="sc2-stat-v">379<em>KB</em></span>
+                <span class="sc2-stat-u">目录 0 B · 缓存 379 KB</span>
+              </button>
+            </div>
+    </div>
+    <div class="sc2-overview-right">
+      <div class="sc2-charts">
+                <div class="sc2-charts-col">
+            <section class="sc2-card">
+              <div class="sc2-card-h">
+                <h2 class="sc2-card-t">会话状态</h2>
+                <span class="sc2-card-n">27 个</span>
+                <span class="sc2-qwrap">
+                  <span class="sc2-q" tabindex="0" role="note" aria-label="状态分布说明">?</span>
+                  <span class="sc2-tip sc2-tip--right" role="tooltip">按会话当前可执行的动作分类。点图例可筛选下方会话表。</span>
+                </span>
+              </div>
+              <div class="sc2-figure">
+                <div class="sc2-pie">
+                  <div class="sc2-pie-in">
+                    <div class="sc2-pie-v">27</div>
+                    <div class="sc2-pie-k">会话</div>
+                  </div>
+                </div>
+                <div class="sc2-legend">
+                  <button class="sc2-legend-row" aria-pressed="false" data-status="可删除">
+                    <span class="sc2-swatch" style="background:var(--sc-ok,#22c55e)"></span>
+                    <span class="sc2-legend-name">可删除</span>
+                    <span class="sc2-legend-n">17</span>
+                    <span class="sc2-legend-p">63.0%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-status="已归档">
+                    <span class="sc2-swatch" style="background:var(--sc-warn,#f59e0b)"></span>
+                    <span class="sc2-legend-name">已归档</span>
+                    <span class="sc2-legend-n">2</span>
+                    <span class="sc2-legend-p">7.4%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-status="有任务">
+                    <span class="sc2-swatch" style="background:var(--sc-danger,#ec1313)"></span>
+                    <span class="sc2-legend-name">有任务</span>
+                    <span class="sc2-legend-n">2</span>
+                    <span class="sc2-legend-p">7.4%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-status="空闲驻留">
+                    <span class="sc2-swatch" style="background:var(--sc-accent,#2563eb)"></span>
+                    <span class="sc2-legend-name">空闲驻留</span>
+                    <span class="sc2-legend-n">4</span>
+                    <span class="sc2-legend-p">14.8%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-status="无日志">
+                    <span class="sc2-swatch" style="background:var(--sc-faint,#81858c)"></span>
+                    <span class="sc2-legend-name">无日志</span>
+                    <span class="sc2-legend-n">2</span>
+                    <span class="sc2-legend-p">7.4%</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+                <div class="sc2-charts-col">
+            <section class="sc2-card" id="panel-空间分析">
+              <div class="sc2-card-h">
+                <h2 class="sc2-card-t">空间分析</h2>
+                <span class="sc2-card-n">7.09 MB</span>
+              </div>
+              <div class="sc2-figure">
+                <div class="sc2-donut">
+                  <div class="sc2-donut-in">
+                    <div class="sc2-donut-v">7.09</div>
+                    <div class="sc2-donut-k">MB 合计</div>
+                  </div>
+                </div>
+                <div class="sc2-legend">
+                  <button class="sc2-legend-row" aria-pressed="false" data-kind="会话日志">
+                    <span class="sc2-swatch" style="background:var(--accent)"></span>
+                    <span class="sc2-legend-name">会话日志</span>
+                    <span class="sc2-legend-n">5.93 MB</span>
+                    <span class="sc2-legend-p">83.6%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-kind="投影缓存">
+                    <span class="sc2-swatch" style="background:var(--ok)"></span>
+                    <span class="sc2-legend-name">投影缓存</span>
+                    <span class="sc2-legend-n">512 KB</span>
+                    <span class="sc2-legend-p">7.1%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-kind="回收站">
+                    <span class="sc2-swatch" style="background:var(--warn)"></span>
+                    <span class="sc2-legend-name">回收站</span>
+                    <span class="sc2-legend-n">293 KB</span>
+                    <span class="sc2-legend-p">4.0%</span>
+                  </button>
+                  <button class="sc2-legend-row" aria-pressed="false" data-kind="孤儿残留">
+                    <span class="sc2-swatch" style="background:var(--faint)"></span>
+                    <span class="sc2-legend-name">孤儿残留</span>
+                    <span class="sc2-legend-n">379 KB</span>
+                    <span class="sc2-legend-p">5.3%</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+            
+                </div>
+            </div>
+    </div>
+  </div>
+
+  <div class="sc2-split sc2-split--full">
+
+    <!-- ---------------------------- 左：会话表 ---------------------------- -->
+    <section class="sc2-card" id="panel-会话">
+      <div class="sc2-card-h">
+        <h2 class="sc2-card-t">会话</h2>
+        <span class="sc2-card-n">27 个</span>
+      </div>
+
+      <div class="sc2-filters">
+        <div class="sc2-seg" role="group" aria-label="状态筛选">
+          <button aria-pressed="true">全部</button>
+          <button aria-pressed="false">可删除</button>
+          <button aria-pressed="false">已归档</button>
+          <button aria-pressed="false">有任务</button>
+        </div>
+        <input class="sc2-search" type="search" placeholder="搜索标题或路径…" aria-label="搜索会话">
+      </div>
+
+      <table class="sc2-table">
+        <colgroup>
+          <col style="width:34px"><col style="width:100%"><col style="width:96px">
+          <col style="width:92px"><col style="width:80px"><col style="width:88px"><col style="width:140px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="sc2-td-check"><input class="sc2-check" type="checkbox" id="selall" aria-label="全选可删除会话"></th>
+            <th>标题 / 路径</th>
+            <th>工作区</th>
+            <th style="text-align:right">日志</th>
+            <th>状态</th>
+            <th>最近活动</th><th style="text-align:center">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-selected="true">
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" checked aria-label="四年级英语语法知识库"></td>
+            <td>
+              <div class="sc2-name">
+                <b>四年级英语语法知识库</b>
+                <span class="sc2-path">/Users/sunml/Workspace/DSHWork/学习提升/英语学习</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">英语学习</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">2.24 MB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:100%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">8 小时前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="DSH 可管理哪些模型"></td>
+            <td>
+              <div class="sc2-name">
+                <b>DSH 可管理哪些模型</b>
+                <span class="sc2-path">/Users/sunml/Workspace/DSHWork/学习提升/英语学习</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">英语学习</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">1017 KB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:44%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">1 小时前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="知识管理"></td>
+            <td>
+              <div class="sc2-name">
+                <b>知识管理</b>
+                <span class="sc2-path">/Users/sunml/笔记/TradeBook</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">TradeBook</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">221 KB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:10%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">57 分钟前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="Gibberish input"></td>
+            <td>
+              <div class="sc2-name">
+                <b>Gibberish input</b>
+                <span class="sc2-path">/Users/sunml/Workspace/DSHWork/学习提升/英语学习</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">英语学习</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">45.9 KB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:2%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="warn"><span class="sc2-dot"></span>已归档</span></td>
+            <td><span class="sc2-num">2 天前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="测试"></td>
+            <td>
+              <div class="sc2-name">
+                <b>测试</b>
+                <span class="sc2-path">/Users/sunml/Workspace/DSHWork/学习提升/英语学习</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">英语学习</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">30.0 KB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:1.4%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="accent" title="还在内存里，但没有在工作"><span class="sc2-dot"></span>空闲驻留</span></td>
+            <td><span class="sc2-num">3 天前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" disabled aria-label="会话清理插件思路（有任务在跑，不可选）"></td>
+            <td>
+              <div class="sc2-name">
+                <b>DSH 会话清理插件思路</b>
+                <span class="sc2-path">/Users/sunml/笔记/TradeBook</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">TradeBook</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">1.69 MB</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:76%;background:var(--warn)"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="danger" title="有运行中的轮次与后台任务，请先停止"><span class="sc2-dot"></span>有任务</span></td>
+            <td><span class="sc2-num">进行中</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="TradeBook"></td>
+            <td>
+              <div class="sc2-name">
+                <b>TradeBook</b>
+                <span class="sc2-path">/Users/sunml/笔记/TradeBook</span>
+              </div>
+            </td>
+            <td><span class="sc2-num sc2-num--ink">TradeBook</span></td>
+            <td>
+              <div class="sc2-bar">
+                <span class="sc2-num sc2-num--ink">334 B</span>
+                <span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:0.5%"></span></span>
+              </div>
+            </td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">5 天前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="柱状图配色方案"></td>
+            <td><div class="sc2-name"><b>柱状图配色方案</b><span class="sc2-path">/Users/sunml/笔记/TradeBook</span></div></td>
+            <td><span class="sc2-num sc2-num--ink">TradeBook</span></td>
+            <td><div class="sc2-bar"><span class="sc2-num sc2-num--ink">86 KB</span><span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:4%"></span></span></div></td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">6 天前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="英语语法错题整理"></td>
+            <td><div class="sc2-name"><b>英语语法错题整理</b><span class="sc2-path">/Users/sunml/Workspace/DSHWork/学习提升/英语学习</span></div></td>
+            <td><span class="sc2-num sc2-num--ink">英语学习</span></td>
+            <td><div class="sc2-bar"><span class="sc2-num sc2-num--ink">124 KB</span><span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:6%"></span></span></div></td>
+            <td><span class="sc2-tag" data-tone="ok"><span class="sc2-dot"></span>可删除</span></td>
+            <td><span class="sc2-num">1 周前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+          <tr>
+            <td class="sc2-td-check"><input class="sc2-check" type="checkbox" aria-label="Markdown 排版规范"></td>
+            <td><div class="sc2-name"><b>Markdown 排版规范</b><span class="sc2-path">/Users/sunml/笔记/TradeBook</span></div></td>
+            <td><span class="sc2-num sc2-num--ink">TradeBook</span></td>
+            <td><div class="sc2-bar"><span class="sc2-num sc2-num--ink">42 KB</span><span class="sc2-bar-track"><span class="sc2-bar-fill" style="width:2%"></span></span></div></td>
+            <td><span class="sc2-tag" data-tone="warn"><span class="sc2-dot"></span>已归档</span></td>
+            <td><span class="sc2-num">1 周前</span></td>
+            <td class="sc2-td-ops"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 会话分页：默认每页 10 条 -->
+      <div class="sc2-pager">
+        <span class="sc2-pager-info">第 1–10 条 · 共 27 条</span>
+        <div class="sc2-pager-a">
+          <button class="sc2-pg" disabled aria-label="上一页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="sc2-pg" aria-current="page">1</button>
+          <button class="sc2-pg">2</button>
+          <button class="sc2-pg">3</button>
+          <button class="sc2-pg" aria-label="下一页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 批量操作条 -->
+      <div class="sc2-bulk">
+        <span class="sc2-bulk-info">已选 <b>1</b> 个 · 共 <b>2.24 MB</b></span>
+        <div class="sc2-bulk-a">
+          <button class="sc2-btn sc2-btn--sm sc2-btn--ghost">取消选择</button>
+          <button class="sc2-btn sc2-btn--sm sc2-btn--danger-ghost" id="btn-purge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7"/><path d="M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7"/><path d="M4.5 4.5l15 15"/></svg>
+            直接删除
+          </button>
+          <button class="sc2-btn sc2-btn--sm sc2-btn--danger" id="btn-trash">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7"/><path d="M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7"/></svg>
+            移到回收站
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 孤儿残留面板（默认收起） ==================== -->
+  
+  <!-- ============ 弹窗：插件设置 ============ -->
+  <div class="sc2-veil" id="dlg-settings" hidden>
+    <div class="sc2-modal" role="dialog" aria-modal="true" aria-labelledby="st-t">
+      <div class="sc2-modal-h">
+        <h2 class="sc2-modal-t" id="st-t">插件设置</h2>
+        <button class="sc2-modal-x" data-vclose aria-label="关闭">×</button>
+      </div>
+      <div class="sc2-modal-b">
+        <div class="sc2-field">
+          <div class="sc2-field-l">回收站保留<small>到期后才允许永久删除</small></div>
+          <div class="sc2-field-c">
+            <input class="sc2-input" type="number" min="0" max="365" value="7" aria-label="保留天数">
+            <span class="sc2-help">天。设为 0 表示随时可永久删除，不推荐。</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-l">每页条数</div>
+          <div class="sc2-field-c">
+            <div class="sc2-seg" role="group" aria-label="每页条数">
+              <button aria-pressed="false" data-size="5">5</button>
+              <button aria-pressed="true" data-size="10">10</button>
+              <button aria-pressed="false" data-size="20">20</button>
+              <button aria-pressed="false" data-size="50">50</button>
+            </div>
+            <span class="sc2-help">会话列表每页显示多少条</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-l">启动时自动清理<small>只清孤儿，不碰真实会话</small></div>
+          <div class="sc2-field-c" style="flex-direction:row;align-items:center;gap:9px">
+            <button class="sc2-switch" role="switch" aria-checked="true" aria-label="启动时自动清理孤儿"></button>
+            <span class="sc2-help">每次打开 DSH 清一次孤儿目录与孤儿缓存</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-l">允许删除运行中<small>不建议开启</small></div>
+          <div class="sc2-field-c" style="flex-direction:row;align-items:center;gap:9px">
+            <button class="sc2-switch" role="switch" aria-checked="false" aria-label="允许删除运行中的会话"></button>
+            <span class="sc2-help">关闭时，有任务在跑的会话会被直接拒绝</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-l">清理时保留备份</div>
+          <div class="sc2-field-c" style="flex-direction:row;align-items:center;gap:9px">
+            <button class="sc2-switch" role="switch" aria-checked="true" aria-label="清理时保留备份"></button>
+            <span class="sc2-help">孤儿清理也先移到回收站，而不是直接删除</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-l">回收站位置</div>
+          <div class="sc2-field-c">
+            <input class="sc2-input" type="text" value="~/.dsh/trash/dsh-session-cleanup" readonly aria-label="回收站位置">
+            <span class="sc2-help">与日志同卷，移动是原子 rename，不产生拷贝。</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc2-modal-f">
+        <button class="sc2-btn" data-vclose>取消</button>
+        <button class="sc2-btn sc2-btn--primary" id="settings-save">保存</button>
+      </div>
+    </div>
+  </div>
+  <!-- ============ 弹窗：孤儿残留（只显示汇总，不展示明细） ============ -->
+  <div class="sc2-panel" id="panel-孤儿残留" hidden>
+    <div class="sc2-modal" role="dialog" aria-modal="true" aria-labelledby="pt-orphan">
+      <div class="sc2-modal-h">
+        <h2 class="sc2-modal-t" id="pt-orphan">孤儿残留</h2>
+        <span class="sc2-card-n">379 KB</span>
+        <button class="sc2-panel-x" data-panel-close aria-label="关闭">×</button>
+      </div>
+      <div class="sc2-modal-b">
+        <div class="sc2-warnbox" style="background:var(--tint-accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)">
+          <span>磁盘上有、注册表里没有的残留：日志目录已无工作区认领，投影缓存已无对应日志。<b style="color:var(--accent)">清理不影响任何现存会话</b>。</span>
+        </div>
+        <div class="sc2-kv">
+          <div class="sc2-kv-row">
+            <span class="sc2-kv-k">孤儿日志目录</span>
+            <span class="sc2-kv-track"><span class="sc2-kv-fill" style="width:0;background:var(--accent)"></span></span>
+            <span class="sc2-kv-v">0 项 · 0 B</span>
+          </div>
+          <div class="sc2-kv-row">
+            <span class="sc2-kv-k">孤儿投影缓存</span>
+            <span class="sc2-kv-track"><span class="sc2-kv-fill" style="width:100%;background:var(--ok)"></span></span>
+            <span class="sc2-kv-v">8 项 · 379 KB</span>
+          </div>
+        </div>
+        <div class="sc2-field">
+          <div class="sc2-field-c" style="flex-direction:row;align-items:center;gap:9px">
+            <button class="sc2-switch" role="switch" aria-checked="true" aria-label="先移到回收站"></button>
+            <span class="sc2-help">先移到回收站（约 7 天后才真正删除）</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc2-modal-f">
+        <button class="sc2-btn" data-panel-close>取消</button>
+        <button class="sc2-btn sc2-btn--primary" id="orphan-clean">清理 8 项 · 379 KB</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 弹窗：回收站（只显示汇总，不展示明细） ============ -->
+  <div class="sc2-panel" id="panel-回收站" hidden>
+    <div class="sc2-modal" role="dialog" aria-modal="true" aria-labelledby="pt-trash">
+      <div class="sc2-modal-h">
+        <h2 class="sc2-modal-t" id="pt-trash">回收站</h2>
+        <span class="sc2-card-n">3 批 · 293 KB</span>
+        <button class="sc2-panel-x" data-panel-close aria-label="关闭">×</button>
+      </div>
+      <div class="sc2-modal-b">
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6">
+          保留 7 天。还原会把日志放回原位并重新挂回工作区；只有过了保留期才允许永久删除。
+        </p>
+        <div class="sc2-kv">
+          <div class="sc2-kv-row">
+            <span class="sc2-kv-k">等待中</span>
+            <span class="sc2-kv-track"><span class="sc2-kv-fill" style="width:73%;background:var(--ok)"></span></span>
+            <span class="sc2-kv-v">2 批 · 214 KB</span>
+          </div>
+          <div class="sc2-kv-row">
+            <span class="sc2-kv-k">已到期</span>
+            <span class="sc2-kv-track"><span class="sc2-kv-fill" style="width:27%;background:var(--danger)"></span></span>
+            <span class="sc2-kv-v">1 批 · 79 KB</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc2-modal-f">
+        <button class="sc2-btn" data-panel-close>关闭</button>
+        <button class="sc2-btn sc2-btn--danger-ghost" id="trash-restore">全部还原</button>
+        <button class="sc2-btn sc2-btn--danger" id="trash-purge">删除已到期</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ==================== 回收站面板（默认收起） ==================== -->
+  
+
+
+  <!-- ============ 弹窗：清理孤儿残留（二次确认） ============ -->
+  
+
+  <div class="sc2-spec">
+    <b>原型说明（真实插件里不显示这一块）</b><br>
+    这一版对齐 <code>dsh-context</code>（上下文洞察）的视觉语言：13px 正文、14px 卡片圆角、1px 细边框、指标卡在上、数据卡在下。
+    配色直接使用 DSH 主题变量 <code>--dsw-alias-*</code>，深色模式自动跟随。<br>
+    <b>v3 新增（页头胶囊工具条）：</b>参考「上下文洞察」的三个胶囊，改成
+    <b>插件设置</b> / <b>重新扫描</b> / <b>新版本</b>。
+    设置胶囊打开配置对话框（保留天数、启动自动清理、允许删运行中、回收站位置）；
+    扫描胶囊触发一次全量盘点，刷新所有统计；
+    新版本胶囊整颗用强调色，点一次变「已是最新」。<br>
+    <b>v2 的五处改动：</b>
+    ① 顶部<b>六项指标一行</b>（居中三段式：标签 / 大数值 / 副标签），可点击筛选；
+    ② 每行<b>占用条</b>，谁占地方一眼可见；
+    ③ 右侧<b>空间分析</b>，回答「空间去哪了」；
+    ④ 状态筛选 + 搜索收进表头；
+    ⑤ 表格底部固定<b>批量操作条</b>，实时显示合计大小。
+  </div>
+
+  </div>
+</div>
+<script>
+// 原型交互：全选框半选态 + 选中计数联动
+(function () {
+  const all = document.getElementById('selall');
+  const rows = [...document.querySelectorAll('.sc2-table tbody .sc2-check:not(:disabled)')];
+  const info = document.querySelector('.sc2-bulk-info');
+  const fmt = (n) => n >= 1048576 ? (n/1048576).toFixed(2)+' MB' : (n/1024).toFixed(1)+' KB';
+  const sizes = [2.24*1048576, 1017*1024, 221*1024, 45.9*1024, 30*1024, 334, 1.69*1048576];
+
+  function sync() {
+    const picked = rows.filter(r => r.checked);
+    all.checked = picked.length === rows.length && rows.length > 0;
+    all.indeterminate = picked.length > 0 && picked.length < rows.length;
+    rows.forEach(r => { const tr = r.closest('tr'); if (tr) tr.dataset.selected = r.checked ? 'true' : 'false'; });
+    const total = picked.reduce((sum, r) => sum + (sizes[rows.indexOf(r)] || 0), 0);
+    if (info) info.innerHTML = picked.length
+      ? '已选 <b>' + picked.length + '</b> 个 · 共 <b>' + fmt(total) + '</b>'
+      : '未选择会话';
+  }
+  all.addEventListener('change', () => { rows.forEach(r => { r.checked = all.checked; }); sync(); });
+  rows.forEach(r => r.addEventListener('change', sync));
+  sync();
+})();
+</script>
+<script>
+// 胶囊弹窗：设置 / 占用明细 / 更新提示
+(function () {
+  const open = (id) => { const m = document.getElementById(id); if (m) m.hidden = false; };
+  const closeAll = () => document.querySelectorAll('.sc2-mask').forEach(m => { m.hidden = true; });
+
+  document.getElementById('pill-settings')?.addEventListener('click', () => open('dlg-settings'));
+  document.getElementById('pill-disk')?.addEventListener('click', () => open('dlg-disk'));
+  document.getElementById('pill-update')?.addEventListener('click', () => {
+    const b = document.getElementById('pill-update');
+    b.textContent = '已是最新';
+    b.className = 'sc2-pill';
+    b.disabled = true;
+  });
+
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAll));
+  document.querySelectorAll('.sc2-mask').forEach(m => {
+    m.addEventListener('mousedown', e => { if (e.target === m) closeAll(); });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+  // 开关
+  document.querySelectorAll('.sc2-switch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    });
+  });
+})();
+
+// 直接删除：二次确认（无需输入，点确认即执行）
+(function () {
+  const veil = document.getElementById('dlg-purge');
+  const go = document.getElementById('purge-go');
+  const openBtn = document.getElementById('btn-purge');
+
+  const openVeil = () => { veil.hidden = false; setTimeout(() => go.focus(), 30); };
+  const closeVeil = () => { veil.hidden = true; };
+
+  openBtn?.addEventListener('click', openVeil);
+  veil?.querySelectorAll('[data-veil-close]').forEach(b => b.addEventListener('click', closeVeil));
+  veil?.addEventListener('mousedown', e => { if (e.target === veil) closeVeil(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && veil && !veil.hidden) closeVeil(); });
+
+  go?.addEventListener('click', () => {
+    const bar = document.querySelector('.sc2-bulk-info');
+    if (bar) bar.innerHTML = '已永久删除 <b>1</b> 个会话 · 释放 <b>2.24 MB</b>';
+    closeVeil();
+  });
+})();
+
+// 指标卡作为功能入口：点击展开/收起对应面板，并滚到可见位置
+(function () {
+  const entries = [...document.querySelectorAll('.sc2-stat[data-role="entry"]')];
+  const closeAllPanels = (except) => {
+    document.querySelectorAll('.sc2-panel').forEach(p => { if (p !== except && p.id !== 'panel-会话') p.hidden = true; });
+    entries.forEach(b => {
+      if (b.getAttribute('aria-controls') !== (except && except.id)) b.setAttribute('aria-expanded', 'false');
+    });
+  };
+
+  entries.forEach(btn => {
+    // 会话面板由后面的专用脚本接管（它在 split 里，收起方式不同）
+    if (btn.getAttribute('aria-controls') === 'panel-会话') return;
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('aria-controls');
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      const willOpen = panel.hidden;
+      closeAllPanels(willOpen ? panel : null);
+      panel.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // 面板里的关闭按钮
+        panel.querySelectorAll('[data-panel-close]').forEach(x => {
+          x.onclick = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+        });
+      }
+    });
+  });
+
+  // 面板内右上角关闭
+  document.querySelectorAll('.sc2-panel .sc2-card-h').forEach(h => {
+    if (h.querySelector('[data-panel-close]')) return;
+    const x = document.createElement('button');
+    x.className = 'sc2-panel-x';
+    x.setAttribute('data-panel-close', '');
+    x.setAttribute('aria-label', '收起面板');
+    x.textContent = '×';
+    h.appendChild(x);
+  });
+})();
+
+
+
+// 会话状态饼图：点图例筛选会话表，点已选中项取消筛选
+(function () {
+  const rows = [...document.querySelectorAll('.sc2-legend-row')];
+  const table = document.getElementById('panel-会话');
+  if (!rows.length || !table) return;
+  const total = 27;
+
+  const apply = (status) => {
+    rows.forEach(r => r.setAttribute('aria-pressed', String(r.dataset.status === status)));
+    // 饼图同步：选中的扇区高亮，其余降透明度
+    const swatchOf = s => rows.find(r => r.dataset.status === s)?.querySelector('.sc2-swatch')?.style.background;
+    const pct = s => ({ '可删除': 63.0, '已归档': 7.4, '有任务': 7.4, '空闲驻留': 14.8, '无日志': 7.4 })[s];
+    const pie = table.closest('.sc2-split').querySelector('.sc2-pie');
+    if (pie) {
+      if (!status) {
+        pie.style.background = '';
+      } else {
+        const order = ['可删除', '已归档', '有任务', '空闲驻留', '无日志'];
+        let acc = 0;
+        const stops = order.map(s => {
+          const from = acc; acc += pct(s);
+          const col = swatchOf(s);
+          return (s === status ? col : `color-mix(in srgb, ${col} 22%, transparent)`) + ` ${from}% ${acc}%`;
+        });
+        pie.style.background = `conic-gradient(${stops.join(',')})`;
+      }
+    }
+    // 会话表行按状态筛选
+    const body = table.querySelector('.sc2-list-body') || table;
+    body.querySelectorAll('tbody tr').forEach(tr => {
+      const tag = tr.querySelector('.sc2-tag')?.textContent.trim() || '';
+      tr.style.display = (!status || tag.includes(status)) ? '' : 'none';
+    });
+    const info = table.querySelector('.sc2-pager-info');
+    if (info) info.textContent = status ? `筛选：${status} · 共 ${status === '可删除' ? 17 : status === '空闲驻留' ? 4 : 2} 条` : '第 1–10 条 · 共 27 条';
+  };
+
+  rows.forEach(r => r.addEventListener('click', () => {
+    apply(r.getAttribute('aria-pressed') === 'true' ? null : r.dataset.status);
+  }));
+})();
+
+// 孤儿清理：面板弹窗内点「清理」即执行（弹窗本身就是二次确认）
+(function () {
+  const goBtn = document.getElementById('orphan-clean');
+  if (!goBtn) return;
+  goBtn.addEventListener('click', () => {
+    const panel = document.getElementById('panel-孤儿残留');
+    // 汇总归零
+    panel.querySelectorAll('.sc2-kv-v').forEach(v => { v.textContent = '0 项 · 0 B'; });
+    panel.querySelectorAll('.sc2-kv-fill').forEach(f => { f.style.width = '0'; });
+    panel.querySelector('.sc2-card-n').textContent = '0 B';
+    // 指标卡同步
+    const stat = [...document.querySelectorAll('.sc2-stat')]
+      .find(b => b.querySelector('.sc2-stat-k').textContent === '孤儿残留');
+    if (stat) {
+      stat.querySelector('.sc2-stat-v').innerHTML = '0<em>B</em>';
+      stat.querySelector('.sc2-stat-u').textContent = '目录 0 B · 缓存 0 B';
+    }
+    goBtn.disabled = true;
+    goBtn.textContent = '已清理';
+    setTimeout(() => { panel.hidden = true; }, 600);
+  });
+})();
+
+// 弹窗化面板：点遮罩/Esc 关闭；会话面板保持页面内（不参与）
+(function () {
+  const modals = [...document.querySelectorAll('.sc2-panel')].filter(p => p.id !== 'panel-会话');
+  const close = (p) => {
+    p.hidden = true;
+    document.querySelectorAll('.sc2-stat[data-role="entry"]').forEach(b => {
+      if (b.getAttribute('aria-controls') === p.id) b.setAttribute('aria-expanded', 'false');
+    });
+  };
+  modals.forEach(p => {
+    p.addEventListener('mousedown', e => { if (e.target === p) close(p); });
+    p.querySelectorAll('[data-panel-close]').forEach(b => b.addEventListener('click', () => close(p)));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    modals.forEach(p => { if (!p.hidden) close(p); });
+  });
+})();
+
+// 重新扫描：点击后图标旋转，1.2s 后标记时间
+(function () {
+  const btn = document.getElementById('pill-rescan');
+  const stamp = document.getElementById('rescan-time');
+  if (!btn || !stamp) return;
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const svg = btn.querySelector('svg');
+    svg.style.transition = 'transform .9s linear';
+    svg.style.transform = 'rotate(360deg)';
+    stamp.textContent = '扫描中…';
+    setTimeout(() => {
+      svg.style.transition = '';
+      svg.style.transform = '';
+      stamp.textContent = '刚刚';
+      btn.disabled = false;
+    }, 1200);
+  });
+})();
+
+/* ---------------- 插件设置：打开 / 关闭 / 保存 / 每页条数联动 ---------------- */
+(function () {
+  const veil = document.getElementById('dlg-settings');
+  const openBtn = document.getElementById('pill-settings');
+  if (!veil || !openBtn) return;
+
+  const openV = () => { veil.hidden = false; };
+  const closeV = () => { veil.hidden = true; };
+
+  openBtn.addEventListener('click', openV);
+  veil.querySelectorAll('[data-vclose]').forEach(b => b.addEventListener('click', closeV));
+  veil.addEventListener('mousedown', e => { if (e.target === veil) closeV(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !veil.hidden) closeV(); });
+
+  // 开关
+  veil.querySelectorAll('.sc2-switch').forEach(sw => sw.addEventListener('click', () => {
+    sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  }));
+
+  // 每页条数：切换后联动会话表分页文案
+  veil.querySelectorAll('.sc2-seg button').forEach(b => b.addEventListener('click', () => {
+    veil.querySelectorAll('.sc2-seg button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    const size = Number(b.dataset.size);
+    const info = document.querySelector('#panel-会话 .sc2-pager-info');
+    if (info) info.textContent = `第 1–${size} 条 · 共 27 条`;
+  }));
+
+  // 保存
+  document.getElementById('settings-save')?.addEventListener('click', () => {
+    const bar = document.querySelector('.sc2-bulk-info');
+    closeV();
+  });
+})();
+
+/* ---------------- 会话表：筛选 / 分页 / 排序 / 单行操作 ---------------- */
+(function () {
+  const panel = document.getElementById('panel-会话');
+  if (!panel) return;
+  const tbody = panel.querySelector('tbody');
+  const rows = () => [...tbody.querySelectorAll('tr')];
+  const pagerInfo = panel.querySelector('.sc2-pager-info');
+
+  // 状态筛选
+  panel.querySelectorAll('.sc2-filters .sc2-seg button').forEach(b => {
+    b.addEventListener('click', () => {
+      panel.querySelectorAll('.sc2-filters .sc2-seg button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      const label = b.textContent.trim();
+      const map = { '全部': null, '可删除': '可删除', '已归档': '已归档', '有任务': '有任务' };
+      const want = map[label] ?? null;
+      let shown = 0;
+      rows().forEach(tr => {
+        const tag = tr.querySelector('.sc2-tag')?.textContent.trim() || '';
+        const ok = !want || tag.includes(want);
+        tr.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (pagerInfo) pagerInfo.textContent = want ? `筛选：${want} · 共 ${shown} 条` : '第 1–10 条 · 共 27 条';
+    });
+  });
+
+  // 搜索
+  const search = panel.querySelector('.sc2-search');
+  search?.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    rows().forEach(tr => {
+      const text = tr.textContent.toLowerCase();
+      const ok = !q || text.includes(q);
+      tr.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (pagerInfo) pagerInfo.textContent = q ? `搜索「${search.value.trim()}」· ${shown} 条` : '第 1–10 条 · 共 27 条';
+  });
+
+  // 表头点击排序（标题列）
+  const thTitle = panel.querySelector('thead th:nth-child(2)');
+  if (thTitle) {
+    thTitle.style.cursor = 'pointer';
+    thTitle.title = '点击按标题排序';
+    let asc = true;
+    thTitle.addEventListener('click', () => {
+      const list = rows().sort((a, b) => {
+        const ta = a.querySelector('.sc2-name b')?.textContent || '';
+        const tb = b.querySelector('.sc2-name b')?.textContent || '';
+        return asc ? ta.localeCompare(tb, 'zh') : tb.localeCompare(ta, 'zh');
+      });
+      asc = !asc;
+      list.forEach(r => tbody.appendChild(r));
+    });
+  }
+})();
+
+/* ---------------- 会话单行操作：所有状态都有，按钮按状态变化 ---------------- */
+(function () {
+  const panel = document.getElementById('panel-会话');
+  if (!panel) return;
+
+  // 每种状态对应可做的操作：保持行操作区始终存在，宽度一致
+  const OPS = {
+    '可删除':   [{ op: 'trash', label: '回收', cls: 'sc2-btn--ghost', title: '移到回收站' },
+                 { op: 'purge', label: '删除', cls: 'sc2-btn--danger-ghost', title: '直接删除，不进回收站' }],
+    '已归档':   [{ op: 'trash', label: '删除', cls: 'sc2-btn--danger-ghost', title: '删除这个已归档会话' },
+                 { op: 'unarchive', label: '取消归档', cls: 'sc2-btn--ghost', title: '恢复到侧栏' }],
+    '有任务':   [{ op: 'stop', label: '停止', cls: 'sc2-btn--ghost', title: '停止运行中的任务' },
+                 { op: 'purge-blocked', label: '删除', cls: 'sc2-btn--danger-ghost', title: '需先停止任务', disabled: true }],
+    '空闲驻留': [{ op: 'trash', label: '回收', cls: 'sc2-btn--ghost', title: '移到回收站' },
+                 { op: 'purge', label: '删除', cls: 'sc2-btn--danger-ghost', title: '直接删除' }],
+    '已移入回收站': [{ op: 'restore', label: '还原', cls: 'sc2-btn--ghost', title: '从回收站还原' }],
+  };
+
+  panel.querySelectorAll('tbody tr').forEach(tr => {
+    const tagEl = tr.querySelector('.sc2-tag');
+    if (!tagEl || tr.querySelector('.sc2-row-ops')) return;
+    const status = tagEl.textContent.trim();
+    const list = OPS[status];
+    if (!list) return;
+
+    const name = tr.querySelector('.sc2-name b')?.textContent || '';
+    const ops = document.createElement('span');
+    ops.className = 'sc2-row-ops';
+    // 固定宽度，保证不同状态的按钮区一样宽
+    list.forEach(item => {
+      const b = document.createElement('button');
+      b.className = `sc2-btn sc2-btn--sm ${item.cls}`;
+      b.textContent = item.label;
+      b.title = item.title;
+      if (item.disabled) b.disabled = true;
+      b.addEventListener('click', () => handle(item.op, tr, tagEl, name, panel));
+      ops.appendChild(b);
+    });
+    (tr.querySelector('.sc2-td-ops') || tr).appendChild(ops);
+  });
+
+  function handle(op, tr, tagEl, name, panel) {
+    const setTag = (text, tone) => { tagEl.textContent = text; tagEl.dataset.tone = tone; };
+    const dropCheck = () => {
+      const c = tr.querySelector('.sc2-check');
+      if (c) { c.checked = false; c.disabled = true; c.dispatchEvent(new Event('change')); }
+    };
+    switch (op) {
+      case 'trash':
+        tr.style.opacity = '.45'; setTag('已移入回收站', 'warn'); dropCheck();
+        // 换操作按钮为「还原」
+        refreshOps(tr, '已移入回收站', name, panel);
+        break;
+      case 'purge':
+        tr.remove();
+        setPager(panel, `已永久删除「${name}」`);
+        break;
+      case 'unarchive':
+        setTag('可删除', 'ok');
+        refreshOps(tr, '可删除', name, panel);
+        break;
+      case 'stop':
+        setTag('可删除', 'ok');
+        refreshOps(tr, '可删除', name, panel);
+        break;
+      case 'restore':
+        tr.style.opacity = ''; setTag('可删除', 'ok'); dropCheck2(tr);
+        refreshOps(tr, '可删除', name, panel);
+        break;
+    }
+  }
+
+  function dropCheck2(tr) {
+    const c = tr.querySelector('.sc2-check');
+    if (c) c.disabled = false;
+  }
+  function setPager(panel, text) {
+    const i = panel.querySelector('.sc2-pager-info');
+    if (i) i.textContent = text;
+  }
+  function refreshOps(tr, status, name, panel) {
+    tr.querySelector('.sc2-row-ops')?.remove();
+    const tagEl = tr.querySelector('.sc2-tag');
+    const list = OPS[status];
+    if (!list) return;
+    const ops = document.createElement('span');
+    ops.className = 'sc2-row-ops';
+    list.forEach(item => {
+      const b = document.createElement('button');
+      b.className = `sc2-btn sc2-btn--sm ${item.cls}`;
+      b.textContent = item.label;
+      b.title = item.title;
+      if (item.disabled) b.disabled = true;
+      b.addEventListener('click', () => handle(item.op, tr, tagEl, name, panel));
+      ops.appendChild(b);
+    });
+    (tr.querySelector('.sc2-td-ops') || tr).appendChild(ops);
+  }
+})();
+
+/* ============ 会话表：跨页全选 + 批量操作 ============ */
+(function () {
+  const panel = document.getElementById('panel-会话');
+  if (!panel) return;
+
+  const TOTAL = 27;                  // 全部会话数（跨页）
+  const PAGE = 10;                   // 每页条数
+  const selectedAll = new Set();     // 跨页选中的 id（这里用标题代表）
+  const all = document.getElementById('selall');
+  const info = () => document.querySelector('.sc2-bulk-info');
+  const rowName = tr => tr.querySelector('.sc2-name b')?.textContent || '';
+  const rows = () => [...panel.querySelectorAll('tbody tr')];
+  const deletable = () => rows().filter(r => !r.querySelector('.sc2-check')?.disabled);
+
+  // 收集当前页可选行
+  const pageIds = () => deletable().map(rowName);
+
+  function fmt(bytes) { return bytes >= 1048576 ? (bytes/1048576).toFixed(2)+' MB' : (bytes/1024).toFixed(1)+' KB'; }
+  const SIZE = { '四年级英语语法知识库': 2.24*1048576, 'DSH 可管理哪些模型': 1017*1024, '知识管理': 221*1024,
+                 'Gibberish input': 45.9*1024, '测试': 30*1024, 'TradeBook': 334,
+                 '柱状图配色方案': 86*1024, '英语语法错题整理': 124*1024, 'Markdown 排版规范': 42*1024 };
+  const sizeOf = n => SIZE[n] || 0;
+
+  function syncBulk() {
+    const n = selectedAll.size;
+    const bytes = [...selectedAll].reduce((a, n2) => a + sizeOf(n2), 0);
+    if (info()) info().innerHTML = n
+      ? `已选 <b>${n}</b> 个 · 共 <b>${fmt(bytes)}</b>${n > pageIds().length ? ' <span style="color:var(--accent)">（跨页）</span>' : ''}`
+      : '未选择会话';
+    // 全选框三态
+    const onPage = pageIds().filter(id => selectedAll.has(id)).length;
+    if (all) {
+      all.checked = onPage === pageIds().length && pageIds().length > 0;
+      all.indeterminate = onPage > 0 && onPage < pageIds().length || (onPage === pageIds().length && n > onPage);
+    }
+    // 批量按钮可用性
+    const p = document.getElementById('btn-purge'), t = document.getElementById('btn-trash');
+    if (p) p.disabled = n === 0;
+    if (t) t.disabled = n === 0;
+  }
+
+  // 行勾选
+  rows().forEach(tr => {
+    const cb = tr.querySelector('.sc2-check');
+    if (!cb) return;
+    cb.addEventListener('change', () => {
+      const name = rowName(tr);
+      if (cb.checked) selectedAll.add(name); else selectedAll.delete(name);
+      syncBulk();
+    });
+  });
+
+  // 全选：第一次选中当前页，再点一次选中全部 27 条（跨页）
+  if (all) {
+    let phase = 0;   // 0 未选 / 1 当前页 / 2 全部
+    all.addEventListener('change', () => {
+      if (!all.checked && !all.indeterminate) {
+        // 取消
+        selectedAll.clear(); phase = 0;
+        rows().forEach(tr => { const c = tr.querySelector('.sc2-check'); if (c && !c.disabled) c.checked = false; });
+      } else if (phase === 0) {
+        phase = 1;
+        rows().forEach(tr => { const c = tr.querySelector('.sc2-check');
+          if (c && !c.disabled) { c.checked = true; selectedAll.add(rowName(tr)); } });
+      } else {
+        phase = 2;
+        // 模拟跨页：把全部 27 条纳入（这里用当前页 + 占位 id）
+        for (let i = 0; i < TOTAL - pageIds().length; i++) selectedAll.add('__page2_' + i);
+      }
+      syncBulk();
+    });
+  }
+
+  // 批量移到回收站
+  document.getElementById('btn-trash')?.addEventListener('click', () => {
+    if (!selectedAll.size) return;
+    let acted = 0;
+    rows().forEach(tr => {
+      if (!selectedAll.has(rowName(tr))) return;
+      tr.style.opacity = '.45';
+      const tag = tr.querySelector('.sc2-tag');
+      if (tag) { tag.textContent = '已移入回收站'; tag.dataset.tone = 'warn'; }
+      const c = tr.querySelector('.sc2-check');
+      if (c) { c.checked = false; c.disabled = true; }
+      acted++;
+    });
+    const n = acted;
+    selectedAll.clear();
+    syncBulk();
+    const i = panel.querySelector('.sc2-pager-info');
+    if (i) i.textContent = n
+      ? `已移动 ${n} 个到回收站`
+      : '当前页没有可操作项（跨页选择需切换分页）';
+  });
+
+  // 批量直接删除
+  document.getElementById('btn-purge')?.addEventListener('click', () => {
+    const n = selectedAll.size;
+    if (!n) return;
+    const targets = rows().filter(tr => selectedAll.has(rowName(tr)));
+    targets.forEach(tr => tr.remove());
+    const removed = targets.length;
+    selectedAll.clear();
+    syncBulk();
+    const i = panel.querySelector('.sc2-pager-info');
+    if (i) i.textContent = `已永久删除 ${removed} 个 · 释放 ${fmt(targets.reduce((a,tr)=>a+sizeOf(rowName(tr)),0))}`;
+  });
+
+  syncBulk();
+})();
+</script>
+</body>
+</html>
