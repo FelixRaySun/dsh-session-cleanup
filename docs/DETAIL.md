@@ -2,7 +2,7 @@
 
 真正删除 DSH 会话。DSH 本身只有归档：归档只往一个 id 数组里加一项，日志一个字节都不动。这个插件补上磁盘层，并且**不需要退出应用**。
 
-> 本文讲实现取舍与底层机制。功能清单和安装方式见 [README](../README.md)，版本变更见 [RELEASE-v1.1.0](RELEASE-v1.1.0.md)。
+> 本文讲实现取舍与底层机制。功能清单和安装方式见 [README](../README.md)，版本变更见 [RELEASE-v1.2.0](RELEASE-v1.2.0.md)。
 
 ## 为什么不用手改 `workspace.json`
 
@@ -61,6 +61,22 @@ Client 侧在 `apply()` 里直接 `ctx.get('locale')` 拿到的是 `undefined`�
 
 正确做法是先试一次，拿不到就 `ctx.inject(['locale'], ...)` 等它，就绪后再绑定字典并通知订阅者刷新。宿主的 `dsh-profile-stats` 也是这么处理的。
 
+### DSH 0.3.0 的三个破坏性变更
+
+0.3.0 改了会话标题与路由鉴权的读取方式，都在 v1.2.0 适配：
+
+| 变更 | 0.2.x | 0.3.x |
+|---|---|---|
+| 读标题 | `sessionProjectionCache.cachedSnapshot(header, ['title'])` | `sessionProjections.getProjectionsFromCache(header, ['title'])` |
+| 鉴权 | `connection.requestRejection(req)` | `connection.admit(req)`，取 `{ rejection }` |
+
+**两个容易踩的细节**：
+
+- 服务名是**复数** `sessionProjections`（源码里 `super(ctx, "sessionProjections")`），写成单数会静默拿到 undefined。
+- 选键不能传 `summaryKeys()`：title 的 `wire` 只有 `viewSchema` / `view`，没有 `summary` 字段，`summaryKeys()` 会漏掉它，必须显式传 `['title']`。
+
+缓存里标题一直都在（`record.rows.title.val`），退化成目录名是读取路径的问题，不是数据丢失。
+
 ## 回收站与还原
 
 删掉的日志不会立刻消失，而是停在回收站里，默认保留 7 天（`retentionDays`，可在 `cordis.patch.yml` 里改）。
@@ -106,6 +122,7 @@ Client 侧在 `apply()` 里直接 `ctx.get('locale')` 拿到的是 `undefined`�
 | 投影缓存 | `<DSH_HOME>/storages/session_projcache/sessions/<会话 id>.json` |
 | 回收站 | `<DSH_HOME>/trash/dsh-session-cleanup/<时间戳>/` |
 | 工作区注册表 | `<DSH_HOME>/storages/workspace.json` |
+| 附件库 | `<DSH_HOME>/attachments/`（插件不管理，不计入指标）|
 
 `<DSH_HOME>` 默认是 `~/.dsh`，可用 `DSH_HOME` 覆盖。
 

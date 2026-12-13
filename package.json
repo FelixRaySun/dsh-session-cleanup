@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-cleanup",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Delete DSH sessions for real: detach the registry through the official API, move the log to a 7-day recycle bin, and sweep orphan log directories and projection caches.",
   "author": "FelixSun",
@@ -26,7 +26,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
   },
   "dsh": {
     "bundle": {
@@ -40,13 +40,14 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.2-rc.5": "verified"
+        "0.2.2-rc.5": "verified",
+        "0.3.0-rc.1": "verified"
       },
       "minimum": "0.2.2-rc.5",
-      "testedRange": ">=0.2.2-rc.5 <0.3.0",
-      "note": "Host half depends on ctx.workspaceRegistry (detachSession / unarchiveSession / list), ctx.sessionPersistence (list / stat), ctx.sessions, ctx.waterfall('workspace/session-activity'), ctx.webServer.register and ctx.connection.requestRejection. It never writes workspace.json by hand and never needs the app to be quit. Every HTTP route is gated by ctx.connection.requestRejection(req): untrusted Host/Origin gets 403, an unauthenticated caller gets 401, so a web page in a browser cannot drive the routes on DSH 0.2.2 and below (awesome-dsh-plugin#18512). Deletability is decided by the session-activity waterfall, not by ctx.sessions residency, because DSH never evicts an opened session.",
+      "testedRange": ">=0.2.2-rc.5 <0.4.0",
+      "note": "Host half depends on ctx.workspaceRegistry (detachSession / unarchiveSession / list), ctx.sessionPersistence (list / stat), ctx.sessions, ctx.waterfall('workspace/session-activity') and ctx.webServer.register — all still present in DSH 0.3.0-rc.1. For route access control it uses ctx.connection.requestRejection() on 0.2.x and falls back to ctx.connection.admit(req) on 0.3.x, where requestRejection was removed: untrusted Host/Origin gets 403, an unauthenticated caller 401 or 503, so a web page in a browser cannot drive the routes (awesome-dsh-plugin#18512). It never writes workspace.json by hand and never needs the app to be quit. Deletability is decided by the session-activity waterfall, not by ctx.sessions residency, because DSH never evicts an opened session.",
       "knownLimitations": [
-        "Version checking against GitHub releases is not implemented: adding an extra route to this plugin made the host webserver reset gzip-encoded responses over 1 KB (1.0.x regression, dropped in 1.1.0).",
+        "Session titles fall back to the cwd folder name on DSH 0.3.x: sessionProjectionCache.cachedSnapshot was removed in 0.3.0, so the projection-cache lookup no longer resolves.",
         "Cross-page select-all is limited to the current page; the host exposes no full id set."
       ]
     }

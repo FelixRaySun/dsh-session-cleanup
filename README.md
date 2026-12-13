@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.5-green.svg)](package.json)
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](package.json)
 
 作者：[FelixSun](https://github.com/FelixRaySun)
 
@@ -131,10 +131,10 @@ GitHub 贡献图样式，16 周 × 7 天，三种模式：
 ### 从发布包
 
 ```bash
-tar -xzf dsh-session-cleanup-1.1.0.tar.gz -C ~/plugins/
+tar -xzf dsh-session-cleanup-1.2.0.tar.gz -C ~/plugins/
 ```
 
-然后在 **DSH → 插件 → 从本地目录安装** 里选择 `~/plugins/dsh-session-cleanup-1.1.0`。
+然后在 **DSH → 插件 → 从本地目录安装** 里选择 `~/plugins/dsh-session-cleanup-1.2.0`。
 
 ### 从源码
 
@@ -194,8 +194,8 @@ GET /api/dsh-session-cleanup/inventory
 
 | 项 | 值 |
 |---|---|
-| DSH | **≥ 0.2.2-rc.5，< 0.3.0** |
-| 已验证 | 0.2.2-rc.5 |
+| DSH | **≥ 0.2.2-rc.5，< 0.4.0** |
+| 已验证 | 0.2.2-rc.5 · 0.3.0-rc.1 |
 | 平台 | Web（macOS 实测） |
 | 依赖的宿主能力 | `workspaceRegistry` · `sessionPersistence` · `sessions` · `waterfall('workspace/session-activity')` · `webServer.register` |
 
@@ -207,6 +207,7 @@ GET /api/dsh-session-cleanup/inventory
 
 - 跨页全选未实现（Host 不提供完整 id 集合，只能选当前页）
 - 深色模式未实测（色值取自主题 token，理论上自动跟随）
+- `attachments/` 不计入任何指标：插件不管理附件，纳入会让人以为能清理
 
 ---
 
@@ -226,7 +227,7 @@ GET /api/dsh-session-cleanup/inventory
 ## 友好链接
 
 - 相关问题与手工流程：[DeepSeek Harness 会话历史清理](https://github.com/FelixRaySun/dsh-session-cleanup/blob/main/docs/DETAIL.md)
-- 更新日志：[RELEASE-v1.1.0.md](docs/RELEASE-v1.1.0.md)
+- 更新日志：[RELEASE-v1.2.0.md](docs/RELEASE-v1.2.0.md)
 - 设计取舍：[docs/DETAIL.md](docs/DETAIL.md)
 
 ---

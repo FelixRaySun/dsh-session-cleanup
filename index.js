@@ -223,8 +223,17 @@ export function apply(ctx, config = {}) {
     }
     sessions.sort(compareSessions)
 
+    // 回收站要在孤儿判定之前读：已删除的会话日志已移到 trash/，但它的 id
+    // 仍然是「已知会话」。若只拿 byId 当 known，一旦 sessions/ 下残留了同 id
+    // 目录（例如 rename 部分失败），就会被误判成孤儿，进而在「可回收」里
+    // 重复计一次，用户点清理时还会动到回收站里的东西。
+    const trash = await readTrash(trashRoot, retentionDays)
+
     const orphans = []
     const known = new Set(byId.keys())
+    for (const batch of trash) {
+      for (const entry of batch.entries) known.add(String(entry.id))
+    }
     for (const entry of await listDir(sessionsRoot)) {
       if (!entry.isDirectory()) continue
       const projectDir = path.join(sessionsRoot, entry.name)
@@ -258,8 +267,6 @@ export function apply(ctx, config = {}) {
     }
     orphanCaches.sort((left, right) => right.bytes - left.bytes)
 
-    const trash = await readTrash(trashRoot, retentionDays)
-
     const sessionBytes = sessions.reduce((total, item) => total + item.bytes, 0)
     const sessionCacheBytes = sessions.reduce((total, item) => total + item.cacheBytes, 0)
     const orphanBytes = orphans.reduce((total, item) => total + item.bytes + item.cacheBytes, 0)
@@ -284,12 +291,13 @@ export function apply(ctx, config = {}) {
         orphanCacheBytes,
         trashBytes,
         reclaimable: orphanBytes + orphanCacheBytes,
-        // 平均每会话大小：日志 + 投影缓存 ÷ 会话数
+        // 平均每会话大小：(日志 + 投影缓存) ÷ 会话数
         averageSessionBytes: sessions.length > 0
           ? Math.round((sessionBytes + sessionCacheBytes) / sessions.length)
           : 0,
-        // 实际占用：仍然被会话占着的部分（日志 + 缓存 + 回收站）
-        actualBytes: sessionBytes + sessionCacheBytes + trashBytes,
+        // 可由本插件管理的占用：会话日志 + 投影缓存 + 回收站。
+        // 不含孤儿（已单独计在 reclaimable）、也不含 attachments/（插件不管理附件）。
+        managedBytes: sessionBytes + sessionCacheBytes + trashBytes,
       },
     }
   }
@@ -651,20 +659,48 @@ function resolveHome(ctx) {
  * @param {{ id: string, header?: any, cwd: string | null }} record - 会话记录。
  * @returns {string} 展示用标题。
  */
+/**
+ * 取会话标题，依次尝试两代缓存接口，最后退回目录名。
+ *
+ * · DSH 0.2.x —— `sessionProjectionCache.cachedSnapshot(header, ['title'])`
+ * · DSH 0.3.x —— `cachedSnapshot` 被移除，改由 `sessionProjection.getProjectionsFromCache(header, keys)`
+ *   读取；返回结构同样是 `{ values }`。
+ *
+ * 两个接口都靠 header 做身份校验，header 不完整时直接跳过，避免读到别人的记录。
+ *
+ * @param {any} ctx - 插件上下文。
+ * @param {any} record - 会话记录（含 header 与 cwd）。
+ * @returns {string} 标题；拿不到时退回 cwd 目录名，再不行用 id。
+ */
 function titleOf(ctx, record) {
   const header = record.header
-  try {
-    const cache = typeof ctx.get === 'function' ? ctx.get('sessionProjectionCache') : undefined
-    // cachedSnapshot 用 header 的 lifecycle 字段做身份校验，缺字段会直接返回 undefined，
-    // 所以有完整 header 时才查缓存，否则退回目录名。
-    if (header && typeof header.version === 'number' && typeof header.createdAt === 'number'
-      && cache !== undefined && typeof cache.cachedSnapshot === 'function') {
-      const snapshot = cache.cachedSnapshot(header, ['title'])
-      const title = snapshot?.values?.title
-      if (typeof title === 'string' && title.trim() !== '') return title
+  const headerOk = header && typeof header.version === 'number' && typeof header.createdAt === 'number'
+  if (headerOk) {
+    // 0.2.x
+    try {
+      const cache = typeof ctx.get === 'function' ? ctx.get('sessionProjectionCache') : undefined
+      if (cache !== undefined && typeof cache.cachedSnapshot === 'function') {
+        const title = cache.cachedSnapshot(header, ['title'])?.values?.title
+        if (typeof title === 'string' && title.trim() !== '') return title
+      }
+    } catch {
+      // 换下一个接口
     }
-  } catch {
-    // 缓存不可用就退回目录名。
+    // 0.3.x
+    try {
+      // 服务名是复数 sessionProjections（0.3.x），单数取不到。
+      const projection = typeof ctx.get === 'function'
+        ? (ctx.get('sessionProjections') || ctx.get('sessionProjection'))
+        : undefined
+      if (projection !== undefined && typeof projection.getProjectionsFromCache === 'function') {
+        // 必须显式点名 'title'：summaryKeys() 只收 wire.summary 为真的键，
+        // 而 title 的 wire 只有 viewSchema/view，传 summaryKeys() 会漏掉它。
+        const title = projection.getProjectionsFromCache(header, ['title'])?.values?.title
+        if (typeof title === 'string' && title.trim() !== '') return title
+      }
+    } catch {
+      // 退回目录名
+    }
   }
   if (typeof record.cwd === 'string' && record.cwd !== '') {
     const base = path.basename(record.cwd)
@@ -1066,8 +1102,19 @@ function rejectedByConnection(ctx, req, res) {
   try {
     const connection = typeof ctx.get === 'function' ? ctx.get('connection') : undefined
     if (connection === undefined) return false        // 宿主没有该服务：放行，保持兼容
-    if (typeof connection.requestRejection !== 'function') return false
-    rejection = connection.requestRejection(req)
+
+    if (typeof connection.requestRejection === 'function') {
+      // DSH 0.2.x：直接返回状态码或 undefined。
+      rejection = connection.requestRejection(req)
+    } else if (typeof connection.admit === 'function') {
+      // DSH 0.3+：requestRejection 被移除，改用 admit()。
+      // 它返回 { peer } 表示准入，{ rejection } 表示拒绝（403 来源不可信 /
+      // 401 无凭据 / 503 校验失败）。
+      const admission = connection.admit(req)
+      rejection = admission !== null && typeof admission === 'object' ? admission.rejection : undefined
+    } else {
+      return false                                    // 两者都没有：放行，避免插件整体失败
+    }
   } catch {
     return false                                      // 服务不可用时不要让插件整体失败
   }

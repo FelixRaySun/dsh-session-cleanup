@@ -134,8 +134,8 @@ window.__ModuleLoader__.load({
       'space.log': 'Logs',
       'space.orphan': 'Orphans',
       'space.trash': 'Recycle bin',
-      'stat.disk': 'Disk usage',
-      'stat.disk.sub': 'incl. {size} cache',
+      'stat.disk': 'Session logs',
+      'stat.disk.sub': 'projection cache {size} counted separately',
       'stat.orphan': 'Orphans',
       'stat.orphan.sub': '{dirs} dirs · {caches} caches',
       'stat.sessions.sub': '{n} deletable · {archived} archived',
@@ -158,8 +158,8 @@ window.__ModuleLoader__.load({
       'section.activity': 'Activity',
       'stat.average': 'Avg. size',
       'stat.average.sub': '{n} sessions',
-      'stat.actual': 'In use',
-      'stat.actual.sub': '{reclaim} reclaimable',
+      'stat.managed': 'Managed total',
+      'stat.managed.sub': 'logs + cache + recycle bin · {reclaim} reclaimable',
       'tip.status': 'Classified by the action each session can take right now. Click a legend row to filter the table below.',
       'month.1': '01',
       'month.2': '02',
@@ -202,6 +202,10 @@ window.__ModuleLoader__.load({
       'settings.dshRange': 'DSH support',
       'settings.compat.deps': 'Requires DSH 0.2.2-rc.5 or newer (<0.3.0). Host half uses workspaceRegistry, sessionPersistence, the session-activity waterfall and webServer.register; it never edits workspace.json and never needs the app to restart.',
       'settings.compat.limit': 'Known limits: no GitHub version check (it broke gzip responses in 1.0.x), and select-all covers the current page only.',
+      'purge.metaMany': '{n} sessions · {size}',
+      'purge.more': 'and {n} more',
+      'action.deleteMany': 'Delete {n}',
+      'hint.multiPick': 'With rows selected, a row action applies to the whole selection.',
     }
 
     const ZH = {
@@ -308,8 +312,8 @@ window.__ModuleLoader__.load({
       'space.log': '会话日志',
       'space.orphan': '孤儿残留',
       'space.trash': '回收站',
-      'stat.disk': '磁盘占用',
-      'stat.disk.sub': '含缓存 {size}',
+      'stat.disk': '会话日志',
+      'stat.disk.sub': '投影缓存 {size} 另计',
       'stat.orphan': '孤儿残留',
       'stat.orphan.sub': '{dirs} 目录 · {caches} 缓存',
       'stat.sessions.sub': '可删除 {n} · 已归档 {archived}',
@@ -332,8 +336,8 @@ window.__ModuleLoader__.load({
       'section.activity': '活跃度',
       'stat.average': '平均每会话',
       'stat.average.sub': '{n} 个会话',
-      'stat.actual': '实际占用',
-      'stat.actual.sub': '可回收 {reclaim}',
+      'stat.managed': '可管理占用',
+      'stat.managed.sub': '日志+缓存+回收站 · 可回收 {reclaim}',
       'tip.status': '按会话当前可执行的动作分类。点图例行可筛选下方会话表。',
       'month.1': '1月',
       'month.2': '2月',
@@ -376,6 +380,10 @@ window.__ModuleLoader__.load({
       'settings.dshRange': 'DSH 支持范围',
       'settings.compat.deps': '需 DSH 0.2.2-rc.5 及以上（低于 0.3.0）。宿主端依赖 workspaceRegistry、sessionPersistence、session-activity 活动瀑布与 webServer.register，不改 workspace.json，也不需要重启应用。',
       'settings.compat.limit': '已知限制：不提供 GitHub 版本检查（1.0.x 曾导致 gzip 响应被重置）；全选仅作用于当前页。',
+      'purge.metaMany': '{n} 个会话 · {size}',
+      'purge.more': '还有 {n} 个',
+      'action.deleteMany': '删除 {n} 个',
+      'hint.multiPick': '选中多行后，点任意一行的操作会对整批生效。',
     }
 
     /* -------------------------------------------------------- 文案绑定 */
@@ -1458,6 +1466,15 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 }
 
 
+/* 批量操作的按钮角标：显示本次会作用多少条 */
+.sc-row-ops .sc-btn-n{
+  margin-left:3px;padding:0 3px;border-radius:4px;
+  font-size:9.5px;line-height:1.5;font-weight:600;
+  background:rgba(255,255,255,.28);
+}
+.sc-row-ops .sc-btn--ghost .sc-btn-n{background:var(--sunk);color:var(--muted)}
+
+
 `
 
     function StyleTag() {
@@ -1881,12 +1898,24 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
                   h('td', null, h('span', { className: 'sc-num' }, timeAgo(s.createdAt))),
                   h('td', { className: 'sc-td-ops' },
                     h('span', { className: 'sc-row-ops' },
-                      ops.map((op) => h('button', {
-                        key: op.id, type: 'button',
-                        className: `sc-btn sc-btn--sm sc-btn--${op.variant}`,
-                        disabled: op.disabled === true,
-                        onClick: () => onRowAction(op.id, s),
-                      }, op.label())))))
+                      // 选中多行且这一行在选中里时，按钮作用于整批：加个角标说明数量，
+                      // 并把 title 换成批量提示，避免用户以为只删这一行。
+                      ops.map((op) => {
+                        const batch = selected.has(s.id) && selected.size > 1
+                          && (op.id === 'trash' || op.id === 'purge')
+                        return h('button', {
+                          key: op.id, type: 'button',
+                          className: `sc-btn sc-btn--sm sc-btn--${op.variant}`,
+                          disabled: op.disabled === true,
+                          'data-batch': batch ? 'true' : undefined,
+                          title: batch
+                            ? t('hint.multiPick')
+                            : undefined,
+                          onClick: () => onRowAction(op.id, s),
+                        },
+                        op.label(),
+                        batch ? h('span', { className: 'sc-btn-n' }, String(selected.size)) : null)
+                      }))))
               }))),
 
         h('div', { className: 'sc-pager' },
@@ -2100,12 +2129,39 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         })
       }, [])
 
+      /**
+       * 行内操作。多选时以选中集合为准：只要这一行在选中里，就对整批生效，
+       * 行的操作按钮因此变成「批量操作」的入口。未选中时才只作用这一行。
+       */
       const rowAction = useCallback((op, session) => {
-        if (op === 'purge') setDialog({ kind: 'purge-one', session })
-        else if (op === 'trash') void run(() => postJson('delete', { ids: [session.id] }), () => t('result.trashed', { n: 1, size: formatBytes(session.bytes) }))
-        else if (op === 'unarchive') setNotice({ tone: 'ok', text: t('result.needHost') })
+        // 这一行没被选中，或者只选了一行 → 单条语义
+        const multi = selected.has(session.id) && selected.size > 1
+        const targets = multi
+          ? sessions.filter((item) => selected.has(item.id))
+          : [session]
+        const ids = targets.map((item) => item.id)
+        const totalBytes = targets.reduce((sum, item) => sum + (item.bytes || 0), 0)
+
+        if (op === 'purge') {
+          if (multi) setDialog({ kind: 'purge-batch', sessions: targets })
+          else setDialog({ kind: 'purge-one', session })
+          return
+        }
+        if (op === 'trash') {
+          void run(
+            () => postJson('delete', { ids }),
+            (r) => {
+              const done = (r.results || []).filter((x) => x.ok)
+              return done.length === 0
+                ? t('result.none')
+                : t('result.trashed', { n: done.length, size: formatBytes(done.reduce((a, x) => a + (x.bytes || 0), 0) || totalBytes) })
+            },
+          )
+          return
+        }
+        if (op === 'unarchive') setNotice({ tone: 'ok', text: t('result.needHost') })
         else if (op === 'stop') setNotice({ tone: 'warn', text: t('result.needHost') })
-      }, [run])
+      }, [run, selected, sessions])
 
       const sweepOrphans = useCallback(() => {
         void run(() => postJson('sweep', {}), (r) => {
@@ -2141,7 +2197,8 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         { key: 'sessions', label: t('stat.sessions'), value: String(rangedSessions.length),
           sub: t('stat.sessions.sub', { n: rangedSessions.filter((x) => statusKeyOf(x) === 'deletable').length,
                                          archived: rangedSessions.filter((x) => statusKeyOf(x) === 'archived').length }) },
-        { key: 'disk', label: t('stat.disk'), value: formatBytes(totals.sessionBytes), sub: null },
+        { key: 'disk', label: t('stat.disk'), value: formatBytes(totals.sessionBytes),
+          sub: t('stat.disk.sub', { size: formatBytes(totals.sessionCacheBytes) }) },
         { key: 'trash', label: t('stat.trash'), value: String(trash.length), entry: 'trash',
           sub: t('stat.trash.sub', { size: formatBytes(totals.trashBytes), busy: statusRows[2].count }) },
         { key: 'orphan', label: t('stat.orphan'), value: formatBytes(orphanBytes), entry: 'orphan',
@@ -2149,9 +2206,9 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         { key: 'average', label: t('stat.average'),
           value: formatBytes(totals.averageSessionBytes ?? 0),
           sub: t('stat.average.sub', { n: sessions.length }) },
-        { key: 'actual', label: t('stat.actual'),
-          value: formatBytes(totals.actualBytes ?? 0),
-          sub: t('stat.actual.sub', { reclaim: formatBytes(orphanBytes) }) },
+        { key: 'managed', label: t('stat.managed'),
+          value: formatBytes(totals.managedBytes ?? 0),
+          sub: t('stat.managed.sub', { reclaim: formatBytes(orphanBytes) }) },
       ]), [sessions.length, rangedSessions, totals, trash.length, orphanBytes, orphans.length, orphanCaches.length, statusRows])
 
       return h('div', { className: 'sc' },
@@ -2346,23 +2403,40 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
           }))) : null,
 
         // ---------- 弹窗：直接删除 ----------
-        dialog && dialog.kind === 'purge-one' ? h(Modal, {
-          title: t('purge.title'), meta: formatBytes(dialog.session.bytes),
-          onClose: () => setDialog(null),
-          footer: [
-            h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
-            h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger',
-              onClick: () => void run(
-                () => postJson('delete', { ids: [dialog.session.id] }),
-                () => t('result.trashed', { n: 1, size: formatBytes(dialog.session.bytes) }),
-              ) }, t('action.delete')),
-          ],
-        },
-        h('div', { className: 'sc-warnbox' }, h('span', null, t('purge.warning'))),
-        h('div', { className: 'sc-confirm-list' },
-          h('div', { className: 'sc-confirm-item' },
-            h('b', null, dialog.session.title),
-            h('em', null, formatBytes(dialog.session.bytes))))) : null,
+        // 直接删除确认：单条与批量共用一个弹窗，targets 为 1 时就是单条。
+        dialog && (dialog.kind === 'purge-one' || dialog.kind === 'purge-batch') ? (() => {
+          const targets = dialog.kind === 'purge-batch'
+            ? dialog.sessions
+            : [dialog.session]
+          const ids = targets.map((item) => item.id)
+          const bytes = targets.reduce((sum, item) => sum + (item.bytes || 0), 0)
+          return h(Modal, {
+            title: t('purge.title'),
+            meta: targets.length > 1
+              ? t('purge.metaMany', { n: targets.length, size: formatBytes(bytes) })
+              : formatBytes(bytes),
+            onClose: () => setDialog(null),
+            footer: [
+              h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
+              h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger',
+                onClick: () => void run(
+                  () => postJson('delete', { ids }),
+                  () => t('result.trashed', { n: targets.length, size: formatBytes(bytes) }),
+                ) }, targets.length > 1
+                ? t('action.deleteMany', { n: targets.length })
+                : t('action.delete')),
+            ],
+          },
+          h('div', { className: 'sc-warnbox' }, h('span', null, t('purge.warning'))),
+          h('div', { className: 'sc-confirm-list' },
+            targets.slice(0, 8).map((item) => h('div', { key: item.id, className: 'sc-confirm-item' },
+              h('b', null, item.title),
+              h('em', null, formatBytes(item.bytes || 0)))),
+            targets.length > 8
+              ? h('div', { className: 'sc-confirm-item', style: { color: 'var(--faint)' } },
+                h('b', null, t('purge.more', { n: targets.length - 8 })))
+              : null))
+        })() : null,
 
         // ---------- 弹窗：日期范围 ----------
         dialog && dialog.kind === 'range' ? h(Modal, {
