@@ -177,10 +177,7 @@ export function apply(ctx, config = {}) {
         })
         continue
       }
-      // 内存残留且日志不在 = 已经删掉了，但 Host 的 Session 对象还在。
-      // 不能直接丢掉：DSH 侧栏会把这类会话显示在「未分组」下（因为工作区归属
-      // 已被 detach，而对象仍驻留），插件若不列出来，用户就会看到一堆
-      // 既在侧栏、又不在插件里的会话。改为标记为 trashed 列出来。
+      // 内存残留且日志不在 = 已经删掉了，不再算作现存会话。
       deletedGhosts.add(id)
     }
 
@@ -224,36 +221,6 @@ export function apply(ctx, config = {}) {
         cacheBytes: await sizeOf(path.join(cacheRoot, `${record.id}.json`)),
       })
     }
-    // 已进回收站、但 Host 内存仍驻留的会话：单独列出来并标记 trashed。
-    // 它们的日志目录已经不在原处，所以不能删、只能重试清缓存或等待重启。
-    for (const id of deletedGhosts) {
-      const batch = trash.find((item) => item.entries.some((e) => e.id === id))
-      const entry = batch ? batch.entries.find((e) => e.id === id) : undefined
-      const session = ctx.sessions.list().find((item) => String(item.id) === id)
-      sessions.push({
-        id,
-        header: session?.header ?? null,
-        createdAt: session?.header?.createdAt ?? null,
-        cwd: session?.header?.cwd ?? null,
-        bytes: 0,
-        logPath: null,
-        formatStatus: null,
-        updatedAt: null,
-        title: (entry && entry.title) || titleOf(ctx, { id, header: session?.header ?? null, cwd: session?.header?.cwd ?? null }) || id,
-        workspaceId: null,
-        workspaceTitle: null,
-        workspacePath: null,
-        archived: archived.has(id),
-        live: true,
-        activity: [],
-        deletable: false,
-        blocked: 'trashed',
-        trashedAt: batch ? batch.createdAt : null,
-        trashedStamp: batch ? batch.stamp : null,
-        cacheBytes: 0,
-      })
-    }
-
     sessions.sort(compareSessions)
 
     const orphans = []
@@ -426,45 +393,6 @@ export function apply(ctx, config = {}) {
    * 清理孤儿：磁盘上有、注册表里没有的日志目录，以及没有对应日志的投影缓存。
    * @returns {Promise<any>} 逐条结果。
    */
-  /**
-   * 把「日志已进回收站、Host 内存仍驻留」的会话从侧栏移走。
-   *
-   * 这类会话删不掉（sessionPersistence.stat 已经没有它），但 DSH 侧栏会把它
-   * 显示在「未分组」下——工作区归属被 detach 了，Session 对象还在内存里。
-   * 这里只广播 api-session/removed 让客户端丢行，并尽力清一次投影缓存，
-   * 不碰任何文件。重启宿主后它们也会自然消失。
-   *
-   * @param {string[]} ids - 会话 id。
-   * @returns {Promise<{ok: true, results: Array<Record<string, any>>}>}
-   */
-  const detachGhosts = async (ids) => {
-    const results = []
-    for (const rawId of ids) {
-      const id = String(rawId)
-      try {
-        const activity = await activityOf(ctx, id)
-        if (activity.length > 0) {
-          results.push({ id, ok: false, code: 'busy', activity: activity.map((entry) => String(entry.kind)) })
-          continue
-        }
-        try {
-          await fsp.rm(path.join(cacheRoot, `${id}.json`), { force: true })
-        } catch (error) {
-          ctx.logger.warn(`session-cleanup: could not remove projection cache for ${id}: ${String(error)}`)
-        }
-        try {
-          ctx.emit('api-session/removed', id)
-        } catch (error) {
-          ctx.logger.warn(`session-cleanup: api-session/removed dispatch failed: ${String(error)}`)
-        }
-        results.push({ id, ok: true, detached: true })
-      } catch (error) {
-        results.push({ id, ok: false, code: 'failed', message: String(error && error.message ? error.message : error) })
-      }
-    }
-    return { ok: true, results }
-  }
-
   const sweepOrphans = async () => {
     const snapshot = await inventory()
     const results = []
@@ -634,14 +562,6 @@ export function apply(ctx, config = {}) {
             return
           }
           sendJson(res, 200, await exclusive(() => deleteSessions(ids)))
-          return
-        }
-        if (method === 'detach') {
-          if (ids.length === 0) {
-            sendJson(res, 400, { ok: false, code: 'empty' })
-            return
-          }
-          sendJson(res, 200, await exclusive(() => detachGhosts(ids)))
           return
         }
         if (method === 'sweep') {
