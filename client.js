@@ -202,6 +202,10 @@ window.__ModuleLoader__.load({
       'settings.dshRange': 'DSH support',
       'settings.compat.deps': 'Requires DSH 0.2.2-rc.5 or newer (<0.3.0). Host half uses workspaceRegistry, sessionPersistence, the session-activity waterfall and webServer.register; it never edits workspace.json and never needs the app to restart.',
       'settings.compat.limit': 'Known limits: no GitHub version check (it broke gzip responses in 1.0.x), and select-all covers the current page only.',
+      'status.trashed': 'In trash',
+      'op.detach': 'Remove from sidebar',
+      'result.detached': 'Removed {n} session(s) from the sidebar.',
+      'tip.trashed': 'Its log is already in the recycle bin, but the Host still keeps the session in memory, so the sidebar shows it under Ungrouped. Removing it drops the sidebar row; it disappears on its own after a restart.',
     }
 
     const ZH = {
@@ -376,6 +380,10 @@ window.__ModuleLoader__.load({
       'settings.dshRange': 'DSH 支持范围',
       'settings.compat.deps': '需 DSH 0.2.2-rc.5 及以上（低于 0.3.0）。宿主端依赖 workspaceRegistry、sessionPersistence、session-activity 活动瀑布与 webServer.register，不改 workspace.json，也不需要重启应用。',
       'settings.compat.limit': '已知限制：不提供 GitHub 版本检查（1.0.x 曾导致 gzip 响应被重置）；全选仅作用于当前页。',
+      'status.trashed': '已在回收站',
+      'op.detach': '从侧栏移除',
+      'result.detached': '已从侧栏移除 {n} 个会话。',
+      'tip.trashed': '它的日志已经在回收站里，但宿主仍把这个会话留在内存中，所以侧栏会显示在「未分组」下。移除只是让侧栏丢掉这一行；重启宿主后它也会自然消失。',
     }
 
     /* -------------------------------------------------------- 文案绑定 */
@@ -1509,6 +1517,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
       { key: 'busy', label: () => t('status.busy'), color: 'var(--sc-danger)' },
       { key: 'resident', label: () => t('status.resident'), color: 'var(--sc-accent)' },
       { key: 'nolog', label: () => t('status.nolog'), color: 'var(--sc-faint)' },
+      { key: 'trashed', label: () => t('status.trashed'), color: 'var(--sc-faint)' },
     ]
 
     /**
@@ -1517,6 +1526,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
      * @returns {string} 状态 key。
      */
     function statusKeyOf(s) {
+      if (s.blocked === 'trashed') return 'trashed'
       if (s.blocked === 'busy') return 'busy'
       if (s.blocked === 'no-log') return 'nolog'
       if (s.archived) return 'archived'
@@ -1785,6 +1795,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
       resident:  [{ id: 'trash', label: () => t('op.recycle'), variant: 'ghost' },
                   { id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost' }],
       nolog:     [],
+      trashed:   [{ id: 'detach', label: () => t('op.detach'), variant: 'ghost' }],
     }
 
     function SessionTable(props) {
@@ -1908,7 +1919,10 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
     }
 
     function toneOf(key) {
-      return { deletable: 'ok', archived: 'warn', busy: 'danger', resident: 'accent', nolog: 'muted' }[key] || 'muted'
+      return {
+        deletable: 'ok', archived: 'warn', busy: 'danger',
+        resident: 'accent', nolog: 'muted', trashed: 'muted',
+      }[key] || 'muted'
     }
 
 
@@ -2105,6 +2119,15 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         else if (op === 'trash') void run(() => postJson('delete', { ids: [session.id] }), () => t('result.trashed', { n: 1, size: formatBytes(session.bytes) }))
         else if (op === 'unarchive') setNotice({ tone: 'ok', text: t('result.needHost') })
         else if (op === 'stop') setNotice({ tone: 'warn', text: t('result.needHost') })
+        else if (op === 'detach') {
+          void run(
+            () => postJson('detach', { ids: [session.id] }),
+            (r) => {
+              const done = (r.results || []).filter((x) => x.ok)
+              return done.length === 0 ? t('result.none') : t('result.detached', { n: done.length })
+            },
+          )
+        }
       }, [run])
 
       const sweepOrphans = useCallback(() => {
