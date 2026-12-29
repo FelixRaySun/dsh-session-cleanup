@@ -212,7 +212,7 @@ export function apply(ctx, config = {}) {
         title,
         workspaceId: workspace === undefined ? null : String(workspace.id),
         workspaceTitle: workspace === undefined ? null : workspace.title,
-        workspacePath: workspace === undefined ? null : workspace.path,
+        workspacePath: workspace === undefined ? null : workspacePathOf(ctx, workspace),
         archived: archived.has(record.id),
         live: isLive,
         activity: activity.map((entry) => String(entry.kind ?? 'unknown')),
@@ -339,7 +339,7 @@ export function apply(ctx, config = {}) {
           cwd: snapshot?.header?.cwd ?? null,
           createdAt: snapshot?.header?.createdAt ?? null,
           workspaceId: owner === undefined ? null : String(owner.id),
-          workspacePath: owner === undefined ? null : owner.path,
+          workspacePath: owner === undefined ? null : workspacePathOf(ctx, owner),
           logDir: logPath === null ? null : path.dirname(logPath),
           bytes: snapshot?.sizeBytes ?? 0,
           cachePath: null,
@@ -395,6 +395,142 @@ export function apply(ctx, config = {}) {
       await fsp.rm(stage, { recursive: true, force: true }).catch(() => {})
     }
     return { ok: true, stamp, results }
+  }
+
+  /**
+   * 迁移会话：只改工作区归属，sessionId 与日志内容都不变。
+   * 任一步失败时立即按快照回滚到源工作区，避免会话掉进「未分组」。
+   * @param {string[]} ids - 会话 id。
+   * @param {string} targetWorkspaceId - 目标工作区 id。
+   * @returns {Promise<any>} 逐条结果与快照。
+   */
+  const migrateSessions = async (ids, targetWorkspaceId) => {
+    const target = ctx.workspaceRegistry.get(targetWorkspaceId)
+    if (target === undefined) {
+      return { ok: false, code: 'no-workspace', results: [] }
+    }
+    const results = []
+    for (const rawId of ids) {
+      const id = String(rawId)
+      const source = workspaceOf(ctx, id)
+      if (source === undefined) {
+        results.push({ id, ok: false, code: 'no-workspace' })
+        continue
+      }
+      if (String(source.id) === String(target.id)) {
+        results.push({ id, ok: false, code: 'same-workspace' })
+        continue
+      }
+      const activity = await activityOf(ctx, id)
+      if (activity.length > 0) {
+        results.push({ id, ok: false, code: 'busy', activity: activity.map((entry) => String(entry.kind ?? 'unknown')) })
+        continue
+      }
+      let snapshot
+      try {
+        snapshot = await ctx.sessionPersistence.stat(id)
+      } catch {
+        snapshot = undefined
+      }
+      if (snapshot === undefined) {
+        results.push({ id, ok: false, code: 'not-found' })
+        continue
+      }
+      const record = {
+        sessionId: id,
+        fromWorkspaceId: String(source.id),
+        toWorkspaceId: String(target.id),
+        fromWorkspaceTitle: source.title ?? null,
+        toWorkspaceTitle: target.title ?? null,
+      }
+      try {
+        // 1) 仅解绑引用，不动日志目录、不清会话实体。
+        await source.detachSession(id)
+        try {
+          // 2) 绑定到目标工作区；attachSession 会做它自己的校验。
+          await target.attachSession(id)
+        } catch (attachError) {
+          // 3) 绑定失败立即回滚到源工作区，避免产生「未分组」孤儿。
+          let rolledBack = false
+          try {
+            await source.attachSession(id)
+            rolledBack = true
+          } catch (rollbackError) {
+            ctx.logger.warn(`session-cleanup: rolling back migration of ${id} failed: ${String(rollbackError)}`)
+          }
+          results.push({
+            id,
+            ok: false,
+            code: 'attach-failed',
+            message: String(attachError && attachError.message ? attachError.message : attachError),
+            rolledBack,
+            snapshot: record,
+          })
+          continue
+        }
+        results.push({ id, ok: true, snapshot: record })
+      } catch (error) {
+        results.push({
+          id,
+          ok: false,
+          code: 'failed',
+          message: String(error && error.message ? error.message : error),
+          snapshot: record,
+        })
+      }
+    }
+    return {
+      ok: true,
+      targetWorkspaceId: String(target.id),
+      targetWorkspaceTitle: target.title ?? null,
+      results,
+    }
+  }
+
+  /**
+   * 直接永久删除会话（跳过回收站），仅由显式确认后的入口调用。
+   * @param {string[]} ids - 会话 id。
+   * @returns {Promise<any>} 逐条结果。
+   */
+  const purgeSessions = async (ids) => {
+    const results = []
+    for (const rawId of ids) {
+      const id = String(rawId)
+      try {
+        const activity = await activityOf(ctx, id)
+        if (activity.length > 0) {
+          results.push({ id, ok: false, code: 'busy', activity: activity.map((entry) => String(entry.kind ?? 'unknown')) })
+          continue
+        }
+        const snapshot = await ctx.sessionPersistence.stat(id)
+        if (snapshot === undefined) {
+          results.push({ id, ok: false, code: 'not-found' })
+          continue
+        }
+        const logPath = snapshot?.location?.path ?? null
+        const logDir = logPath === null ? null : path.dirname(logPath)
+        if (ctx.workspaceRegistry.archivedSessionIds.includes(id)) {
+          await ctx.workspaceRegistry.unarchiveSession(id)
+        }
+        for (const workspace of ctx.workspaceRegistry.list()) {
+          if (!workspace.sessionIds.includes(id)) continue
+          await workspace.detachSession(id)
+        }
+        if (logDir !== null && await exists(logDir)) {
+          await fsp.rm(logDir, { recursive: true, force: true })
+        }
+        await fsp.rm(path.join(cacheRoot, `${id}.json`), { force: true }).catch(() => {})
+        try {
+          ctx.emit('api-session/removed', id)
+        } catch (error) {
+          ctx.logger.warn(`session-cleanup: api-session/removed dispatch failed: ${String(error)}`)
+        }
+        results.push({ id, ok: true, bytes: snapshot?.sizeBytes ?? 0 })
+      } catch (error) {
+        results.push({ id, ok: false, code: 'failed', message: String(error && error.message ? error.message : error) })
+      }
+    }
+    return { ok: true, results }
   }
 
   /**
@@ -564,12 +700,29 @@ export function apply(ctx, config = {}) {
         const body = await readJsonBody(req)
         const ids = Array.isArray(body.ids) ? body.ids.map(String).filter(Boolean) : []
         const stamps = Array.isArray(body.stamps) ? body.stamps.map(String).filter(Boolean) : []
+        const targetWorkspaceId = typeof body.targetWorkspaceId === 'string' ? body.targetWorkspaceId : ''
         if (method === 'delete') {
           if (ids.length === 0) {
             sendJson(res, 400, { ok: false, code: 'empty' })
             return
           }
           sendJson(res, 200, await exclusive(() => deleteSessions(ids)))
+          return
+        }
+        if (method === 'purge') {
+          if (ids.length === 0) {
+            sendJson(res, 400, { ok: false, code: 'empty' })
+            return
+          }
+          sendJson(res, 200, await exclusive(() => purgeSessions(ids)))
+          return
+        }
+        if (method === 'migrate') {
+          if (ids.length === 0 || targetWorkspaceId === '') {
+            sendJson(res, 400, { ok: false, code: 'invalid' })
+            return
+          }
+          sendJson(res, 200, await exclusive(() => migrateSessions(ids, targetWorkspaceId)))
           return
         }
         if (method === 'sweep') {
@@ -756,6 +909,29 @@ function workspaceOf(ctx, sessionId) {
     if (workspace.sessionIds.includes(sessionId)) return workspace
   }
   return undefined
+}
+
+/**
+ * 读取工作区的主目录，兼容 0.4.0 移除 Workspace.path 后的环境 API。
+ * @param {any} ctx - Host context。
+ * @param {any} workspace - 工作区实体。
+ * @returns {string | null} 目录路径或 null。
+ */
+function workspacePathOf(ctx, workspace) {
+  if (workspace === undefined || workspace === null) return null
+  if (typeof workspace.path === 'string' && workspace.path !== '') return workspace.path
+  try {
+    const environments = ctx.workspaceRegistry?.environments
+    if (environments !== undefined
+      && typeof environments.mainDirectory === 'function'
+      && workspace.defaultEnvironmentId !== undefined) {
+      const directory = environments.mainDirectory(workspace.defaultEnvironmentId)
+      return typeof directory === 'string' ? directory : null
+    }
+  } catch {
+    // 没有环境 API 的旧宿主：workspace.path 已经在上方返回。
+  }
+  return null
 }
 
 /**

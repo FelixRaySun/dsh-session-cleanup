@@ -129,11 +129,12 @@ window.__ModuleLoader__.load({
       'settings.retention': 'Retention',
       'settings.retention.hint': 'Permanent deletion unlocks after this',
       'settings.retention.unit': 'days. 0 allows immediate deletion, not recommended.',
-      'sort.hint': 'Click to sort by title',
+      'sort.hint': 'Click to sort; click again to reverse',
       'space.cache': 'Cache',
       'space.log': 'Logs',
       'space.orphan': 'Orphans',
       'space.trash': 'Recycle bin',
+      'space.total': 'Total used',
       'stat.disk': 'Session logs',
       'stat.disk.sub': 'projection cache {size} counted separately',
       'stat.orphan': 'Orphans',
@@ -148,18 +149,36 @@ window.__ModuleLoader__.load({
       'trash.waiting': 'Waiting',
       'status.deletable': 'Ready',
       'status.nolog': 'Not saved',
+      'status.count': '{n} session(s)',
       'activity.activeDays': '{n} active days',
       'activity.byDate': 'By date',
       'activity.sessions': 'Sessions',
       'activity.trash': 'Trash',
+      'activity.filterDate': 'Filter by date',
+      'activity.weekday.mon': 'Mon',
+      'activity.weekday.wed': 'Wed',
+      'activity.weekday.fri': 'Fri',
       'activity.tip': '{date} · {n} session(s)',
       'activity.less': 'Less',
       'activity.more': 'More',
       'section.activity': 'Activity',
-      'stat.average': 'Avg. size',
+      'stat.average': 'Avg. per session',
+      'stat.averageTitle': 'Avg. per session',
       'stat.average.sub': '{n} sessions',
       'stat.managed': 'Managed total',
       'stat.managed.sub': 'logs + cache + recycle bin · {reclaim} reclaimable',
+      'stat.reclaim': 'Reclaimable now',
+      'stat.reclaim.sub': '{trash} recycle bin + {orphan} orphans',
+      'stat.reclaim.share': '{percent}% of total',
+      'stat.trash.value': '{n} item(s) · {size}',
+      'stat.trash.sub': '{busy} busy · ready to empty',
+      'stat.trash.subWarn': '{busy} busy · confirmation needed',
+      'stat.orphan.healthy': 'Healthy',
+      'stat.orphan.attention': 'Needs cleanup',
+      'stat.average.formula': '(logs + cache) ÷ {n}',
+      'stat.archived': 'Archived sessions',
+      'stat.archived.value': '{n}',
+      'stat.archived.sub': '{n} idle in memory',
       'tip.status': 'Classified by the action each session can take right now. Click a legend row to filter the table below.',
       'month.1': '01',
       'month.2': '02',
@@ -200,12 +219,36 @@ window.__ModuleLoader__.load({
       'settings.repo': 'Repository',
       'settings.repo.open': 'Open on GitHub',
       'settings.dshRange': 'DSH support',
-      'settings.compat.deps': 'Requires DSH 0.2.2-rc.5 or newer (<0.3.0). Host half uses workspaceRegistry, sessionPersistence, the session-activity waterfall and webServer.register; it never edits workspace.json and never needs the app to restart.',
-      'settings.compat.limit': 'Known limits: no GitHub version check (it broke gzip responses in 1.0.x), and select-all covers the current page only.',
       'purge.metaMany': '{n} sessions · {size}',
       'purge.more': 'and {n} more',
       'action.deleteMany': 'Delete {n}',
       'hint.multiPick': 'With rows selected, a row action applies to the whole selection.',
+      'menu.migrate': 'Move to workspace…',
+      'menu.deleteSession': 'Delete session',
+      'toast.migrated': 'Moved {n} session(s) to “{title}”',
+      'toast.undo': 'Undo',
+      'toast.undoDone': 'Restored {n} session(s)',
+      'toast.undoFailed': 'Undo failed',
+      'toast.busyBlocked': '{n} session(s) have running work and were blocked',
+      'toast.migrateFailed': 'Could not move {n} session(s)',
+      'toast.deleted': 'Moved {n} session(s) to the recycle bin',
+      'toast.deleteFailed': 'Delete failed',
+      'toast.purged': 'Permanently deleted {n} session(s)',
+      'picker.title': 'Move to workspace',
+      'picker.meta': '{n} session(s) selected',
+      'picker.search': 'Search workspaces…',
+      'picker.empty': 'No matching workspace.',
+      'picker.current': 'Current',
+      'direct.title': 'Delete session permanently',
+      'direct.confirm': 'Delete permanently',
+      'direct.warning': 'Direct delete skips the recycle bin. This cannot be undone.',
+      'direct.desc': '{n} session(s) · {size}',
+      'settings.directDelete': 'Direct delete mode',
+      'settings.directDelete.hint': 'Sidebar delete asks for confirmation and skips the recycle bin',
+      'drag.drop': 'Drop to move to “{title}”',
+      'drag.forbidden': 'Cannot move here',
+      'drag.badge': '{n} sessions selected',
+      'drag.single': '1 session',
     }
 
     const ZH = {
@@ -307,11 +350,12 @@ window.__ModuleLoader__.load({
       'settings.retention': '回收站保留',
       'settings.retention.hint': '到期后才允许永久删除',
       'settings.retention.unit': '天。设为 0 表示随时可删除，不推荐。',
-      'sort.hint': '点击按标题排序',
+      'sort.hint': '点击排序，再次点击切换方向',
       'space.cache': '投影缓存',
       'space.log': '会话日志',
       'space.orphan': '孤儿残留',
       'space.trash': '回收站',
+      'space.total': '总占用',
       'stat.disk': '会话日志',
       'stat.disk.sub': '投影缓存 {size} 另计',
       'stat.orphan': '孤儿残留',
@@ -326,18 +370,36 @@ window.__ModuleLoader__.load({
       'trash.waiting': '等待中',
       'status.deletable': '可删除',
       'status.nolog': '未落盘',
+      'status.count': '{n} 个',
       'activity.activeDays': '{n} 个活跃日',
       'activity.byDate': '按日期',
       'activity.sessions': '会话',
       'activity.trash': '回收站',
+      'activity.filterDate': '按日期筛选',
+      'activity.weekday.mon': '星期一',
+      'activity.weekday.wed': '星期三',
+      'activity.weekday.fri': '星期五',
       'activity.tip': '{date} · {n} 个会话',
       'activity.less': '少',
       'activity.more': '多',
       'section.activity': '活跃度',
-      'stat.average': '平均每会话',
+      'stat.average': '单会话均值',
+      'stat.averageTitle': '单会话均值',
       'stat.average.sub': '{n} 个会话',
       'stat.managed': '可管理占用',
       'stat.managed.sub': '日志+缓存+回收站 · 可回收 {reclaim}',
+      'stat.reclaim': '立即可回收空间',
+      'stat.reclaim.sub': '回收站 {trash} + 孤儿残留 {orphan}',
+      'stat.reclaim.share': '占总占用 {percent}%',
+      'stat.trash.value': '{n} 项 · {size}',
+      'stat.trash.sub': '{busy} 个有任务 · 可清空',
+      'stat.trash.subWarn': '{busy} 个有任务 · 需确认',
+      'stat.orphan.healthy': '健康',
+      'stat.orphan.attention': '待清理',
+      'stat.average.formula': '（日志+缓存）÷ {n}',
+      'stat.archived': '已归档会话',
+      'stat.archived.value': '{n} 个',
+      'stat.archived.sub': '空闲驻留 {n} 个',
       'tip.status': '按会话当前可执行的动作分类。点图例行可筛选下方会话表。',
       'month.1': '1月',
       'month.2': '2月',
@@ -378,12 +440,36 @@ window.__ModuleLoader__.load({
       'settings.repo': '仓库地址',
       'settings.repo.open': '在 GitHub 打开',
       'settings.dshRange': 'DSH 支持范围',
-      'settings.compat.deps': '需 DSH 0.2.2-rc.5 及以上（低于 0.3.0）。宿主端依赖 workspaceRegistry、sessionPersistence、session-activity 活动瀑布与 webServer.register，不改 workspace.json，也不需要重启应用。',
-      'settings.compat.limit': '已知限制：不提供 GitHub 版本检查（1.0.x 曾导致 gzip 响应被重置）；全选仅作用于当前页。',
       'purge.metaMany': '{n} 个会话 · {size}',
       'purge.more': '还有 {n} 个',
       'action.deleteMany': '删除 {n} 个',
       'hint.multiPick': '选中多行后，点任意一行的操作会对整批生效。',
+      'menu.migrate': '会话迁移',
+      'menu.deleteSession': '删除会话',
+      'toast.migrated': '已迁移 {n} 个会话至「{title}」',
+      'toast.undo': '撤销',
+      'toast.undoDone': '已还原 {n} 个会话',
+      'toast.undoFailed': '撤销失败',
+      'toast.busyBlocked': '{n} 个会话有执行中任务，已拦截',
+      'toast.migrateFailed': '{n} 个会话迁移失败',
+      'toast.deleted': '已将 {n} 个会话移入回收站',
+      'toast.deleteFailed': '删除失败',
+      'toast.purged': '已永久删除 {n} 个会话',
+      'picker.title': '迁移会话',
+      'picker.meta': '已选 {n} 个会话',
+      'picker.search': '搜索工作区…',
+      'picker.empty': '没有匹配的工作区。',
+      'picker.current': '当前',
+      'direct.title': '直接删除会话',
+      'direct.confirm': '永久删除',
+      'direct.warning': '直接删除模式会跳过回收站，此操作不可恢复。',
+      'direct.desc': '{n} 个会话 · {size}',
+      'settings.directDelete': '直接删除模式',
+      'settings.directDelete.hint': '侧栏删除会话时弹出红色确认框并跳过回收站',
+      'drag.drop': '释放以迁移到「{title}」',
+      'drag.forbidden': '不能迁移到这里',
+      'drag.badge': '已选 {n} 个会话',
+      'drag.single': '1 个会话',
     }
 
     /* -------------------------------------------------------- 文案绑定 */
@@ -527,6 +613,43 @@ window.__ModuleLoader__.load({
       h('path', { d: 'M20 4.5V9h-4.5' }))
     }
 
+    function ActivityIcon() {
+      return h('svg', {
+        width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, style: { flex: '0 0 auto' },
+      },
+      h('path', { d: 'M4.2 15.5a8.2 8.2 0 1 1 15.6 0' }),
+      h('path', { d: 'M12 15.2l4.3-4.4' }),
+      h('circle', { cx: 12, cy: 15.2, r: 1.2, fill: 'currentColor', stroke: 'none' }))
+    }
+
+    function StatusIcon() {
+      return h('svg', {
+        width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, style: { flex: '0 0 auto' },
+      },
+      h('circle', { cx: 6, cy: 7, r: 2 }),
+      h('circle', { cx: 6, cy: 12, r: 2 }),
+      h('circle', { cx: 6, cy: 17, r: 2 }),
+      h('path', { d: 'M11 7h9' }),
+      h('path', { d: 'M11 12h9' }),
+      h('path', { d: 'M11 17h9' }))
+    }
+
+    function SpaceIcon() {
+      return h('svg', {
+        width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, style: { flex: '0 0 auto' },
+      },
+      h('rect', { x: 3, y: 4, width: 18, height: 7, rx: 2 }),
+      h('rect', { x: 3, y: 13, width: 18, height: 7, rx: 2 }),
+      h('path', { d: 'M7 7.5h.01' }),
+      h('path', { d: 'M7 16.5h.01' }))
+    }
+
     function TrashIcon() {
       return h('svg', {
         viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7,
@@ -605,6 +728,314 @@ window.__ModuleLoader__.load({
       }, [load])
 
       return { data, error, busy, reload: load, setData }
+    }
+
+    /* ------------------------------------------------------ 共享状态 */
+
+    let clientContext = null
+
+    const selectionStore = (() => {
+      let ids = new Set()
+      let sessions = []
+      const listeners = new Set()
+      const emit = () => {
+        for (const listener of [...listeners]) {
+          try { listener() } catch {}
+        }
+      }
+      return {
+        get() { return { ids, sessions } },
+        setIds(next) {
+          const candidate = [...next]
+          if (candidate.length === ids.size && candidate.every((id) => ids.has(id))) return
+          ids = new Set(candidate)
+          emit()
+        },
+        setSessions(next) { sessions = Array.isArray(next) ? next : []; emit() },
+        clear() { if (ids.size === 0) return; ids = new Set(); emit() },
+        remove(list) {
+          const next = new Set(ids)
+          let changed = false
+          for (const id of list) if (next.delete(String(id))) changed = true
+          if (!changed) return
+          ids = next
+          emit()
+        },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+      }
+    })()
+
+    function useSelectionStore() {
+      const [snapshot, setSnapshot] = useState(() => selectionStore.get())
+      useEffect(() => selectionStore.subscribe(() => setSnapshot(selectionStore.get())), [])
+      return snapshot
+    }
+
+    const prefsStore = (() => {
+      let prefs = { directDelete: false }
+      const listeners = new Set()
+      const emit = () => { for (const listener of [...listeners]) { try { listener() } catch {} } }
+      return {
+        get() { return prefs },
+        set(patch) { prefs = { ...prefs, ...patch }; emit() },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+      }
+    })()
+
+    function usePrefsStore() {
+      const [snapshot, setSnapshot] = useState(() => prefsStore.get())
+      useEffect(() => prefsStore.subscribe(() => setSnapshot(prefsStore.get())), [])
+      return snapshot
+    }
+
+    const uiStore = (() => {
+      let state = { picker: null, confirmDelete: null, toast: null }
+      const listeners = new Set()
+      const set = (patch) => {
+        state = { ...state, ...patch }
+        for (const listener of [...listeners]) { try { listener() } catch {} }
+      }
+      return {
+        get() { return state },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+        openPicker(payload) { set({ picker: payload }) },
+        closePicker() { set({ picker: null }) },
+        openConfirmDelete(payload) { set({ confirmDelete: payload }) },
+        closeConfirmDelete() { set({ confirmDelete: null }) },
+        toast(next) { set({ toast: next }) },
+        clearToast() { set({ toast: null }) },
+      }
+    })()
+
+    function useUiStore() {
+      const [snapshot, setSnapshot] = useState(() => uiStore.get())
+      useEffect(() => uiStore.subscribe(() => setSnapshot(uiStore.get())), [])
+      return snapshot
+    }
+
+    const panelStore = (() => {
+      let mounted = 0
+      const listeners = new Set()
+      const notify = () => {
+        for (const listener of [...listeners]) { try { listener() } catch {} }
+      }
+      return {
+        get() { return mounted > 0 },
+        mount() { mounted += 1; notify() },
+        unmount() { mounted = Math.max(0, mounted - 1); notify() },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+      }
+    })()
+
+    function usePanelOpen() {
+      const [open, setOpen] = useState(() => panelStore.get())
+      useEffect(() => panelStore.subscribe(() => setOpen(panelStore.get())), [])
+      return open
+    }
+
+    const refreshBus = (() => {
+      let revision = 0
+      const listeners = new Set()
+      return {
+        get() { return revision },
+        bump() {
+          revision += 1
+          for (const listener of [...listeners]) { try { listener() } catch {} }
+        },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+      }
+    })()
+
+    function useRefreshRevision() {
+      const [revision, setRevision] = useState(() => refreshBus.get())
+      useEffect(() => refreshBus.subscribe(() => setRevision(refreshBus.get())), [])
+      return revision
+    }
+
+    let toastSeq = 0
+    function showToast(text, tone = 'ok', action = null) {
+      uiStore.toast({ id: ++toastSeq, text, tone, action })
+    }
+
+    function getContextMenus() {
+      try {
+        return clientContext && typeof clientContext.get === 'function'
+          ? clientContext.get('contextMenus')
+          : undefined
+      } catch {
+        return undefined
+      }
+    }
+
+    function getWorkspaceSnapshot() {
+      try {
+        const service = clientContext && typeof clientContext.get === 'function'
+          ? clientContext.get('workspaces')
+          : undefined
+        return service && service.list && typeof service.list.getSnapshot === 'function'
+          ? service.list.getSnapshot()
+          : null
+      } catch {
+        return null
+      }
+    }
+
+    function useWorkspaceSnapshot() {
+      const [snapshot, setSnapshot] = useState(() => getWorkspaceSnapshot())
+      useEffect(() => {
+        let unsubscribe = null
+        let timer = null
+        const attach = () => {
+          try {
+            const service = clientContext && typeof clientContext.get === 'function'
+              ? clientContext.get('workspaces')
+              : undefined
+            const source = service && service.list
+            if (source && typeof source.subscribe === 'function') {
+              unsubscribe = source.subscribe(() => setSnapshot(getWorkspaceSnapshot()))
+              setSnapshot(getWorkspaceSnapshot())
+              return true
+            }
+          } catch {}
+          return false
+        }
+        if (!attach()) {
+          timer = setInterval(() => {
+            if (attach()) { clearInterval(timer); timer = null }
+          }, 500)
+        }
+        return () => {
+          if (timer) clearInterval(timer)
+          if (unsubscribe) unsubscribe()
+        }
+      }, [])
+      return snapshot
+    }
+
+    function selectionIdsFor(sessionId) {
+      const snapshot = selectionStore.get()
+      return snapshot.ids.has(sessionId) && snapshot.ids.size > 1
+        ? [...snapshot.ids]
+        : [sessionId]
+    }
+
+    function workspaceForSession(items, sessionId) {
+      return (items || []).find((workspace) => Array.isArray(workspace.sessionIds)
+        && workspace.sessionIds.map(String).includes(String(sessionId)))
+    }
+
+    async function performMigrate(ids, targetWorkspaceId, targetTitle) {
+      const cleanIds = [...new Set(ids.map(String).filter(Boolean))]
+      if (cleanIds.length === 0) return
+      try {
+        const data = await postJson('migrate', { ids: cleanIds, targetWorkspaceId })
+        const results = Array.isArray(data.results) ? data.results : []
+        const done = results.filter((item) => item.ok)
+        const busy = results.filter((item) => !item.ok && item.code === 'busy')
+        const failed = results.filter((item) => !item.ok && item.code !== 'busy')
+        if (done.length > 0) {
+          selectionStore.remove(done.map((item) => item.id))
+          refreshBus.bump()
+          const title = data.targetWorkspaceTitle || targetTitle || ''
+          showToast(t('toast.migrated', { n: done.length, title }), 'ok', {
+            label: t('toast.undo'),
+            onClick: () => { void undoMigrate(done) },
+          })
+        }
+        if (busy.length > 0) showToast(t('toast.busyBlocked', { n: busy.length }), 'error')
+        if (failed.length > 0) showToast(t('toast.migrateFailed', { n: failed.length }), 'error')
+      } catch (failure) {
+        const suffix = failure && failure.code ? ` (${failure.code})` : ''
+        showToast(t('toast.migrateFailed', { n: cleanIds.length }) + suffix, 'error')
+      }
+    }
+
+    async function undoMigrate(doneResults) {
+      const groups = new Map()
+      for (const result of doneResults) {
+        const snapshot = result && result.snapshot
+        if (!snapshot || !snapshot.fromWorkspaceId) continue
+        const key = String(snapshot.fromWorkspaceId)
+        if (!groups.has(key)) groups.set(key, [])
+        groups.get(key).push(String(result.id))
+      }
+      let restored = 0
+      let failed = 0
+      for (const [workspaceId, ids] of groups) {
+        try {
+          const data = await postJson('migrate', { ids, targetWorkspaceId: workspaceId })
+          const ok = (data.results || []).filter((item) => item.ok).length
+          restored += ok
+          failed += ids.length - ok
+        } catch {
+          failed += ids.length
+        }
+      }
+      refreshBus.bump()
+      if (restored > 0) showToast(t('toast.undoDone', { n: restored }), failed > 0 ? 'warn' : 'ok')
+      else showToast(t('toast.undoFailed'), 'error')
+    }
+
+    function performDeleteSessions(ids) {
+      const cleanIds = [...new Set(ids.map(String).filter(Boolean))]
+      if (cleanIds.length === 0) return
+      if (prefsStore.get().directDelete) {
+        uiStore.openConfirmDelete({ ids: cleanIds })
+        return
+      }
+      void (async () => {
+        try {
+          const data = await postJson('delete', { ids: cleanIds })
+          const results = Array.isArray(data.results) ? data.results : []
+          const done = results.filter((item) => item.ok)
+          const busy = results.filter((item) => !item.ok && item.code === 'busy')
+          if (done.length > 0) {
+            selectionStore.remove(done.map((item) => item.id))
+            refreshBus.bump()
+            showToast(t('toast.deleted', { n: done.length }), 'ok')
+          }
+          if (busy.length > 0) showToast(t('toast.busyBlocked', { n: busy.length }), 'error')
+          if (done.length === 0 && busy.length === 0) showToast(t('toast.deleteFailed'), 'error')
+        } catch {
+          showToast(t('toast.deleteFailed'), 'error')
+        }
+      })()
+    }
+
+    function buildSessionMenuActions(target) {
+      const sessionId = String(target.sessionId)
+      const ids = selectionIdsFor(sessionId)
+      const snapshot = getWorkspaceSnapshot()
+      const items = snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+      const source = workspaceForSession(items, sessionId)
+      const sourceId = source ? String(source.workspaceId) : null
+      const actions = []
+      const migrate = {
+        id: 'migrate',
+        label: t('menu.migrate'),
+        icon: { key: 'workspace.fork' },
+        separatorBefore: true,
+      }
+      if (items.length > 8) {
+        migrate.run = () => { uiStore.openPicker({ ids, sourceWorkspaceId: sourceId }) }
+      } else {
+        migrate.children = items.map((workspace) => ({
+          id: 'to-' + String(workspace.workspaceId),
+          label: workspace.title || workspace.path || String(workspace.workspaceId),
+          disabled: String(workspace.workspaceId) === sourceId,
+          run: () => { void performMigrate(ids, String(workspace.workspaceId), workspace.title || workspace.path || '') },
+        }))
+        if (migrate.children.length === 0) migrate.disabled = true
+      }
+      actions.push(migrate)
+      actions.push({
+        id: 'delete-session',
+        label: t('menu.deleteSession'),
+        separatorBefore: true,
+        icon: { key: 'workspace.delete' },
+        run: () => { performDeleteSessions(ids) },
+      })
+      return actions
     }
 
     /* ------------------------------------------------------------ 样式 */
@@ -818,6 +1249,58 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 .sc-stat-v em{font-style:normal;font-size:14px;font-weight:520;color:var(--muted);letter-spacing:0;margin-left:2px}
 .sc-stat-u{font-size:11px;font-weight:400;color:var(--muted);line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 
+/* ------------------------------------------------- v1.2.2 左侧 3 层 5 卡 */
+.sc-metric{
+  appearance:none;font-family:inherit;text-align:left;color:var(--ink);
+  border:1px solid transparent;border-radius:8px;background:var(--card);
+  box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  padding:6px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  min-width:0;cursor:default;
+  transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease;
+}
+button.sc-metric{cursor:pointer}
+button.sc-metric:hover{border-color:var(--line);box-shadow:0 2px 6px rgba(16,24,40,.08)}
+.sc-metric--reclaim{grid-column:1 / -1;gap:4px;padding:8px 14px}
+.sc-metric--plain,.sc-metric--entry{min-height:0}
+.sc-metric-head{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-metric-k{
+  font-size:12px;font-weight:600;line-height:1.35;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+.sc-metric-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sc-metric-arrow{color:var(--faint);flex:0 0 auto;transition:color .14s ease,transform .14s ease}
+button.sc-metric:hover .sc-metric-arrow{color:var(--muted);transform:translateX(1px)}
+.sc-metric-v{
+  font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15;
+  font-variant-numeric:tabular-nums;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sc-metric--reclaim .sc-metric-v{font-size:18px}
+.sc-metric-v em{font-style:normal;font-size:12px;font-weight:520;color:var(--muted);letter-spacing:0;margin-left:2px}
+.sc-metric-u{
+  font-size:11px;color:var(--muted);line-height:1.45;
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sc-metric--reclaim .sc-metric-u{white-space:normal;overflow:visible;text-overflow:clip}
+.sc-metric-badge{
+  font-size:10px;font-weight:600;line-height:1.5;padding:1px 7px;border-radius:999px;
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.sc-metric-badge--ok{color:var(--ok);background:var(--tint-ok)}
+.sc-metric-badge--warn{color:var(--warn);background:var(--tint-warn)}
+.sc-metric-badge--accent{color:var(--accent);background:var(--tint-accent)}
+.sc-metric-badge--neutral{color:var(--muted);background:var(--sunk)}
+.sc-metric--weak .sc-metric-v,.sc-metric--weak .sc-metric-k{opacity:.55}
+.sc-metric-bar{display:flex;height:6px;border-radius:999px;background:var(--sunk);overflow:hidden;margin:0 0 1px}
+.sc-metric-bar-trash{background:var(--warn)}
+.sc-metric-bar-orphan{background:var(--accent)}
+.sc-metric-subline{display:flex;align-items:center;gap:5px;min-width:0}
+.sc-metric-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+@media (max-width:560px){
+  .sc-metrics{grid-template-columns:minmax(0,1fr)}
+  .sc-metric--reclaim{grid-column:auto}
+}
+
 /* ---------------------------------------------------------------- 卡片 */
 .sc-card{border:1px solid var(--hair);border-radius:var(--r-card);background:var(--card);box-shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);position:relative}
 .sc-card-h{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid var(--hair);min-width:0;flex:0 0 auto}
@@ -850,6 +1333,12 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 .sc-card--sessions .sc-list-body{max-height:none}
 .sc-table th,.sc-table td{padding:3px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--hair)}
 .sc-table th{font-size:11px;font-weight:560;color:var(--muted);white-space:nowrap;background:transparent;padding-top:7px;padding-bottom:6px}
+.sc-sort-th{display:inline-flex;align-items:center;gap:4px}
+.sc-sort-marks{display:inline-flex;flex-direction:column;gap:1px;margin-left:1px}
+.sc-sort-mark{display:block;width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;color:var(--faint);opacity:.45}
+.sc-sort-mark--asc{border-bottom:4px solid currentColor}
+.sc-sort-mark--desc{border-top:4px solid currentColor}
+.sc-sort-mark--active{color:var(--accent);opacity:1}
 .sc-table tbody tr:last-child td{border-bottom:0}
 .sc-table tbody tr{transition:background-color .1s ease}
 .sc-table tbody tr:hover{background:var(--hover)}
@@ -1116,6 +1605,49 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 .sc-figure>.sc-pie{flex:0 0 auto;margin:0}
 .sc-figure>.sc-legend{flex:1 1 auto;min-width:0;margin-top:0}
 
+/* ---------- 会话状态：参考 dsh-context Token 统计（环图 + 两列指标） ---------- */
+.sc-status-title{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.sc-status-title svg{color:var(--muted)}
+.sc-status-body{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:14px;padding:1px 15px;min-width:0;flex:1 1 auto}
+.sc-status-body>.sc-pie{flex:0 0 auto;margin:0}
+.sc-status-body .sc-pie-v{font-size:16px;font-weight:700}
+.sc-status-body .sc-pie-k{font-size:10px}
+.sc-status-legend{
+  display:flex;flex-direction:column;gap:4px;min-width:0;overflow:hidden;
+  align-items:stretch;
+}
+.sc-status-row{
+  appearance:none;border:0;background:transparent;color:var(--ink);font:inherit;
+  text-align:left;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:1px;
+  margin:0 -6px;padding:1px 6px;border-radius:6px;font-size:12px;
+  transition:background-color .2s ease,opacity .2s ease;
+}
+.sc-status-row:hover,.sc-status-row:focus-visible{background:var(--hover);outline:none}
+.sc-status-row--static{cursor:default}
+.sc-status-row--on{background:var(--hover)}
+.sc-status-row--dim{opacity:.55}
+.sc-status-row--hover{background:color-mix(in srgb,var(--sc-row-color,var(--sc-accent)) 12%,transparent)}
+.sc-status-legend--hover .sc-status-row:not(.sc-status-row--hover):not(.sc-status-row--dim){opacity:.55}
+.sc-status-main{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-status-dot{width:8px;height:8px;border-radius:2px;flex:0 0 auto;transition:transform .2s ease}
+.sc-status-row--hover .sc-status-dot{transform:scale(1.2)}
+.sc-status-label{flex:1 1 auto;min-width:0;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-status-row--inline .sc-status-label{flex:0 1 auto}
+.sc-status-inline-sub{
+  flex:0 0 auto;margin-left:2px;color:var(--muted);font-size:10.5px;font-weight:400;
+  line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.sc-status-pct{flex:0 0 auto;min-width:34px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.sc-status-row--inline .sc-status-pct{margin-left:auto}
+.sc-status-sub{
+  color:var(--muted);font-size:11px;line-height:1.3;margin-left:14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+@media (max-width:760px){
+  .sc-status-body{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .sc-status-legend{width:100%}
+}
+
 /* 空间分析：环图在左，图例在右 */
 .sc-dist--row{
   display:grid;grid-template-columns:auto minmax(0,1fr);
@@ -1275,6 +1807,34 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 .sc-pie-v{font-size:15px;font-weight:660;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sc-pie-k{font-size:9px;color:var(--faint)}
 
+/* ---------- SVG 环形图（对齐 dsh-context 的 donut） ---------- */
+.sc-ring{position:relative;flex:0 0 auto}
+.sc-ring svg{display:block;overflow:visible}
+.sc-ring-track{stroke:color-mix(in srgb,var(--muted) 18%,transparent)}
+.sc-ring-seg{
+  animation:sc-ring-in .45s cubic-bezier(.4,0,.2,1) calc(var(--sc-i,0) * 50ms) backwards;
+  transform-origin:21px 21px;transform-box:view-box;transform:translate(0);
+  transition:opacity .2s ease,transform .28s cubic-bezier(.22,1.25,.36,1),stroke-width .22s ease,filter .2s ease;
+}
+.sc-ring--dim .sc-ring-seg{opacity:.35}
+.sc-ring--dim .sc-ring-seg--on{
+  opacity:1;transform:translate(var(--sc-pop-x,0),var(--sc-pop-y,0));
+  stroke-width:5.4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.24));
+}
+@keyframes sc-ring-in{0%{stroke-dasharray:0 100}}
+@media (prefers-reduced-motion:reduce){
+  .sc-ring-seg{animation:none;transition:none}
+}
+.sc-ring-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:0 7px;text-align:center;pointer-events:none;box-sizing:border-box;
+}
+.sc-ring-center b{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.sc-ring-center span{color:var(--muted);white-space:nowrap;line-height:1.15}
+
 /* ---------- 图例（原型规格：色块 + 名称 + 数值 + 百分比） ---------- */
 .sc-legend{display:flex;flex-direction:column;gap:0;flex:1 1 auto;min-width:0;justify-content:center}
 .sc-legend-row{
@@ -1303,6 +1863,9 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
   gap:10px;align-items:stretch;
 }
+@media (min-width:1081px){
+  .sc-grid3{height:270px}
+}
 @media (max-width:1080px){
   .sc-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .sc-grid3>.sc-card--heat{grid-column:1 / -1}
@@ -1314,44 +1877,69 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 /* 六张指标卡：2 列 3 行 */
 .sc-metrics{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:repeat(3,minmax(0,1fr));
+  grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);
   gap:8px;min-width:0;
 }
 
 /* 中间两图上下排 */
 .sc-charts{display:flex;flex-direction:column;gap:10px;min-width:0}
-.sc-charts>.sc-card{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
+.sc-charts>.sc-card{flex:1 1 0;display:flex;flex-direction:column;min-width:0;min-height:0}
+.sc-charts>.sc-card>.sc-card-h{padding-top:3px;padding-bottom:3px}
 .sc-charts>.sc-card>.sc-figure{flex:1 1 auto}
 
 /* ---------- 热力图 ---------- */
 .sc-card--heat{display:flex;flex-direction:column;min-width:0}
+.sc-heat-head{padding:10px 14px;gap:8px;flex-wrap:wrap}
+.sc-heat-title{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.sc-heat-title svg{color:var(--muted)}
+.sc-heat-title .sc-card-t{font-size:14px;font-weight:650}
+.sc-heat-ctl{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.sc-heat-hint{font-size:12px;color:var(--muted);white-space:nowrap}
+.sc-heat-modes{
+  display:inline-flex;align-items:center;padding:1px;gap:2px;
+  background:var(--sunk);border:1px solid var(--line);border-radius:6px;
+}
+.sc-heat-modes button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:11px;line-height:1;padding:3px 8px;border-radius:5px;
+  cursor:pointer;white-space:nowrap;transition:background-color .14s ease,color .14s ease;
+}
+.sc-heat-modes button:hover{background:var(--hover);color:var(--ink)}
+.sc-heat-modes button[aria-pressed="true"]{background:var(--ink);color:var(--page);font-weight:600;box-shadow:none}
 .sc-heat-body{
-  padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;
-  flex:1 1 auto;justify-content:center;align-items:stretch;min-height:0;
+  padding:10px 14px 12px;display:flex;flex-direction:column;
+  flex:1 1 auto;justify-content:center;min-height:0;
 }
-.sc-heat-months{
-  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(6px,1fr);gap:3px;width:100%;
-  font-size:9.5px;color:var(--faint);line-height:1;
+.sc-heat-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.sc-heat{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:8px;min-width:0}
+.sc-heat-wds,.sc-heat-col{padding-top:18px}
+.sc-heat-wds{display:flex;flex-direction:column;gap:3px;flex:0 0 auto}
+.sc-heat-wd{
+  height:20px;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;color:var(--muted);font-size:10px;white-space:nowrap;text-align:center;
 }
-.sc-heat-months>span{text-align:left;white-space:nowrap;overflow:visible;min-width:0}
-.sc-heat-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(6px,1fr);gap:3px;width:100%}
-.sc-heat-col{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+.sc-heat-cols{display:flex;gap:3px;min-width:0}
+.sc-heat-col{display:flex;flex-direction:column;gap:3px;position:relative;flex:0 0 auto}
+.sc-heat-mon{
+  position:absolute;top:0;left:0;color:var(--muted);font-size:10px;line-height:18px;
+  white-space:nowrap;
+}
 .sc-heat-cell{
-  display:block;width:100%;aspect-ratio:1;border-radius:2px;
-  background:var(--sunk,#eceff2);
+  box-sizing:border-box;display:block;width:20px;height:20px;padding:0;border:0;
+  border-radius:20%;background:var(--dsw-alias-bg-layer-2,var(--sunk));
+  cursor:default;flex:0 0 auto;
 }
-.sc-heat-cell[data-level="0"]{background:var(--sunk,#eceff2)}
-.sc-heat-cell[data-level="1"]{background:color-mix(in srgb,var(--sc-accent) 28%,var(--sunk,#eceff2))}
-.sc-heat-cell[data-level="2"]{background:color-mix(in srgb,var(--sc-accent) 58%,var(--sunk,#eceff2))}
-.sc-heat-cell[data-level="3"]{background:var(--sc-accent)}
-.sc-heat-cell[role="button"]{cursor:pointer}
-.sc-heat-cell[role="button"]:hover{outline:2px solid color-mix(in srgb,var(--sc-accent) 55%,transparent);outline-offset:1px}
-.sc-heat-legend{
-  display:flex;align-items:center;gap:3px;justify-content:flex-end;
-  font-size:10px;color:var(--faint);
-}
-.sc-heat-legend>.sc-heat-cell{width:11px;height:11px;aspect-ratio:auto;flex:0 0 11px;border-radius:2px}
-.sc-heat-legend>b{margin-left:4px;color:var(--muted);font-weight:600}
+.sc-heat-future{background:transparent}
+.sc-heat-cell[data-level="0"]{background:color-mix(in srgb,var(--muted,var(--dsw-alias-label-secondary)) 16%,transparent)}
+.sc-heat-cell[data-level="1"]{background:color-mix(in srgb,var(--sc-accent) 28%,transparent)}
+.sc-heat-cell[data-level="2"]{background:color-mix(in srgb,var(--sc-accent) 50%,transparent)}
+.sc-heat-cell[data-level="3"]{background:color-mix(in srgb,var(--sc-accent) 72%,transparent)}
+.sc-heat-cell[data-level="4"]{background:color-mix(in srgb,var(--sc-accent) 92%,transparent)}
+button.sc-heat-cell{cursor:pointer}
+button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-accent) 70%,transparent)}
+.sc-heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding-top:6px}
+.sc-heat-legend>.sc-heat-cell{width:10px;height:10px;border-radius:20%;flex:0 0 10px}
+.sc-heat-key{color:var(--muted);font-size:10px;margin:0 2px}
 
 
 /* ---------------- 日期选择面板（规格取自 lc-dp-panel） ---------------- */
@@ -1453,18 +2041,29 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 .sc-about-row a:hover{text-decoration:underline}
 
 
-/* 兼容性说明段落 */
-.sc-about-note{
-  margin-top:6px;display:flex;flex-direction:column;gap:4px;
+/* 插件设置：紧凑布局 */
+.sc-modal--compact .sc-modal-h{padding:10px 14px 8px}
+.sc-modal--compact .sc-modal-b{padding:8px 14px 10px;gap:6px}
+.sc-modal--compact .sc-modal-f{padding:8px 14px}
+.sc-modal--compact .sc-field{gap:10px}
+.sc-modal--compact .sc-field-l{flex:0 0 108px;font-size:12px;padding-top:0;line-height:1.3}
+.sc-modal--compact .sc-field-l small{font-size:10px;margin-top:0;line-height:1.25}
+.sc-modal--compact .sc-field-c{gap:3px}
+.sc-modal--compact .sc-input{height:26px;padding:0 8px;font-size:12px;border-radius:7px}
+.sc-modal--compact .sc-help{font-size:10px;line-height:1.3}
+.sc-modal--compact .sc-seg{padding:1px}
+.sc-modal--compact .sc-seg button{padding:4px 9px;font-size:11.5px}
+.sc-modal--compact .sc-switch{width:34px;height:20px}
+.sc-modal--compact .sc-switch::after{width:14px;height:14px}
+.sc-modal--compact .sc-switch[aria-checked="true"]::after{transform:translateX(14px)}
+.sc-modal--compact .sc-about{margin-top:0;padding-top:6px}
+.sc-modal--compact .sc-about-h{font-size:10.5px;margin-bottom:3px}
+.sc-modal--compact .sc-about-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;
 }
-.sc-about-note>p{
-  margin:0;font-size:10.5px;line-height:1.55;color:var(--faint);
-}
-.sc-about-note>p::before{
-  content:'';display:inline-block;width:3px;height:3px;border-radius:50%;
-  background:var(--faint);vertical-align:middle;margin-right:6px;
-}
-
+.sc-modal--compact .sc-about-row{padding:1px 0;gap:6px;font-size:11px;line-height:15px}
+.sc-modal--compact .sc-about-row>dt{flex:0 0 72px;font-size:10.5px}
+.sc-modal--compact .sc-about-row code{font-size:10.5px;padding:0 4px}
 
 /* 批量操作的按钮角标：显示本次会作用多少条 */
 .sc-row-ops .sc-btn-n{
@@ -1473,6 +2072,81 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
   background:rgba(255,255,255,.28);
 }
 .sc-row-ops .sc-btn--ghost .sc-btn-n{background:var(--sunk);color:var(--muted)}
+
+/* ------------------------------------------------- v1.2.1 右键菜单 / 拖拽 */
+.sc-menu-item{
+  appearance:none;border:0;background:transparent;color:var(--ink);
+  width:100%;display:flex;align-items:center;gap:8px;padding:7px 12px;
+  font-family:inherit;font-size:12.5px;text-align:left;cursor:pointer;border-radius:6px;
+}
+.sc-menu-item:hover,.sc-menu-item:focus-visible{background:var(--hover);outline:none}
+.sc-menu-sep{height:1px;background:var(--line);margin:4px 8px}
+
+[data-row-key^="workspace:"].sc-drop-target{
+  outline:1.5px dashed rgb(37,99,235) !important;
+  outline-offset:-2px;
+  background:color-mix(in srgb, rgb(37,99,235) 10%, transparent) !important;
+  border-radius:8px;
+}
+[data-row-key^="workspace:"].sc-drop-forbidden{cursor:not-allowed !important}
+
+.sc-drag-ghost{
+  position:fixed;top:-1000px;left:-1000px;z-index:1000;
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  max-width:300px;border-radius:10px;
+  background:var(--card,#fff);border:1px solid rgb(37,99,235);
+  box-shadow:0 10px 24px rgba(0,0,0,.18);
+  font-family:var(--dsw-font-family-ui,-apple-system,"PingFang SC",system-ui,sans-serif);
+  font-size:12px;color:var(--ink,#111);
+}
+.sc-drag-ghost-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:560}
+.sc-drag-ghost-badge{
+  flex:0 0 auto;padding:1px 6px;border-radius:999px;
+  background:rgb(37,99,235);color:#fff;font-size:10.5px;font-weight:600;
+}
+.sc-drag-hint{
+  position:fixed;z-index:95;pointer-events:none;
+  padding:4px 8px;border-radius:6px;background:rgb(37,99,235);color:#fff;
+  font-size:11.5px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.2);
+  transform:translate(14px,14px);
+}
+
+/* 目标工作区选择弹窗 */
+.sc-picker-list{display:flex;flex-direction:column;gap:3px;max-height:300px;overflow:auto;padding:2px 0}
+.sc-picker-item{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--ink);
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;
+  font-family:inherit;font-size:12.5px;text-align:left;cursor:pointer;
+}
+.sc-picker-item:hover:not(:disabled){background:var(--hover);border-color:var(--line)}
+.sc-picker-item:disabled{opacity:.55;cursor:not-allowed}
+.sc-picker-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.sc-warnbox{
+  display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));
+  background:var(--tint-danger);color:var(--ink);font-size:12px;line-height:1.5;
+}
+
+/* 轻量 Toast */
+.sc-toast{
+  position:fixed;right:20px;bottom:20px;z-index:96;
+  display:flex;align-items:center;gap:10px;max-width:min(460px,calc(100vw - 40px));
+  padding:10px 12px;border-radius:11px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.22);
+  font-size:12.5px;line-height:1.45;
+}
+.sc-toast[data-tone="ok"]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.sc-toast[data-tone="error"]{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.sc-toast[data-tone="warn"]{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.sc-toast-text{flex:1 1 auto;min-width:0}
+.sc-toast-action{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--accent);
+  padding:3px 9px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.sc-toast-action:hover{background:var(--hover)}
+.sc-toast-x{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.sc-toast--inline{position:static;right:auto;bottom:auto;max-width:none;margin-top:12px}
 
 
 `
@@ -1564,6 +2238,72 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         centerLabel ? h('div', { className: 'sc-pie-k' }, centerLabel) : null))
     }
 
+    function Donut(props) {
+      const { segments, size = 96, centerTop, centerSub, hoverKey, onHoverKey } = props
+      const list = Array.isArray(segments) ? segments : []
+      let total = 0
+      for (const segment of list) {
+        if (Number.isFinite(segment.value) && segment.value > 0) total += segment.value
+      }
+      const arcs = []
+      let consumed = 0
+      if (total > 0) {
+        for (const segment of list) {
+          const value = Number.isFinite(segment.value) && segment.value > 0 ? segment.value : 0
+          if (value === 0) continue
+          const len = value / total * 100
+          const angle = (consumed + len / 2) / 100 * Math.PI * 2 - Math.PI / 2
+          arcs.push({
+            key: segment.key,
+            color: segment.color,
+            len,
+            offset: 100 - consumed + 25,
+            popX: Math.cos(angle) * 2,
+            popY: Math.sin(angle) * 2,
+          })
+          consumed += len
+        }
+      }
+      if (arcs.length > 1) {
+        for (const arc of arcs) {
+          const gap = Math.min(0.25, arc.len / 4)
+          arc.len -= gap * 2
+          arc.offset -= gap
+        }
+      }
+      const dimmed = hoverKey !== null && hoverKey !== undefined && arcs.some((arc) => arc.key === hoverKey)
+      return h('div', {
+        className: `sc-ring${dimmed ? ' sc-ring--dim' : ''}`,
+        style: { width: size, height: size },
+        onMouseLeave: () => { if (onHoverKey) onHoverKey(null) },
+        onMouseOver: (event) => {
+          if (event.target === event.currentTarget && onHoverKey) onHoverKey(null)
+        },
+      },
+        h('svg', { viewBox: '0 0 42 42', width: size, height: size, 'aria-hidden': true },
+          arcs.length === 0
+            ? h('circle', { className: 'sc-ring-track', cx: 21, cy: 21, r: 15.9155, fill: 'none', strokeWidth: 4 })
+            : arcs.map((arc, index) => h('circle', {
+              key: arc.key,
+              className: `sc-ring-seg${hoverKey === arc.key ? ' sc-ring-seg--on' : ''}`,
+              cx: 21, cy: 21, r: 15.9155, fill: 'none', strokeWidth: 4,
+              strokeDasharray: `${arc.len} ${100 - arc.len}`,
+              strokeDashoffset: arc.offset,
+              style: {
+                stroke: arc.color,
+                '--sc-i': index,
+                '--sc-pop-x': `${arc.popX.toFixed(3)}px`,
+                '--sc-pop-y': `${arc.popY.toFixed(3)}px`,
+              },
+              onMouseEnter: () => { if (onHoverKey) onHoverKey(arc.key) },
+            }))),
+        h('div', { className: 'sc-ring-center' },
+          h('b', { style: { fontSize: Math.max(11, Math.round(size * 0.13)) } }, centerTop),
+          centerSub !== undefined
+            ? h('span', { style: { fontSize: Math.max(10, Math.round(size * 0.105)) } }, centerSub)
+            : null))
+    }
+
     function Legend(props) {
       const { rows, activeKey, onSelect, interactive } = props
       return h('div', { className: 'sc-legend' },
@@ -1581,6 +2321,47 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         h('span', { className: 'sc-legend-p' }, `${row.percent}%`))))
     }
 
+    function StatusLegend(props) {
+      const { rows, activeKey, onSelect, hoverKey, onHoverKey, interactive = true, inlineSub = false } = props
+      const hoverActive = hoverKey !== null && hoverKey !== undefined && rows.some((row) => row.key === hoverKey)
+      return h('div', {
+        className: `sc-status-legend${hoverActive ? ' sc-status-legend--hover' : ''}`,
+        onMouseLeave: () => { if (onHoverKey) onHoverKey(null) },
+        onMouseOver: (event) => {
+          if (event.target === event.currentTarget && onHoverKey) onHoverKey(null)
+        },
+      },
+        rows.map((row) => {
+          const active = activeKey === row.key
+          const dimmed = activeKey !== null && !active
+          const hovered = hoverKey === row.key
+          const tag = interactive ? 'button' : 'div'
+          const subText = row.sub !== undefined ? row.sub : t('status.count', { n: row.value })
+          return h(tag, {
+            key: row.key,
+            type: interactive ? 'button' : undefined,
+            className: `sc-status-row${interactive ? '' : ' sc-status-row--static'}${inlineSub ? ' sc-status-row--inline' : ''}${active ? ' sc-status-row--on' : ''}${dimmed ? ' sc-status-row--dim' : ''}${hovered ? ' sc-status-row--hover' : ''}`,
+            style: { '--sc-row-color': row.color },
+            'aria-pressed': interactive ? (active ? 'true' : 'false') : undefined,
+            tabIndex: interactive ? undefined : 0,
+            onClick: interactive ? () => onSelect(active ? null : row.key) : undefined,
+            onMouseEnter: () => { if (onHoverKey) onHoverKey(row.key) },
+            onFocus: () => { if (onHoverKey) onHoverKey(row.key) },
+            onBlur: () => { if (onHoverKey) onHoverKey(null) },
+          },
+          h('span', { className: 'sc-status-main' },
+            h('i', { className: 'sc-status-dot', style: { background: row.color } }),
+            h('span', { className: 'sc-status-label' }, row.label),
+            inlineSub
+              ? h('span', { className: 'sc-status-inline-sub' }, subText)
+              : null,
+            h('span', { className: 'sc-status-pct' }, `${row.percent}%`)),
+          inlineSub
+            ? null
+            : h('span', { className: 'sc-status-sub' }, subText))
+        }))
+    }
+
 
     /* ------------------------------------------------------ 热力图 */
 
@@ -1591,7 +2372,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
      * 分档：0 / 1 / 2 / 3+ 会话，四档颜色由浅到深。
      */
     function Heatmap(props) {
-      const { days, trashDays, sessions, mode, onModeChange, onPickDate } = props
+      const { days, trashDays, mode, onModeChange, onPickDate } = props
 
       /**
        * 三种模式的数据源：
@@ -1600,85 +2381,110 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
        *   trash    —— 每天「删除进回收站」的会话数
        */
       const source = mode === 'trash' ? (trashDays || []) : (days || [])
-      const list = source.slice(-112)
+      const HEAT_WEEKS = 8
 
       const weeks = useMemo(() => {
-        if (list.length === 0) return []
+        const byDate = new Map()
+        for (const day of source) byDate.set(day.date, day)
+        const now = new Date()
+        now.setHours(0, 0, 0, 0)
+        const todayKey = formatDay(now.getTime())
+        const sunday = new Date(now)
+        sunday.setDate(now.getDate() - now.getDay())
         const out = []
-        let current = []
-        const first = new Date(list[0].date)
-        const lead = (first.getDay() + 6) % 7
-        for (let i = 0; i < lead; i += 1) current.push(null)
-        for (const day of list) {
-          current.push(day)
-          if (current.length === 7) { out.push(current); current = [] }
-        }
-        if (current.length > 0) {
-          while (current.length < 7) current.push(null)
-          out.push(current)
+        for (let week = HEAT_WEEKS - 1; week >= 0; week -= 1) {
+          const cells = []
+          for (let day = 0; day < 7; day += 1) {
+            const date = new Date(sunday)
+            date.setDate(sunday.getDate() - week * 7 + day)
+            const key = formatDay(date.getTime())
+            const future = key > todayKey
+            cells.push({ key, future, entry: future ? undefined : byDate.get(key) })
+          }
+          out.push(cells)
         }
         return out
-      }, [list])
+      }, [source])
 
-      const max = Math.max(1, ...list.map((d) => d.sessions))
-      const levelOf = (n) => (!n ? 0 : n >= 3 ? 3 : n === 2 ? 2 : 1)
+      let max = 0
+      for (const week of weeks) {
+        for (const cell of week) {
+          if (cell.entry && cell.entry.sessions > max) max = cell.entry.sessions
+        }
+      }
 
-      const monthLabels = weeks.map((week, i) => {
-        const firstDay = week.find(Boolean)
-        if (!firstDay) return null
-        const month = Number(firstDay.date.slice(5, 7))
-        if (i === 0) return t(`month.${month}`)
-        const prev = weeks[i - 1]?.find(Boolean)
-        const prevMonth = prev ? Number(prev.date.slice(5, 7)) : month
-        return month !== prevMonth ? t(`month.${month}`) : null
-      })
+      const levelOf = (n) => {
+        if (!n || max <= 0) return 0
+        const ratio = n / max
+        if (ratio <= 0.25) return 1
+        if (ratio <= 0.5) return 2
+        if (ratio <= 0.75) return 3
+        return 4
+      }
 
-      const activeDays = list.filter((d) => d.sessions > 0).length
-      const totalHits = list.reduce((a, d) => a + d.sessions, 0)
-
-      // 指标标题随模式变化
-      const metricLabel = {
-        date: t('activity.activeDays', { n: activeDays }),
-        sessions: t('activity.totalHits', { n: totalHits }),
-        trash: t('activity.trashHits', { n: totalHits }),
-      }[mode]
-
-      const tipFor = (day) => {
-        if (mode === 'trash') return t('activity.tipTrash', { date: day.date, n: day.sessions })
-        return t('activity.tip', { date: day.date, n: day.sessions })
+      const tipFor = (cell) => {
+        if (!cell.entry) return cell.key
+        if (mode === 'trash') return t('activity.tipTrash', { date: cell.key, n: cell.entry.sessions })
+        return t('activity.tip', { date: cell.key, n: cell.entry.sessions })
       }
 
       return h('section', { className: 'sc-card sc-card--heat' },
-        h('div', { className: 'sc-card-h' },
-          h('h2', { className: 'sc-card-t' }, t('section.activity')),
-          h('span', { className: 'sc-card-n' }, metricLabel),
-          h('div', { className: 'sc-seg', style: { marginLeft: 'auto' }, role: 'group' },
-            [['date', t('activity.byDate')], ['sessions', t('activity.sessions')], ['trash', t('activity.trash')]]
-              .map(([key, label]) => h('button', {
-                key, type: 'button',
-                'aria-pressed': mode === key ? 'true' : 'false',
-                onClick: () => onModeChange(key),
-              }, label)))),
+        h('div', { className: 'sc-card-h sc-heat-head' },
+          h('div', { className: 'sc-heat-title' },
+            h(ActivityIcon),
+            h('h2', { className: 'sc-card-t' }, t('section.activity'))),
+          h('div', { className: 'sc-heat-ctl' },
+            h('span', { className: 'sc-heat-hint' }, t('activity.filterDate')),
+            h('div', { className: 'sc-heat-modes', role: 'group', 'aria-label': t('section.activity') },
+              [['date', t('activity.byDate')], ['sessions', t('activity.sessions')], ['trash', t('activity.trash')]]
+                .map(([key, label]) => h('button', {
+                  key, type: 'button',
+                  'aria-pressed': mode === key ? 'true' : 'false',
+                  onClick: () => onModeChange(key),
+                }, label))))),
 
         h('div', { className: 'sc-heat-body' },
-          h('div', { className: 'sc-heat-months' },
-            monthLabels.map((label, i) => h('span', { key: i }, label || ''))),
-          h('div', { className: 'sc-heat-grid' },
-            weeks.map((week, wi) => h('div', { className: 'sc-heat-col', key: wi },
-              week.map((day, di) => h('i', {
-                key: di,
-                className: 'sc-heat-cell',
-                'data-level': day ? levelOf(day.sessions) : 0,
-                title: day ? tipFor(day) : '',
-                role: day && mode === 'date' ? 'button' : undefined,
-                tabIndex: day && mode === 'date' ? 0 : undefined,
-                onClick: day && mode === 'date' ? () => onPickDate(day.date) : undefined,
-              }))))),
-          h('div', { className: 'sc-heat-legend' },
-            h('span', null, t('activity.less')),
-            [0, 1, 2, 3].map((lv) => h('i', { key: lv, className: 'sc-heat-cell', 'data-level': lv })),
-            h('span', null, t('activity.more')),
-            h('b', null, String(max)))))
+          h('div', { className: 'sc-heat-wrap' },
+            h('div', { className: 'sc-heat', role: 'group', 'aria-label': t('section.activity') },
+              h('div', { className: 'sc-heat-wds', 'aria-hidden': true },
+                [0, 1, 2, 3, 4, 5, 6].map((di) => h('span', { key: di, className: 'sc-heat-wd' },
+                  di === 1 ? t('activity.weekday.mon')
+                    : di === 3 ? t('activity.weekday.wed')
+                      : di === 5 ? t('activity.weekday.fri') : ''))),
+              h('div', { className: 'sc-heat-cols' },
+                weeks.map((week, wi) => {
+                  const first = week[0]
+                  const last = week[6]
+                  const showMonth = wi === 0
+                    || first.key.slice(0, 7) !== last.key.slice(0, 7)
+                    || first.key.slice(8, 10) === '01'
+                  return h('div', { className: 'sc-heat-col', key: wi },
+                    showMonth ? h('span', { className: 'sc-heat-mon', 'aria-hidden': true },
+                      t(`month.${Number(last.key.slice(5, 7))}`)) : null,
+                    week.map((cell) => {
+                      if (cell.future) {
+                        return h('span', {
+                          key: cell.key, className: 'sc-heat-cell sc-heat-future', 'aria-hidden': true,
+                        })
+                      }
+                      const level = cell.entry ? levelOf(cell.entry.sessions) : 0
+                      const clickable = Boolean(cell.entry) && mode === 'date'
+                      const tag = clickable ? 'button' : 'span'
+                      return h(tag, {
+                        key: cell.key,
+                        type: clickable ? 'button' : undefined,
+                        className: 'sc-heat-cell',
+                        'data-level': String(level),
+                        title: tipFor(cell),
+                        'aria-label': clickable ? tipFor(cell) : undefined,
+                        onClick: clickable ? () => onPickDate(cell.key) : undefined,
+                      })
+                    }))
+                })))),
+          h('div', { className: 'sc-heat-legend', 'aria-hidden': true },
+            h('span', { className: 'sc-heat-key' }, t('activity.less')),
+            [0, 1, 2, 3, 4].map((lv) => h('span', { key: lv, className: 'sc-heat-cell', 'data-level': lv })),
+            h('span', { className: 'sc-heat-key' }, t('activity.more')))))
     }
 
 
@@ -1772,21 +2578,61 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 
     /* ------------------------------------------------------ 指标卡 */
 
-    function StatCard(props) {
-      const { kind, label, value, unit, sub, entry, expanded, onClick } = props
-      const Tag = entry ? 'button' : 'div'
-      const attrs = entry
+    function MetricShell(props) {
+      const { label, badge, badgeTone = 'neutral', onClick, expanded, weak, className, children } = props
+      const Tag = onClick ? 'button' : 'div'
+      const attrs = onClick
         ? { type: 'button', 'aria-expanded': expanded ? 'true' : 'false', onClick }
         : {}
       return h(Tag, {
-        className: 'sc-stat',
-        'data-role': entry ? 'entry' : undefined,
+        className: `sc-metric${className ? ` ${className}` : ''}${weak ? ' sc-metric--weak' : ''}`,
         ...attrs,
       },
-      h('span', { className: 'sc-stat-k' }, label),
-      h('span', { className: 'sc-stat-v' }, value,
-        unit ? h('em', null, unit) : null),
-      h('span', { className: 'sc-stat-u' }, sub))
+      h('div', { className: 'sc-metric-head' },
+        h('span', { className: 'sc-metric-k' }, label),
+        (badge || onClick)
+          ? h('span', { className: 'sc-metric-right' },
+            badge ? h('span', { className: `sc-metric-badge sc-metric-badge--${badgeTone}` }, badge) : null,
+            onClick
+              ? h('svg', {
+                className: 'sc-metric-arrow', width: 14, height: 14, viewBox: '0 0 24 24',
+                fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round',
+                strokeLinejoin: 'round', 'aria-hidden': true,
+              }, h('path', { d: 'M9 6l6 6-6 6' }))
+              : null)
+          : null),
+      children)
+    }
+
+    function ReclaimMetric(props) {
+      const { label, value, sub, share, trashBytes, orphanBytes, totalBytes } = props
+      const base = totalBytes > 0 ? totalBytes : 1
+      const trashPct = Math.max(0, Math.min(100, (trashBytes / base) * 100))
+      const orphanPct = Math.max(0, Math.min(100, (orphanBytes / base) * 100))
+      return h(MetricShell, { label, badge: share, badgeTone: 'accent', className: 'sc-metric--reclaim' },
+        h('div', { className: 'sc-metric-v' }, value),
+        h('div', { className: 'sc-metric-bar', 'aria-hidden': true },
+          h('span', { className: 'sc-metric-bar-trash', style: { width: `${trashPct}%` } }),
+          h('span', { className: 'sc-metric-bar-orphan', style: { width: `${orphanPct}%` } })),
+        h('div', { className: 'sc-metric-u' }, sub))
+    }
+
+    function EntryMetric(props) {
+      const { label, value, unit, sub, badge, badgeTone, dotTone, onClick, expanded, weak } = props
+      return h(MetricShell, { label, badge, badgeTone, onClick, expanded, weak, className: 'sc-metric--entry' },
+        h('div', { className: 'sc-metric-v' }, value, unit ? h('em', null, unit) : null),
+        dotTone
+          ? h('div', { className: 'sc-metric-subline' },
+            h('i', { className: 'sc-metric-dot', style: { background: dotTone } }),
+            h('span', { className: 'sc-metric-u' }, sub))
+          : h('div', { className: 'sc-metric-u' }, sub))
+    }
+
+    function PlainMetric(props) {
+      const { label, value, unit, sub, weak } = props
+      return h(MetricShell, { label, weak, className: 'sc-metric--plain' },
+        h('div', { className: 'sc-metric-v' }, value, unit ? h('em', null, unit) : null),
+        h('div', { className: 'sc-metric-u' }, sub))
     }
 
 
@@ -1806,7 +2652,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 
     function SessionTable(props) {
       const { sessions, selected, onToggle, onToggleAll, onRowAction, filter, onFilter,
-        query, onQuery, sortAsc, onSort, page, pageSize, onPage, rangeLabel, onClearRange } = props
+        query, onQuery, sort, onSort, page, pageSize, onPage, rangeLabel, onClearRange } = props
 
       const visible = useMemo(() => {
         let list = sessions
@@ -1815,14 +2661,31 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
           const q = query.toLowerCase()
           list = list.filter((s) => `${s.title} ${s.cwd || ''}`.toLowerCase().includes(q))
         }
-        if (sortAsc !== null) {
+        if (sort !== null && sort !== undefined) {
+          const direction = sort.dir === 'asc' ? 1 : -1
+          const statusOrder = { deletable: 0, archived: 1, busy: 2, resident: 3, nolog: 4 }
           list = [...list].sort((a, b) => {
-            const r = String(a.title).localeCompare(String(b.title), 'zh')
-            return sortAsc ? r : -r
+            let result = 0
+            if (sort.key === 'title') {
+              result = String(a.title).localeCompare(String(b.title), 'zh')
+            } else if (sort.key === 'workspace') {
+              const left = String(a.workspaceTitle || '')
+              const right = String(b.workspaceTitle || '')
+              if (left === '' && right !== '') return 1
+              if (right === '' && left !== '') return -1
+              result = left.localeCompare(right, 'zh')
+            } else if (sort.key === 'size') {
+              result = (a.bytes || 0) - (b.bytes || 0)
+            } else if (sort.key === 'status') {
+              result = (statusOrder[statusKeyOf(a)] ?? 99) - (statusOrder[statusKeyOf(b)] ?? 99)
+            } else if (sort.key === 'recent') {
+              result = (a.updatedAt ?? a.createdAt ?? 0) - (b.updatedAt ?? b.createdAt ?? 0)
+            }
+            return result * direction
           })
         }
         return list
-      }, [sessions, filter, query, sortAsc])
+      }, [sessions, filter, query, sort])
 
       const totalPages = Math.max(1, Math.ceil(visible.length / pageSize))
       const safePage = Math.min(page, totalPages)
@@ -1833,6 +2696,22 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
 
       const START = (safePage - 1) * pageSize + 1
       const END = Math.min(safePage * pageSize, visible.length)
+      const sortHeader = (key, label, style) => {
+        const active = sort !== null && sort !== undefined && sort.key === key
+        return h('th', {
+          style: { cursor: 'pointer', ...style },
+          onClick: () => onSort(key),
+          title: t('sort.hint'),
+          'aria-sort': active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none',
+        }, h('span', { className: 'sc-sort-th' }, label,
+          h('span', { className: 'sc-sort-marks', 'aria-hidden': true },
+            h('span', {
+              className: `sc-sort-mark sc-sort-mark--asc${active && sort.dir === 'asc' ? ' sc-sort-mark--active' : ''}`,
+            }),
+            h('span', {
+              className: `sc-sort-mark sc-sort-mark--desc${active && sort.dir === 'desc' ? ' sc-sort-mark--active' : ''}`,
+            }))))
+      }
 
       return h('section', { className: 'sc-card' },
         h('div', { className: 'sc-card-h' },
@@ -1869,11 +2748,11 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
                 onChange: () => onToggleAll(selectableIds, allOn),
                 'aria-label': t('select.all'),
               })),
-            h('th', { style: { cursor: 'pointer' }, onClick: onSort, title: t('sort.hint') }, t('col.title')),
-            h('th', null, t('col.workspace')),
-            h('th', null, t('col.size')),
-            h('th', null, t('col.status')),
-            h('th', null, t('col.recent')),
+            sortHeader('title', t('col.title')),
+            sortHeader('workspace', t('col.workspace')),
+            sortHeader('size', t('col.size')),
+            sortHeader('status', t('col.status')),
+            sortHeader('recent', t('col.recent')),
             h('th', { style: { textAlign: 'center' } }, t('col.actions')))),
           h('tbody', null,
             pageRows.length === 0
@@ -1895,7 +2774,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
                   h('td', null, h('div', { className: 'sc-bar' },
                     h('span', { className: 'sc-num sc-num--ink' }, formatBytes(s.bytes)))),
                   h('td', null, h('span', { className: 'sc-tag', 'data-tone': toneOf(key) }, s.title ? t(`status.${key}`) : '')),
-                  h('td', null, h('span', { className: 'sc-num' }, timeAgo(s.createdAt))),
+                  h('td', null, h('span', { className: 'sc-num' }, timeAgo(s.updatedAt ?? s.createdAt))),
                   h('td', { className: 'sc-td-ops' },
                     h('span', { className: 'sc-row-ops' },
                       // 选中多行且这一行在选中里时，按钮作用于整批：加个角标说明数量，
@@ -1965,20 +2844,26 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
     /* ------------------------------------------------------ 弹窗 */
 
     function Modal(props) {
-      const { title, meta, onClose, children, footer, wide } = props
+      const { title, meta, onClose, children, footer, wide, danger, compact } = props
       useEffect(() => {
         const onKey = (e) => { if (e.key === 'Escape') onClose() }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
       }, [onClose])
 
+      const dialogStyle = {}
+      if (wide) dialogStyle.width = 'min(780px,100%)'
+      if (danger) {
+        dialogStyle.borderColor = 'var(--danger)'
+        dialogStyle.boxShadow = '0 0 0 2px color-mix(in srgb, var(--danger) 35%, transparent), 0 22px 52px rgba(0,0,0,.28)'
+      }
       return h('div', {
         className: 'sc-veil',
         onMouseDown: (e) => { if (e.target === e.currentTarget) onClose() },
       },
       h('div', {
-        className: 'sc-modal', role: 'dialog', 'aria-modal': 'true',
-        style: wide ? { width: 'min(780px,100%)' } : undefined,
+        className: `sc-modal${compact ? ' sc-modal--compact' : ''}`, role: 'dialog', 'aria-modal': 'true',
+        style: Object.keys(dialogStyle).length > 0 ? dialogStyle : undefined,
       },
       h('div', { className: 'sc-modal-h' },
         h('h2', { className: 'sc-modal-t' }, title),
@@ -2005,6 +2890,380 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         h('span', { className: 'sc-kv-v' }, props.value))
     }
 
+    function Toast(props) {
+      const { toast, onClose, inline = false } = props
+      useEffect(() => {
+        const timer = setTimeout(() => onClose(), toast.action ? 12000 : 5000)
+        return () => clearTimeout(timer)
+      }, [toast.id, onClose])
+      return h('div', { className: `sc-toast${inline ? ' sc-toast--inline' : ''}`, 'data-tone': toast.tone || 'ok', role: 'status' },
+        h('span', { className: 'sc-toast-text' }, toast.text),
+        toast.action ? h('button', {
+          type: 'button', className: 'sc-toast-action',
+          onClick: () => {
+            try { toast.action.onClick() } finally { onClose() }
+          },
+        }, toast.action.label) : null,
+        h('button', { type: 'button', className: 'sc-toast-x', onClick: onClose, 'aria-label': t('action.close') }, '×'))
+    }
+
+    function MigratePickerModal(props) {
+      const { ids, sourceWorkspaceId, workspaces, onClose } = props
+      const [query, setQuery] = useState('')
+      const [busy, setBusy] = useState(false)
+      const needle = query.trim().toLowerCase()
+      const list = (workspaces || []).filter((workspace) => {
+        if (needle === '') return true
+        return String(workspace.title || '').toLowerCase().includes(needle)
+          || String(workspace.path || '').toLowerCase().includes(needle)
+      })
+      const choose = (workspace) => {
+        if (busy) return
+        if (String(workspace.workspaceId) === String(sourceWorkspaceId)) return
+        const targetIds = new Set((workspace.sessionIds || []).map(String))
+        const idsToMove = ids.filter((id) => !targetIds.has(String(id)))
+        if (idsToMove.length === 0) return
+        setBusy(true)
+        onClose()
+        void performMigrate(idsToMove, String(workspace.workspaceId), workspace.title || workspace.path || '')
+      }
+      return h(Modal, {
+        title: t('picker.title'),
+        meta: t('picker.meta', { n: ids.length }),
+        onClose: () => { if (!busy) onClose() },
+      },
+      h('input', {
+        className: 'sc-input', type: 'search', placeholder: t('picker.search'),
+        value: query, onChange: (e) => setQuery(e.target.value), autoFocus: true,
+      }),
+      h('div', { className: 'sc-picker-list' },
+        list.length === 0
+          ? h('div', { className: 'sc-empty' }, t('picker.empty'))
+          : list.map((workspace) => {
+            const current = String(workspace.workspaceId) === String(sourceWorkspaceId)
+            return h('button', {
+              key: String(workspace.workspaceId),
+              type: 'button',
+              className: 'sc-picker-item',
+              disabled: current || busy,
+              onClick: () => choose(workspace),
+            },
+            h('span', { className: 'sc-picker-name' }, workspace.title || workspace.path || String(workspace.workspaceId)),
+            current ? h('span', { className: 'sc-tag', 'data-tone': 'muted' }, t('picker.current')) : null)
+          })))
+    }
+
+    function DirectDeleteModal(props) {
+      const { ids, onClose } = props
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState(null)
+      const [data, setData] = useState(null)
+      const selection = useSelectionStore()
+      useEffect(() => {
+        let alive = true
+        fetchInventory()
+          .then((next) => { if (alive) setData(next) })
+          .catch(() => {})
+        return () => { alive = false }
+      }, [])
+      const sourceSessions = data && Array.isArray(data.sessions)
+        ? data.sessions
+        : (selection.sessions || [])
+      const byId = new Map(sourceSessions.map((session) => [String(session.id), session]))
+      const targets = ids.map((id) => byId.get(String(id)) || { id: String(id), title: String(id), bytes: 0 })
+      const bytes = targets.reduce((sum, session) => sum + (session.bytes || 0), 0)
+      const confirm = async () => {
+        if (busy) return
+        setBusy(true)
+        setError(null)
+        try {
+          const result = await postJson('purge', { ids })
+          const results = Array.isArray(result.results) ? result.results : []
+          const done = results.filter((item) => item.ok)
+          const blocked = results.filter((item) => item.code === 'busy')
+          onClose()
+          selectionStore.remove(done.map((item) => item.id))
+          refreshBus.bump()
+          if (done.length > 0) showToast(t('toast.purged', { n: done.length }), 'ok')
+          if (blocked.length > 0) showToast(t('toast.busyBlocked', { n: blocked.length }), 'error')
+          if (done.length === 0 && blocked.length === 0) showToast(t('toast.deleteFailed'), 'error')
+        } catch (failure) {
+          setBusy(false)
+          setError(failure && failure.code ? failure.code : t('toast.deleteFailed'))
+        }
+      }
+      return h(Modal, {
+        title: t('direct.title'),
+        meta: t('direct.desc', { n: targets.length, size: formatBytes(bytes) }),
+        onClose: () => { if (!busy) onClose() },
+        danger: true,
+        footer: [
+          h('button', { key: 'c', type: 'button', className: 'sc-btn', disabled: busy, onClick: onClose }, t('action.cancel')),
+          h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger', disabled: busy, onClick: () => { void confirm() } }, t('direct.confirm')),
+        ],
+      },
+      h('div', { className: 'sc-warnbox' }, h('span', null, t('direct.warning'))),
+      h('div', { className: 'sc-confirm-list' },
+        targets.slice(0, 8).map((session) => h('div', { key: session.id, className: 'sc-confirm-item' },
+          h('b', null, session.title || session.id),
+          h('em', null, formatBytes(session.bytes || 0)))),
+        targets.length > 8 ? h('div', { className: 'sc-confirm-item', style: { color: 'var(--faint)' } },
+          h('b', null, t('purge.more', { n: targets.length - 8 }))) : null),
+      error ? h('div', { className: 'sc-warnbox' }, h('span', null, error)) : null)
+    }
+
+    function SessionCleanupMenuLegacy(props) {
+      useLocaleRevision()
+      const { sessionId, useMenuOpenState } = props
+      const [, setMenuOpen] = useMenuOpenState()
+      const snapshot = useWorkspaceSnapshot()
+      const items = snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+      const source = workspaceForSession(items, sessionId)
+      const ids = selectionIdsFor(sessionId)
+      const close = () => { try { setMenuOpen(false) } catch {} }
+      return h(React.Fragment, null,
+        h('button', {
+          type: 'button', role: 'menuitem', className: 'sc-menu-item',
+          onClick: () => {
+            close()
+            uiStore.openPicker({ ids, sourceWorkspaceId: source ? String(source.workspaceId) : null })
+          },
+        }, t('menu.migrate')),
+        h('div', { role: 'separator', className: 'sc-menu-sep' }),
+        h('button', {
+          type: 'button', role: 'menuitem', className: 'sc-menu-item',
+          onClick: () => { close(); performDeleteSessions(ids) },
+        }, t('menu.deleteSession')))
+    }
+
+    function createDragGhost(title, count) {
+      const ghost = document.createElement('div')
+      ghost.className = 'sc-drag-ghost'
+      const titleEl = document.createElement('div')
+      titleEl.className = 'sc-drag-ghost-title'
+      titleEl.textContent = title || 'Session'
+      ghost.appendChild(titleEl)
+      if (count > 1) {
+        const badge = document.createElement('div')
+        badge.className = 'sc-drag-ghost-badge'
+        badge.textContent = t('drag.badge', { n: count })
+        ghost.appendChild(badge)
+      }
+      return ghost
+    }
+
+    function CleanupOverlay() {
+      useLocaleRevision()
+      const ui = useUiStore()
+      const panelOpen = usePanelOpen()
+      const workspaceSnapshot = useWorkspaceSnapshot()
+      const [drag, setDrag] = useState(null)
+      const dragRef = useRef(null)
+      const workspaces = workspaceSnapshot && Array.isArray(workspaceSnapshot.items)
+        ? workspaceSnapshot.items
+        : []
+
+      useEffect(() => {
+        const SESSION_DRAG_TYPE = 'application/x-dsh-session'
+        let gate = null
+
+        const clearHighlight = () => {
+          document.querySelectorAll('.sc-drop-target, .sc-drop-forbidden').forEach((element) => {
+            element.classList.remove('sc-drop-target', 'sc-drop-forbidden')
+          })
+        }
+        const cleanupDrag = () => {
+          dragRef.current = null
+          setDrag(null)
+          clearHighlight()
+        }
+        const menuOpen = () => {
+          try {
+            const menus = getContextMenus()
+            return Boolean(menus && menus.active && menus.active.getSnapshot() !== null)
+          } catch {
+            return false
+          }
+        }
+        const onPointerDown = (e) => {
+          if (e.button !== 0) return
+          const target = e.target
+          if (!target || typeof target.closest !== 'function') return
+          if (target.closest('button, input, textarea, select, a, [role="menu"]')) return
+          const row = target.closest('[data-row-key^="session:"]')
+          if (!row) return
+          gate = {
+            id: row.getAttribute('data-row-key').slice('session:'.length),
+            x: e.clientX, y: e.clientY, passed: false,
+          }
+        }
+        const onPointerMove = (e) => {
+          if (!gate || gate.passed) return
+          const dx = e.clientX - gate.x
+          const dy = e.clientY - gate.y
+          if (dx * dx + dy * dy >= 25) gate.passed = true
+        }
+        const onDragStartCapture = (e) => {
+          if (menuOpen()) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+        }
+        const onDragStart = (e) => {
+          const dataTransfer = e.dataTransfer
+          if (!dataTransfer || !dataTransfer.types) return
+          const types = Array.from(dataTransfer.types || [])
+          if (!types.includes(SESSION_DRAG_TYPE)) return
+          if (dragRef.current) return
+          const id = String(dataTransfer.getData(SESSION_DRAG_TYPE) || '')
+          if (id === '') return
+          const row = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('[data-row-key^="session:"]')
+            : null
+          const titleElement = row ? row.querySelector('[class*="title"]') : null
+          const title = String(titleElement ? titleElement.textContent : (row ? row.textContent : '') || '').trim()
+          const selection = selectionStore.get()
+          const ids = selection.ids.has(id) && selection.ids.size > 1 ? [...selection.ids] : [id]
+          const snapshot = getWorkspaceSnapshot()
+          const items = snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+          const source = workspaceForSession(items, id)
+          const info = {
+            ids,
+            anchorId: id,
+            title,
+            sourceWorkspaceId: source ? String(source.workspaceId) : null,
+            targetWorkspaceId: null,
+            targetTitle: '',
+            valid: false,
+            lastRender: 0,
+          }
+          dragRef.current = info
+          setDrag({ ...info, x: e.clientX, y: e.clientY })
+          try {
+            const ghost = createDragGhost(title, ids.length)
+            document.body.appendChild(ghost)
+            dataTransfer.setDragImage(ghost, 16, 16)
+            setTimeout(() => { try { ghost.remove() } catch {} }, 0)
+          } catch {}
+        }
+        const onDragOver = (e) => {
+          const info = dragRef.current
+          if (!info) return
+          const dataTransfer = e.dataTransfer
+          if (!dataTransfer || !dataTransfer.types) return
+          if (!Array.from(dataTransfer.types || []).includes(SESSION_DRAG_TYPE)) return
+          const row = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('[data-row-key^="workspace:"]')
+            : null
+          if (!row) {
+            if (info.targetWorkspaceId !== null) {
+              info.targetWorkspaceId = null
+              info.targetTitle = ''
+              info.valid = false
+              clearHighlight()
+              setDrag((current) => current ? { ...current, targetWorkspaceId: null, targetTitle: '', valid: false } : current)
+            }
+            return
+          }
+          const workspaceId = String(row.getAttribute('data-row-key') || '').slice('workspace:'.length)
+          if (workspaceId === '') return
+          const snapshot = getWorkspaceSnapshot()
+          const items = snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+          const target = items.find((workspace) => String(workspace.workspaceId) === workspaceId)
+          if (!target) return
+          const targetIds = new Set((target.sessionIds || []).map(String))
+          const idsToMove = info.ids.filter((id) => !targetIds.has(String(id)))
+          const valid = idsToMove.length > 0 && workspaceId !== info.sourceWorkspaceId
+          clearHighlight()
+          row.classList.add(valid ? 'sc-drop-target' : 'sc-drop-forbidden')
+          if (valid) {
+            e.preventDefault()
+            e.stopPropagation()
+            dataTransfer.dropEffect = 'copy'
+          } else {
+            dataTransfer.dropEffect = 'none'
+          }
+          const title = target.title || target.path || workspaceId
+          const changed = info.targetWorkspaceId !== workspaceId || info.valid !== valid || info.idsToMove !== idsToMove
+          info.targetWorkspaceId = workspaceId
+          info.targetTitle = title
+          info.valid = valid
+          info.idsToMove = idsToMove
+          const now = Date.now()
+          if (changed || now - info.lastRender > 60) {
+            info.lastRender = now
+            setDrag((current) => current ? {
+              ...current, targetWorkspaceId: workspaceId, targetTitle: title, valid,
+              x: e.clientX, y: e.clientY,
+            } : current)
+          }
+        }
+        const onDrop = (e) => {
+          const info = dragRef.current
+          if (!info) return
+          const dataTransfer = e.dataTransfer
+          if (!dataTransfer || !dataTransfer.types) return
+          if (!Array.from(dataTransfer.types || []).includes(SESSION_DRAG_TYPE)) return
+          const row = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('[data-row-key^="workspace:"]')
+            : null
+          if (!row) return
+          const workspaceId = String(row.getAttribute('data-row-key') || '').slice('workspace:'.length)
+          if (workspaceId === '' || workspaceId === info.sourceWorkspaceId) return
+          const snapshot = getWorkspaceSnapshot()
+          const items = snapshot && Array.isArray(snapshot.items) ? snapshot.items : []
+          const target = items.find((workspace) => String(workspace.workspaceId) === workspaceId)
+          if (!target) return
+          const targetIds = new Set((target.sessionIds || []).map(String))
+          const idsToMove = info.ids.filter((id) => !targetIds.has(String(id)))
+          if (idsToMove.length === 0) return
+          e.preventDefault()
+          e.stopPropagation()
+          const title = target.title || target.path || workspaceId
+          cleanupDrag()
+          void performMigrate(idsToMove, workspaceId, title)
+        }
+        const onDragEnd = () => { cleanupDrag() }
+
+        document.addEventListener('pointerdown', onPointerDown, true)
+        document.addEventListener('pointermove', onPointerMove, true)
+        document.addEventListener('dragstart', onDragStartCapture, true)
+        document.addEventListener('dragstart', onDragStart, false)
+        document.addEventListener('dragover', onDragOver, true)
+        document.addEventListener('drop', onDrop, true)
+        document.addEventListener('dragend', onDragEnd, true)
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown, true)
+          document.removeEventListener('pointermove', onPointerMove, true)
+          document.removeEventListener('dragstart', onDragStartCapture, true)
+          document.removeEventListener('dragstart', onDragStart, false)
+          document.removeEventListener('dragover', onDragOver, true)
+          document.removeEventListener('drop', onDrop, true)
+          document.removeEventListener('dragend', onDragEnd, true)
+          clearHighlight()
+          dragRef.current = null
+        }
+      }, [])
+
+      return h('div', { className: 'sc' },
+        h(StyleTag),
+        ui.picker ? h(MigratePickerModal, {
+          ids: ui.picker.ids,
+          sourceWorkspaceId: ui.picker.sourceWorkspaceId,
+          workspaces,
+          onClose: uiStore.closePicker,
+        }) : null,
+        ui.confirmDelete ? h(DirectDeleteModal, {
+          ids: ui.confirmDelete.ids,
+          onClose: uiStore.closeConfirmDelete,
+        }) : null,
+        drag && drag.targetWorkspaceId !== null ? h('div', {
+          className: 'sc-drag-hint',
+          style: { left: drag.x, top: drag.y },
+        }, drag.valid ? t('drag.drop', { title: drag.targetTitle }) : t('drag.forbidden')) : null,
+        !panelOpen && ui.toast ? h(Toast, { toast: ui.toast, onClose: uiStore.clearToast }) : null)
+    }
+
 
     /* ------------------------------------------------------ 主页面 */
 
@@ -2013,11 +3272,29 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
     function CleanupPage() {
       useLocaleRevision()
       const { data, error, busy, reload } = useInventory()
+      const ui = useUiStore()
+      useEffect(() => {
+        panelStore.mount()
+        return () => panelStore.unmount()
+      }, [])
+      const selectionSnapshot = useSelectionStore()
+      const selected = selectionSnapshot.ids
+      const setSelected = useCallback((updater) => {
+        const current = selectionStore.get().ids
+        const next = typeof updater === 'function' ? updater(current) : updater
+        selectionStore.setIds(next)
+      }, [])
+      const prefs = usePrefsStore()
+      const refreshRevision = useRefreshRevision()
+      useEffect(() => {
+        if (refreshRevision > 0) void reload()
+      }, [refreshRevision, reload])
 
-      const [selected, setSelected] = useState(() => new Set())
       const [filter, setFilter] = useState(null)
+      const [hoverStatus, setHoverStatus] = useState(null)
+      const [hoverSpace, setHoverSpace] = useState(null)
       const [query, setQuery] = useState('')
-      const [sortAsc, setSortAsc] = useState(null)
+      const [sort, setSort] = useState(null)
       const [page, setPage] = useState(1)
       const [pageSize, setPageSize] = useState(10)
       const [dialog, setDialog] = useState(null)
@@ -2059,14 +3336,19 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
       const activityDays = data && data.activity ? data.activity.days : []
       const trashActivityDays = data && data.trashActivity ? data.trashActivity.days : []
 
+      useEffect(() => {
+        selectionStore.setSessions(data && Array.isArray(data.sessions) ? data.sessions : [])
+      }, [data])
+
       // 选中项跟随数据变化（被删掉的不该留在集合里）
       useEffect(() => {
+        const list = data && Array.isArray(data.sessions) ? data.sessions : []
         setSelected((cur) => {
-          const alive = new Set(sessions.map((s) => s.id))
+          const alive = new Set(list.map((s) => s.id))
           const next = new Set([...cur].filter((id) => alive.has(id)))
           return next.size === cur.size ? cur : next
         })
-      }, [sessions])
+      }, [data])
 
       const statusRows = useMemo(() => {
         const counts = { deletable: 0, archived: 0, busy: 0, resident: 0, nolog: 0 }
@@ -2082,6 +3364,11 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         }))
       }, [sessions])
 
+      const statusLegendRows = useMemo(() => {
+        const visible = statusRows.filter((row) => row.count > 0)
+        return visible.length > 0 ? visible : statusRows
+      }, [statusRows])
+
       const spaceRows = useMemo(() => {
         const items = [
           { key: 'log', label: t('space.log'), bytes: totals.sessionBytes, color: 'var(--sc-accent)' },
@@ -2096,6 +3383,11 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
           percent: pct(item.bytes, sum),
         }))
       }, [totals])
+
+      const spaceLegendRows = useMemo(() => {
+        const visible = spaceRows.filter((row) => row.bytes > 0)
+        return (visible.length > 0 ? visible : spaceRows).map((row) => ({ ...row, sub: row.value }))
+      }, [spaceRows])
 
       const run = useCallback(async (task, describe) => {
         setNotice(null)
@@ -2177,6 +3469,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
       }, [reload])
 
       const orphanBytes = totals.orphanBytes + totals.orphanCacheBytes
+      const spaceTotal = totals.sessionBytes + totals.sessionCacheBytes + totals.trashBytes + orphanBytes
 
       /**
        * 按当前时间范围过滤后的会话。
@@ -2192,24 +3485,12 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         })
       }, [sessions, rangeStart, rangeEnd])
 
-      // 六张指标卡的统一数据源
-      const metricCards = useMemo(() => ([
-        { key: 'sessions', label: t('stat.sessions'), value: String(rangedSessions.length),
-          sub: t('stat.sessions.sub', { n: rangedSessions.filter((x) => statusKeyOf(x) === 'deletable').length,
-                                         archived: rangedSessions.filter((x) => statusKeyOf(x) === 'archived').length }) },
-        { key: 'disk', label: t('stat.disk'), value: formatBytes(totals.sessionBytes),
-          sub: t('stat.disk.sub', { size: formatBytes(totals.sessionCacheBytes) }) },
-        { key: 'trash', label: t('stat.trash'), value: String(trash.length), entry: 'trash',
-          sub: t('stat.trash.sub', { size: formatBytes(totals.trashBytes), busy: statusRows[2].count }) },
-        { key: 'orphan', label: t('stat.orphan'), value: formatBytes(orphanBytes), entry: 'orphan',
-          sub: t('stat.orphan.sub', { dirs: orphans.length, caches: orphanCaches.length }) },
-        { key: 'average', label: t('stat.average'),
-          value: formatBytes(totals.averageSessionBytes ?? 0),
-          sub: t('stat.average.sub', { n: sessions.length }) },
-        { key: 'managed', label: t('stat.managed'),
-          value: formatBytes(totals.managedBytes ?? 0),
-          sub: t('stat.managed.sub', { reclaim: formatBytes(orphanBytes) }) },
-      ]), [sessions.length, rangedSessions, totals, trash.length, orphanBytes, orphans.length, orphanCaches.length, statusRows])
+      // v1.2.2 指标口径：立即可回收空间、动作入口与辅助信息
+      const reclaimable = totals.trashBytes + orphanBytes
+      const reclaimPercent = spaceTotal > 0 ? Math.round((reclaimable / spaceTotal) * 1000) / 10 : 0
+      const busyCount = statusRows.find((row) => row.key === 'busy')?.count ?? 0
+      const archivedCount = statusRows.find((row) => row.key === 'archived')?.count ?? 0
+      const idleCount = statusRows.find((row) => row.key === 'resident')?.count ?? 0
 
       return h('div', { className: 'sc' },
         h(StyleTag),
@@ -2268,52 +3549,102 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
           error && !data ? h('div', { className: 'sc-banner', 'data-tone': 'error' },
             h('span', null, t('error.fetch'))) : null,
 
-          // ---------- 三栏布局：6 指标 | 2 图表 | 热力图 ----------
+          // ---------- 三栏布局：5 指标 | 2 图表 | 热力图 ----------
           h('div', { className: 'sc-grid3' },
-            // 左：六张指标卡（2 列 × 3 行）
+            // 左：3 层 5 卡指标（顶部可回收主卡 + 两个动作入口 + 两个辅助指标）
             h('div', { className: 'sc-metrics' },
-              metricCards.map((card) => h(StatCard, {
-                key: card.key,
-                label: card.label,
-                value: card.value,
-                sub: card.sub,
-                entry: Boolean(card.entry),
-                expanded: card.entry ? Boolean(dialog && dialog.kind === card.entry) : false,
-                onClick: card.entry ? () => setDialog({ kind: card.entry }) : undefined,
-              }))),
+              h(ReclaimMetric, {
+                label: t('stat.reclaim'),
+                value: formatBytes(reclaimable),
+                share: t('stat.reclaim.share', { percent: String(reclaimPercent) }),
+                sub: t('stat.reclaim.sub', {
+                  trash: formatBytes(totals.trashBytes),
+                  orphan: formatBytes(orphanBytes),
+                }),
+                trashBytes: totals.trashBytes,
+                orphanBytes,
+                totalBytes: spaceTotal,
+              }),
+              h(EntryMetric, {
+                label: t('stat.trash'),
+                value: t('stat.trash.value', { n: trash.length, size: formatBytes(totals.trashBytes) }),
+                sub: busyCount > 0
+                  ? t('stat.trash.subWarn', { busy: busyCount })
+                  : t('stat.trash.sub', { busy: busyCount }),
+                dotTone: busyCount > 0 ? 'var(--warn)' : 'var(--ok)',
+                onClick: () => setDialog({ kind: 'trash' }),
+                expanded: Boolean(dialog && dialog.kind === 'trash'),
+              }),
+              h(EntryMetric, {
+                label: t('stat.orphan'),
+                value: formatBytes(orphanBytes),
+                sub: t('stat.orphan.sub', { dirs: orphans.length, caches: orphanCaches.length }),
+                badge: orphanBytes > 0 ? t('stat.orphan.attention') : t('stat.orphan.healthy'),
+                badgeTone: orphanBytes > 0 ? 'warn' : 'ok',
+                onClick: () => setDialog({ kind: 'orphan' }),
+                expanded: Boolean(dialog && dialog.kind === 'orphan'),
+                weak: orphanBytes === 0,
+              }),
+              h(PlainMetric, {
+                label: t('stat.averageTitle'),
+                value: formatBytes(totals.averageSessionBytes ?? 0),
+                sub: t('stat.average.formula', { n: sessions.length }),
+              }),
+              h(PlainMetric, {
+                label: t('stat.archived'),
+                value: t('stat.archived.value', { n: archivedCount }),
+                sub: t('stat.archived.sub', { n: idleCount }),
+                weak: archivedCount === 0,
+              })),
 
             // 中：会话状态 + 空间分析
             h('div', { className: 'sc-charts' },
               h('section', { className: 'sc-card' },
                 h('div', { className: 'sc-card-h' },
-                  h('h2', { className: 'sc-card-t' }, t('section.status')),
+                  h('div', { className: 'sc-status-title' },
+                    h(StatusIcon),
+                    h('h2', { className: 'sc-card-t' }, t('section.status'))),
                   h('span', { className: 'sc-card-n' }, `${sessions.length}`),
                   h('span', { className: 'sc-qwrap' },
                     h('span', { className: 'sc-q', tabIndex: 0, role: 'note' }, '?'),
                     h('span', { className: 'sc-tip', role: 'tooltip' }, t('tip.status')))),
-                h('div', { className: 'sc-figure' },
-                  h(Pie, {
-                    slices: statusRows.filter((r) => r.percent > 0).map((r) => ({ ...r, key: r.key })),
-                    centerValue: String(sessions.length), size: 68,
+                h('div', { className: 'sc-status-body' },
+                  h(Donut, {
+                    segments: statusRows.filter((r) => r.count > 0).map((r) => ({
+                      key: r.key, color: r.color, value: r.count,
+                    })),
+                    size: 96,
+                    centerTop: String(sessions.length),
+                    centerSub: t('section.sessions'),
+                    hoverKey: hoverStatus,
+                    onHoverKey: setHoverStatus,
                   }),
-                  h(Legend, {
-                    rows: statusRows, activeKey: filter, interactive: true,
+                  h(StatusLegend, {
+                    rows: statusLegendRows, activeKey: filter, inlineSub: true,
+                    hoverKey: hoverStatus, onHoverKey: setHoverStatus,
                     onSelect: (key) => { setFilter(key); setPage(1) },
                   }))),
 
               h('section', { className: 'sc-card' },
                 h('div', { className: 'sc-card-h' },
-                  h('h2', { className: 'sc-card-t' }, t('section.space')),
-                  h('span', { className: 'sc-card-n' },
-                    formatBytes(totals.sessionBytes + totals.sessionCacheBytes + totals.trashBytes + orphanBytes))),
-                h('div', { className: 'sc-figure' },
-                  h(Pie, {
-                    slices: spaceRows.filter((r) => r.percent > 0).map((r) => ({ ...r, key: r.key })),
-                    centerValue: formatBytes(totals.sessionBytes).split(' ')[0],
-                    centerLabel: formatBytes(totals.sessionBytes).split(' ')[1], size: 68,
+                  h('div', { className: 'sc-status-title' },
+                    h(SpaceIcon),
+                    h('h2', { className: 'sc-card-t' }, t('section.space'))),
+                  h('span', { className: 'sc-card-n' }, formatBytes(spaceTotal))),
+                h('div', { className: 'sc-status-body' },
+                  h(Donut, {
+                    segments: spaceRows.filter((r) => r.bytes > 0).map((r) => ({
+                      key: r.key, color: r.color, value: r.bytes,
+                    })),
+                    size: 96,
+                    centerTop: formatBytes(spaceTotal),
+                    centerSub: t('space.total'),
+                    hoverKey: hoverSpace,
+                    onHoverKey: setHoverSpace,
                   }),
-                  h(Legend, {
-                    rows: spaceRows, activeKey: null, interactive: false,
+                  h(StatusLegend, {
+                    rows: spaceLegendRows, activeKey: null, interactive: false, inlineSub: true,
+                    hoverKey: hoverSpace, onHoverKey: setHoverSpace,
                   })))),
 
             // 右：活跃度热力图
@@ -2337,11 +3668,17 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
             onRowAction: rowAction,
             filter, onFilter: (v) => { setFilter(v); setPage(1) },
             query, onQuery: (v) => { setQuery(v); setPage(1) },
-            sortAsc, onSort: () => setSortAsc((cur) => (cur === null ? true : cur ? false : true)),
+            sort,
+            onSort: (key) => setSort((cur) => (
+              cur === null || cur.key !== key
+                ? { key, dir: 'asc' }
+                : { key, dir: cur.dir === 'asc' ? 'desc' : 'asc' }
+            )),
             page, pageSize, onPage: setPage,
             rangeLabel: rangeMode === 'custom' ? null : t(`range.${rangeMode}`),
             onClearRange: () => setRangeMode('30d'),
-          })),
+          }),
+          ui.toast ? h(Toast, { toast: ui.toast, onClose: uiStore.clearToast, inline: true }) : null),
 
         // ---------- 弹窗：孤儿残留 ----------
         dialog && dialog.kind === 'orphan' ? h(Modal, {
@@ -2420,8 +3757,12 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
               h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
               h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger',
                 onClick: () => void run(
-                  () => postJson('delete', { ids }),
-                  () => t('result.trashed', { n: targets.length, size: formatBytes(bytes) }),
+                  () => postJson('purge', { ids }),
+                  (r) => {
+                    const done = (r.results || []).filter((x) => x.ok)
+                    const freed = done.reduce((a, x) => a + (x.bytes || 0), 0) || bytes
+                    return t('result.purged', { size: formatBytes(freed) })
+                  },
                 ) }, targets.length > 1
                 ? t('action.deleteMany', { n: targets.length })
                 : t('action.delete')),
@@ -2460,20 +3801,20 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
         dialog && dialog.kind === 'settings' ? h(Modal, {
           title: t('action.settings'),
           onClose: () => setDialog(null),
+          compact: true,
           footer: [
             h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
             h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--primary', onClick: () => setDialog(null) }, t('action.save')),
           ],
         },
         h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.retention'), h('small', null, t('settings.retention.hint'))),
+          h('div', { className: 'sc-field-l' }, t('settings.retention')),
           h('div', { className: 'sc-field-c' },
             h('input', {
               className: 'sc-input', type: 'number', min: 0, max: 365,
               value: settings.retention,
               onChange: (e) => setSettings({ ...settings, retention: Number(e.target.value) }),
-            }),
-            h('span', { className: 'sc-help' }, t('settings.retention.unit')))),
+            }))),
         h('div', { className: 'sc-field' },
           h('div', { className: 'sc-field-l' }, t('settings.pageSize')),
           h('div', { className: 'sc-field-c' },
@@ -2482,23 +3823,23 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
                 key: n, type: 'button',
                 'aria-pressed': pageSize === n ? 'true' : 'false',
                 onClick: () => { setPageSize(n); setPage(1) },
-              }, String(n)))),
-            h('span', { className: 'sc-help' }, t('settings.pageSize.hint')))),
+              }, String(n)))))),
         h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.autoSweep'), h('small', null, t('settings.autoSweep.hint'))),
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center', gap: 9 } },
-            h(Switch, { checked: settings.autoSweep, label: t('settings.autoSweep'), onChange: (v) => setSettings({ ...settings, autoSweep: v }) }),
-            h('span', { className: 'sc-help' }, t('settings.autoSweep.desc')))),
+          h('div', { className: 'sc-field-l' }, t('settings.autoSweep')),
+          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
+            h(Switch, { checked: settings.autoSweep, label: t('settings.autoSweep'), onChange: (v) => setSettings({ ...settings, autoSweep: v }) }))),
         h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.allowRunning'), h('small', null, t('settings.allowRunning.hint'))),
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center', gap: 9 } },
-            h(Switch, { checked: settings.allowRunning, label: t('settings.allowRunning'), onChange: (v) => setSettings({ ...settings, allowRunning: v }) }),
-            h('span', { className: 'sc-help' }, t('settings.allowRunning.desc')))),
+          h('div', { className: 'sc-field-l' }, t('settings.allowRunning')),
+          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
+            h(Switch, { checked: settings.allowRunning, label: t('settings.allowRunning'), onChange: (v) => setSettings({ ...settings, allowRunning: v }) }))),
+        h('div', { className: 'sc-field' },
+          h('div', { className: 'sc-field-l' }, t('settings.directDelete')),
+          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
+            h(Switch, { checked: prefs.directDelete, label: t('settings.directDelete'), onChange: (v) => prefsStore.set({ directDelete: v }) }))),
         h('div', { className: 'sc-field' },
           h('div', { className: 'sc-field-l' }, t('settings.location')),
           h('div', { className: 'sc-field-c' },
-            h('input', { className: 'sc-input', type: 'text', readOnly: true, value: data ? `${data.home}/trash/dsh-session-cleanup` : '' }),
-            h('span', { className: 'sc-help' }, t('settings.location.hint')))),
+            h('input', { className: 'sc-input', type: 'text', readOnly: true, value: data ? `${data.home}/trash/dsh-session-cleanup` : '' }))),
 
         // ---- 关于：插件名 / 版本 / 作者 / 协议 ----
         h('div', { className: 'sc-about' },
@@ -2526,12 +3867,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
                 }, t('settings.repo.open')))),
             h('div', { className: 'sc-about-row' },
               h('dt', null, t('settings.dshRange')),
-              h('dd', null, h('code', null, (data && data.plugin ? data.plugin.dshTested : '>=0.2.2-rc.5 <0.3.0'))))),
-
-          // 兼容性说明：写清依赖了哪些宿主能力、有哪些已知限制
-          h('div', { className: 'sc-about-note' },
-            h('p', null, t('settings.compat.deps')),
-            h('p', null, t('settings.compat.limit'))) )) : null)
+              h('dd', null, h('code', null, (data && data.plugin ? data.plugin.dshTested : '>=0.2.2-rc.5 <0.3.0'))))))) : null)
     }
 
 
@@ -2540,6 +3876,7 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
     return {
       inject: ['slots'],
       apply(ctx) {
+        clientContext = ctx
         // locale 服务晚于 apply 就绪：先试一次，拿不到就等它
         if (!attachLocale(ctx) && typeof ctx.inject === 'function') {
           try {
@@ -2563,6 +3900,50 @@ div.sc-seg.sc-seg--range>button[aria-pressed="true"]{
           name: 'main',
           key: PANEL_ID,
         }, CleanupPage))
+
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'session-cleanup-overlay',
+          order: 900,
+        }, CleanupOverlay))
+
+        const menus = getContextMenus()
+        if (menus && typeof menus.register === 'function') {
+          const register = () => menus.register({
+            id: 'session.session-cleanup',
+            target: 'session',
+            order: 500,
+            observe: () => {
+              try {
+                const service = typeof ctx.get === 'function' ? ctx.get('workspaces') : undefined
+                return service && service.list ? [service.list] : []
+              } catch {
+                return []
+              }
+            },
+            resolve: (target) => buildSessionMenuActions(target),
+          })
+          if (typeof ctx.effect === 'function') {
+            try {
+              ctx.effect(register, 'dsh-session-cleanup: session menu')
+            } catch (error) {
+              console.warn('[dsh-session-cleanup] registering the session menu failed:', error)
+            }
+          } else {
+            try {
+              register()
+            } catch (error) {
+              console.warn('[dsh-session-cleanup] registering the session menu failed:', error)
+            }
+          }
+        } else {
+          // 0.2.x/0.3.x 没有 contextMenus 结构化注册时，退回旧菜单槽位。
+          ctx.slots.inject('sidebar.workspaces.session.menu.item', () => ctx.slots.register({
+            name: 'sidebar.workspaces.session.menu.item',
+            id: 'session-cleanup-menu',
+            order: 500,
+          }, SessionCleanupMenuLegacy))
+        }
       },
     }
   },

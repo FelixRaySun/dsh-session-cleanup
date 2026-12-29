@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-cleanup",
-  "version": "1.2.0",
+  "version": "1.2.3",
   "private": true,
   "description": "Delete DSH sessions for real: detach the registry through the official API, move the log to a 7-day recycle bin, and sweep orphan log directories and projection caches.",
   "author": "FelixSun",
@@ -26,7 +26,7 @@
     "LICENSE"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+    "dsh": ">=0.2.2-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -41,13 +41,14 @@
     "compatibility": {
       "dshReleases": {
         "0.2.2-rc.5": "verified",
-        "0.3.0-rc.1": "verified"
+        "0.3.0-rc.1": "verified",
+        "0.4.0-rc.1": "verified"
       },
       "minimum": "0.2.2-rc.5",
-      "testedRange": ">=0.2.2-rc.5 <0.4.0",
-      "note": "Host half depends on ctx.workspaceRegistry (detachSession / unarchiveSession / list), ctx.sessionPersistence (list / stat), ctx.sessions, ctx.waterfall('workspace/session-activity') and ctx.webServer.register — all still present in DSH 0.3.0-rc.1. For route access control it uses ctx.connection.requestRejection() on 0.2.x and falls back to ctx.connection.admit(req) on 0.3.x, where requestRejection was removed: untrusted Host/Origin gets 403, an unauthenticated caller 401 or 503, so a web page in a browser cannot drive the routes (awesome-dsh-plugin#18512). It never writes workspace.json by hand and never needs the app to be quit. Deletability is decided by the session-activity waterfall, not by ctx.sessions residency, because DSH never evicts an opened session.",
+      "testedRange": ">=0.2.2-rc.5",
+      "note": "Host half depends on ctx.workspaceRegistry (detachSession / attachSession / unarchiveSession / list), ctx.sessionPersistence (list / stat), ctx.sessions, ctx.waterfall('workspace/session-activity') and ctx.webServer.register — all present in DSH 0.4.0-rc.1. For route access control it uses ctx.connection.requestRejection() on 0.2.x and falls back to ctx.connection.admit(req) on 0.3.x+, where requestRejection was removed: untrusted Host/Origin gets 403, an unauthenticated caller 401 or 503, so a web page in a browser cannot drive the routes (awesome-dsh-plugin#18512). v1.2.1 adds sidebar session context-menu actions (delete session, move to workspace), selected drag-to-move, and falls back to the workspace environment API when Workspace.path is absent on 0.4.0. v1.2.2 restructures the left metric area into a five-card, three-layer action-oriented layout while keeping the status and space-analysis SVG donuts. v1.2.3 tightens panel height and typography, makes both donut legends vertical by default, adds session sorting by workspace/size/status/recent activity with sort arrows, and compacts the plugin settings dialog. It never writes workspace.json by hand and never needs the app to be quit. Deletability is decided by the session-activity waterfall, not by ctx.sessions residency, because DSH never evicts an opened session.",
       "knownLimitations": [
-        "Session titles fall back to the cwd folder name on DSH 0.3.x: sessionProjectionCache.cachedSnapshot was removed in 0.3.0, so the projection-cache lookup no longer resolves.",
+        "Workspace.path is absent on DSH 0.4.0; workspace paths in inventory and manifests use the default environment's main directory instead.",
         "Cross-page select-all is limited to the current page; the host exposes no full id set."
       ]
     }
