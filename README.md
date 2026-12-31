@@ -4,11 +4,11 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.5-green.svg)](package.json)
-[![Version](https://img.shields.io/badge/version-1.2.3-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.2.4-blue.svg)](package.json)
 
 作者：[FelixSun](https://github.com/FelixRaySun)
 
-> 当前版本：**v1.2.3（已封板）**
+> 当前版本：**v1.2.4（已封板）**
 > 支持 DSH `>=0.2.2-rc.5`（已验证 `0.2.2-rc.5` / `0.3.0-rc.1` / `0.4.0-rc.1`）
 
 DSH 只有归档：归档只往一个 id 数组里加一项，日志文件一个字节都不动。这个插件补上磁盘清理层：通过官方 API 热解绑会话，把日志原子移动到保留 7 天的回收站，并清理孤儿日志目录与投影缓存。整个删除过程**不需要退出应用、不需要手改 `workspace.json`**。
@@ -176,7 +176,7 @@ DSH 从不驱逐打开过的会话，`ctx.sessions.list()` 长期包含大量历
 
 ## 安装
 
-### 从源码（当前 v1.2.3 已封板）
+### 从源码（当前 v1.2.4 已封板）
 
 ```bash
 git clone https://github.com/FelixRaySun/dsh-session-cleanup.git
@@ -185,7 +185,7 @@ cd dsh-session-cleanup
 
 在 **DSH → 插件 → 从本地目录安装** 里选择克隆下来的目录，或通过本地软链安装到目标 profile。
 
-> `dist/` 中保留了历史版本的打包文件（1.2.0 及更早）；当前封板版本以本地源码软链方式安装。
+> `dist/` 中保留了历史版本的打包文件（1.2.0 及更早）；当前封板版本以本地源码软链方式安装。v1.2.4 为统计元数据与文档同步版本。
 
 安装后在侧栏出现「会话清理」入口。
 
@@ -272,6 +272,7 @@ GET /api/dsh-session-cleanup/inventory
 
 ## 文档与更新日志
 
+- [更新日志 v1.2.4](docs/RELEASE-v1.2.4.md)（已封板）
 - [更新日志 v1.2.3](docs/RELEASE-v1.2.3.md)（已封板）
 - [更新日志 v1.2.2](docs/RELEASE-v1.2.2.md)
 - [更新日志 v1.2.1](docs/RELEASE-v1.2.1.md)
