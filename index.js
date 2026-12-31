@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs'
 import fsp from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import z from '@deepseek-ai/schemastery'
 
 /** Loader 诊断用的插件名。 */
 export const name = 'session-cleanup'
@@ -36,6 +37,33 @@ export const inject = ['webServer', 'sessions', 'workspaceRegistry', 'sessionPer
 
 /** 默认保留天数：回收站里的东西 7 天后才允许真删。 */
 const DEFAULT_RETENTION_DAYS = 7
+
+/** 默认每页条数与可选档位。 */
+const DEFAULT_PAGE_SIZE = 10
+const PAGE_SIZES = [5, 10, 20, 50]
+
+/** 自动化开关的默认值。 */
+const DEFAULT_AUTO_SWEEP = true
+const DEFAULT_ALLOW_RUNNING = false
+const DEFAULT_DIRECT_DELETE = false
+
+/**
+ * 声明一个可热更新的配置字段。
+ * DSH 的 settings 服务只把 volatile 字段放进表单；修改后原地更新，不重启插件。
+ */
+const editable = (schema) => schema.extra('volatile', true)
+
+/**
+ * 插件配置。字段全部由 DSH 设置页（插件详情 → 设置）读写，
+ * 并通过 volatile 引用在运行中直接生效，无需重启插件。
+ */
+export const Config = z.object({
+  retentionDays: editable(z.number().min(0).max(365).step(1).default(DEFAULT_RETENTION_DAYS)),
+  pageSize: editable(z.number().min(5).max(50).step(1).default(DEFAULT_PAGE_SIZE)),
+  autoSweep: editable(z.boolean().default(DEFAULT_AUTO_SWEEP)),
+  allowRunning: editable(z.boolean().default(DEFAULT_ALLOW_RUNNING)),
+  directDelete: editable(z.boolean().default(DEFAULT_DIRECT_DELETE)),
+})
 
 /** 一次请求体上限：这里只接受 id 数组，1 MiB 足够。 */
 const BODY_LIMIT = 1024 * 1024
@@ -61,7 +89,8 @@ function readPluginMeta() {
     license: 'Apache-2.0',
     repository: 'https://github.com/FelixRaySun/dsh-session-cleanup',
     dshMinimum: '0.2.2-rc.5',
-    dshTested: '>=0.2.2-rc.5 <0.3.0',
+    dshTested: '>=0.2.2-rc.5',
+    dshVerified: ['0.2.2-rc.5', '0.3.0-rc.1', '0.4.0-rc.1'],
   }
   try {
     // __dirname 在 ESM 里不直接可用，用 import.meta.url 反推
@@ -79,6 +108,9 @@ function readPluginMeta() {
         : (pkg.repository?.url ?? fallback.repository),
       dshMinimum: String(compat.minimum ?? fallback.dshMinimum),
       dshTested: String(compat.testedRange ?? fallback.dshTested),
+      dshVerified: compat.dshReleases && typeof compat.dshReleases === 'object'
+        ? Object.keys(compat.dshReleases)
+        : fallback.dshVerified,
     }
   } catch (error) {
     console.warn(`[dsh-session-cleanup] reading package.json failed: ${String(error)}`)
@@ -94,17 +126,21 @@ const ROUTE = '/api/dsh-session-cleanup'
 const TRASH_DIR_NAME = 'dsh-session-cleanup'
 
 /**
- * 插件配置。
- * @typedef {{ retentionDays?: number }} Config
- */
-
-/**
  * 插件入口。
  * @param {any} ctx - Host context。
- * @param {Config} config - 行配置。
+ * @param {{ retentionDays?: any, pageSize?: any, autoSweep?: any, allowRunning?: any, directDelete?: any }} config - 行配置（volatile 字段的值需经 .get() 读取）。
  */
 export function apply(ctx, config = {}) {
-  const retentionDays = normalizeRetention(config.retentionDays)
+  /** 读一个配置字段的当前值：volatile 字段是带 .get() 的引用，普通字段直接返回。 */
+  const readOption = (key) => {
+    const field = config ? config[key] : undefined
+    return field && typeof field.get === 'function' ? field.get() : field
+  }
+  const retentionDays = () => normalizeRetention(readOption('retentionDays'))
+  const pageSize = () => normalizePageSize(readOption('pageSize'))
+  const autoSweep = () => normalizeBoolean(readOption('autoSweep'), DEFAULT_AUTO_SWEEP)
+  const allowRunning = () => normalizeBoolean(readOption('allowRunning'), DEFAULT_ALLOW_RUNNING)
+  const directDelete = () => normalizeBoolean(readOption('directDelete'), DEFAULT_DIRECT_DELETE)
   const home = resolveHome(ctx)
   const sessionsRoot = path.join(home, 'sessions')
   const trashRoot = path.join(home, 'trash', TRASH_DIR_NAME)
@@ -112,6 +148,14 @@ export function apply(ctx, config = {}) {
 
   /** 串行化所有变更操作：两个删除请求不能交错改注册表。 */
   let tail = Promise.resolve()
+
+  /**
+   * 是否拒绝这次操作：只有存在运行中活动且「允许删除运行中」关闭时才拦截。
+   * 盘点与执行路径共用这一判据，避免出现「显示可删、点了却失败」。
+   * @param {any[]} activity - activityOf 的结果。
+   * @returns {boolean} 是否应拦截。
+   */
+  const shouldBlockBusy = (activity) => activity.length > 0 && !allowRunning()
   /**
    * 排队执行一个变更操作。
    * @param {() => Promise<any>} operation - 变更体。
@@ -202,7 +246,8 @@ export function apply(ctx, config = {}) {
       // 正在工作。真正的判据是有没有运行中的轮次 / 子代理 / 后台任务 / 定时任务。
       // 只看 live 会让几乎所有会话都不可删（打开过的会话一直驻留）。
       const busy = activity.length > 0
-      const blocked = busy
+      // 「允许删除运行中」打开后，有任务的会话也按可删处理（危险开关，默认关闭）。
+      const blocked = shouldBlockBusy(activity)
         ? 'busy'
         : record.logPath === null && !isLive
           ? 'no-log'
@@ -227,7 +272,8 @@ export function apply(ctx, config = {}) {
     // 仍然是「已知会话」。若只拿 byId 当 known，一旦 sessions/ 下残留了同 id
     // 目录（例如 rename 部分失败），就会被误判成孤儿，进而在「可回收」里
     // 重复计一次，用户点清理时还会动到回收站里的东西。
-    const trash = await readTrash(trashRoot, retentionDays)
+    const effectiveRetentionDays = retentionDays()
+    const trash = await readTrash(trashRoot, effectiveRetentionDays)
 
     const orphans = []
     const known = new Set(byId.keys())
@@ -277,7 +323,15 @@ export function apply(ctx, config = {}) {
       ok: true,
       home,
       plugin: PLUGIN_META,
-      retentionDays,
+      retentionDays: effectiveRetentionDays,
+      preferences: {
+        retentionDays: effectiveRetentionDays,
+        pageSize: pageSize(),
+        autoSweep: autoSweep(),
+        allowRunning: allowRunning(),
+        directDelete: directDelete(),
+        trashPath: trashRoot,
+      },
       sessions,
       orphans,
       orphanCaches,
@@ -320,7 +374,7 @@ export function apply(ctx, config = {}) {
         // 打开过的会话，按驻留拒绝会让这个插件几乎删不掉任何东西。
         // 判据必须和 inventory 完全一致，否则会出现「显示可删、点了失败」。
         const activity = await activityOf(ctx, id)
-        if (activity.length > 0) {
+        if (shouldBlockBusy(activity)) {
           results.push({ id, ok: false, code: 'busy', activity: activity.map((entry) => String(entry.kind)) })
           continue
         }
@@ -498,7 +552,7 @@ export function apply(ctx, config = {}) {
       const id = String(rawId)
       try {
         const activity = await activityOf(ctx, id)
-        if (activity.length > 0) {
+        if (shouldBlockBusy(activity)) {
           results.push({ id, ok: false, code: 'busy', activity: activity.map((entry) => String(entry.kind ?? 'unknown')) })
           continue
         }
@@ -666,8 +720,9 @@ export function apply(ctx, config = {}) {
       try {
         const info = await statOf(stage)
         const ageDays = (Date.now() - info.mtimeMs) / 86_400_000
-        if (ageDays < retentionDays) {
-          results.push({ stamp, ok: false, code: 'too-young', remainingDays: Math.ceil(retentionDays - ageDays) })
+        const days = retentionDays()
+        if (ageDays < days) {
+          results.push({ stamp, ok: false, code: 'too-young', remainingDays: Math.ceil(days - ageDays) })
           continue
         }
         const bytes = await sizeOf(stage)
@@ -774,6 +829,25 @@ export function apply(ctx, config = {}) {
     })
     return () => {}
   }, 'dsh-session-cleanup: trash housekeeping')
+
+  // 启动时自动清理孤儿：设置里的「启动时自动清理」打开才执行。
+  // 只扫孤儿（磁盘有、注册表没有），不碰真实会话；读取的是启动时的配置值。
+  ctx.effect(() => {
+    if (!autoSweep()) return () => {}
+    let cancelled = false
+    void (async () => {
+      try {
+        const result = await exclusive(sweepOrphans)
+        const done = (result.results ?? []).filter((item) => item.ok)
+        if (done.length > 0) {
+          ctx.logger.info(`session-cleanup: auto sweep removed ${done.length} orphan item(s)`)
+        }
+      } catch (error) {
+        if (!cancelled) ctx.logger.warn(`session-cleanup: auto sweep failed: ${String(error)}`)
+      }
+    })()
+    return () => { cancelled = true }
+  }, 'dsh-session-cleanup: auto sweep')
 }
 
 /* ------------------------------------------------------------------ 工具 */
@@ -787,6 +861,26 @@ function normalizeRetention(value) {
   const number = Number(value)
   if (!Number.isFinite(number) || number < 0) return DEFAULT_RETENTION_DAYS
   return Math.floor(number)
+}
+
+/**
+ * 规范化每页条数：只允许 5 / 10 / 20 / 50 四档，其他值回落到默认值。
+ * @param {unknown} value - 配置值。
+ * @returns {number} 合法档位。
+ */
+function normalizePageSize(value) {
+  const number = Number(value)
+  return PAGE_SIZES.includes(number) ? number : DEFAULT_PAGE_SIZE
+}
+
+/**
+ * 规范化布尔配置：非布尔值回落到默认值。
+ * @param {unknown} value - 配置值。
+ * @param {boolean} fallback - 默认值。
+ * @returns {boolean} 布尔值。
+ */
+function normalizeBoolean(value, fallback) {
+  return typeof value === 'boolean' ? value : fallback
 }
 
 /**

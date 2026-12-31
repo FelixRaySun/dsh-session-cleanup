@@ -120,8 +120,6 @@ window.__ModuleLoader__.load({
       'settings.autoSweep': 'Sweep on startup',
       'settings.autoSweep.desc': 'Clean orphans each time DSH opens',
       'settings.autoSweep.hint': 'Orphans only, never real sessions',
-      'settings.keepBackup': 'Keep a backup',
-      'settings.keepBackup.hint': 'Orphans also go to the recycle bin before removal',
       'settings.location': 'Recycle bin',
       'settings.location.hint': 'Same volume as logs, so the move is an atomic rename.',
       'settings.pageSize': 'Page size',
@@ -245,10 +243,167 @@ window.__ModuleLoader__.load({
       'direct.desc': '{n} session(s) · {size}',
       'settings.directDelete': 'Direct delete mode',
       'settings.directDelete.hint': 'Sidebar delete asks for confirmation and skips the recycle bin',
+      'settings.group.general': 'General',
+      'settings.group.automation': 'Automation',
+      'settings.group.danger': 'Danger zone',
+      'settings.copy': 'Copy',
+      'settings.copied': 'Copied',
+      'settings.saved': 'Saved',
+      'settings.saveFailed': 'Could not save settings',
+      'settings.loading': 'Loading settings…',
+      'settings.unavailable': 'Settings are not available in this deployment.',
+      'settings.readOnly': 'This deployment stores settings read-only.',
+      'settings.retentionWarn': '0 lets you delete permanently at any time — not recommended.',
+      'settings.directDeleteAlert': 'Direct delete mode is on: deleting removes the log directory without a recycle-bin manifest, so it cannot be restored.',
+      'settings.reset': 'Reset to defaults',
+      'settings.retention.unitShort': 'days',
+      'settings.autoSave': 'Changes are saved automatically',
+      'settings.nativeHint': 'Open this plugin\'s page under Plugins to change its settings: the settings form now lives on the DSH plugin detail page.',
+      'settings.more': 'More options',
       'drag.drop': 'Drop to move to “{title}”',
       'drag.forbidden': 'Cannot move here',
       'drag.badge': '{n} sessions selected',
       'drag.single': '1 session',
+      'version.title': 'Version details',
+      'version.subtitle': 'Reads the latest version from the GitHub main branch; it never changes local files.',
+      'version.check': 'Check for updates',
+      'version.checking': 'Checking…',
+      'version.recheck': 'Check again',
+      'version.checkingSub': 'Reading package.json from GitHub main…',
+      'version.lastChecked': 'Last checked at {time}',
+      'version.upToDate': 'You are up to date',
+      'version.aheadNote': 'GitHub main has v{version} (your local copy is newer)',
+      'version.updateAvailable': 'Version {version} is available',
+      'version.checkFailed': 'Could not check for updates',
+      'version.checkFailedSub': 'Check your network connection and try again.',
+      'version.viewUpdate': 'View update v{version}',
+      'version.fact.latest': 'Latest on GitHub main',
+      'version.fact.author': 'Author',
+      'version.fact.license': 'License',
+      'version.fact.dshSupport': 'DSH support',
+      'version.fact.verified': 'Verified on',
+      'version.fact.artifact': 'Release artifact',
+      'version.github': 'GitHub repository',
+      'version.changelog': 'Changelog',
+      'version.latestTag': 'Latest',
+      'version.updateTitle': 'Update “Session cleanup”',
+      'version.updateSource': 'Remote source',
+      'version.updateSourceValue': 'GitHub main',
+      'version.updatePackage': 'Release artifact',
+      'version.updateNotes': 'What’s new in v{version}',
+      'version.updateManualTitle': 'How to update',
+      'version.updateManual': 'DSH’s native update flow only covers npm registry installs and Git installs pinned to a full commit. This plugin is currently installed from local source or a GitHub shorthand, so this page never replaces files by itself.',
+      'version.updateManualSteps': 'Pull the latest source in the plugin directory (git pull), then disable and re-enable the plugin in DSH; or reinstall it from Plugins → Add plugin.',
+      'version.openReleases': 'Open GitHub Releases',
+      'version.unknownNotes': 'See GitHub Releases for what changed in v{version}.',
+      'hub.badge.remote': 'Remote plugin',
+      'hub.badge.local': 'Local source',
+      'hub.badge.disabled': 'Disabled',
+      'hub.action.upgrade': 'Upgrade to {version}',
+      'hub.action.disable': 'Disable plugin',
+      'hub.action.enable': 'Enable plugin',
+      'hub.action.more': 'More actions',
+      'hub.tab.settings': 'Settings',
+      'hub.tab.overview': 'Overview',
+      'hub.menu.recheck': 'Check for updates',
+      'hub.menu.changelog': 'Changelog',
+      'hub.menu.github': 'View GitHub repository',
+      'hub.menu.uninstall': 'Uninstall plugin',
+      'hub.banner.disabled': 'This plugin is disabled. Its sidebar entry and background cleanup tasks are paused. Enable it to edit settings again.',
+      'hub.banner.reenabled': 'Plugin enabled',
+      'hub.banner.busy': 'Working…',
+      'hub.banner.failed': 'The action failed: {reason}',
+      'hub.uninstall.title': 'Uninstall “Session cleanup”?',
+      'hub.uninstall.desc': 'Uninstalling removes the sidebar entry, the sidebar migration menu and the related routes immediately.',
+      'hub.uninstall.keep': 'Local session logs and recycle-bin files under ~/.dsh/trash/dsh-session-cleanup are kept and remain manageable after reinstalling.',
+      'hub.uninstall.confirm': 'Uninstall',
+      'hub.version.title': 'Version information',
+      'hub.fact.current': 'Current version',
+      'hub.fact.latest': 'Latest version',
+      'hub.fact.install': 'Install mode',
+      'hub.fact.channel': 'Release channel',
+      'hub.fact.source': 'Code source',
+      'hub.fact.package': 'Package',
+      'hub.fact.author': 'Author',
+      'hub.fact.license': 'License',
+      'hub.fact.dshSupport': 'DSH support',
+      'hub.fact.verified': 'Verified',
+      'hub.fact.artifact': 'Package file',
+      'hub.fact.localSource': 'Local source (link)',
+      'hub.fact.remoteSource': 'Remote plugin',
+      'hub.fact.channelGithub': 'GitHub',
+      'hub.fact.channelLocal': 'Local development',
+      'hub.overview.intro1': 'is the session management and disk cleanup plugin for DeepSeek Harness. DSH only archives sessions: the log file stays untouched. This plugin adds the real deletion layer:',
+      'hub.overview.intro2': 'detach the registry via the official API',
+      'hub.overview.intro3': 'move the log on the same volume into a recycle bin kept for 7 days, restore it any time, and sweep orphan log directories and projection caches. No need to quit the app or hand-edit',
+      'hub.overview.tag.zero': 'Zero dependencies · pure ESM',
+      'hub.overview.tag.noToken': 'No Agent tools · 0 runtime tokens',
+      'hub.overview.tag.dsh': 'DSH >=0.2.2-rc.5',
+      'hub.overview.tag.license': 'Apache-2.0',
+      'hub.overview.core': 'Core capabilities',
+      'hub.overview.feat1.k': 'Real deletion · restorable',
+      'hub.overview.feat1.d': 'Detach the registry and atomically move the log to a recycle bin. Restore by batch within the retention window; permanent purge is allowed only after it expires.',
+      'hub.overview.feat2.k': 'Cross-workspace migration',
+      'hub.overview.feat2.d': 'Move sessions to another workspace from a context submenu or drag-and-drop. sessionId and log stay intact; a failure rolls back.',
+      'hub.overview.feat3.k': 'Safety boundaries',
+      'hub.overview.feat3.d': 'Block sessions with running tasks based on session-activity; every write route checks admission and same-origin.',
+      'hub.overview.feat4.k': 'Cleanup panel and statistics',
+      'hub.overview.feat4.d': 'Three layers of five cards on the left, session-status and space-analysis donuts, an 8-week activity heatmap and the session table.',
+      'hub.overview.feat5.k': 'Orphan cleanup',
+      'hub.overview.feat5.d': 'Unregistered orphan log directories go to the recycle bin first; projection caches without a matching log are removed directly.',
+      'hub.overview.feat6.k': 'Multi-select and batch',
+      'hub.overview.feat6.d': 'Five-column bidirectional sorting and live search; after selecting, reclaim or delete in batch, with counters on buttons and per-row pre-checks.',
+      'hub.overview.ui.title': 'Interface overview',
+      'hub.overview.ui.hint': 'Open from the “Session cleanup” sidebar entry',
+      'hub.overview.ui.th1': 'Area',
+      'hub.overview.ui.th2': 'What it does',
+      'hub.overview.ui.r1.k': 'Metrics',
+      'hub.overview.ui.r1.v': 'Reclaimable space now (share of total and segmented bar), recycle-bin and orphan entries, average per session, archived sessions',
+      'hub.overview.ui.r2.k': 'Session status',
+      'hub.overview.ui.r2.v': '96px donut + single-column vertical legend with inline counts; click a legend to filter the session table',
+      'hub.overview.ui.r3.k': 'Space analysis',
+      'hub.overview.ui.r3.v': 'Composition of session logs, projection caches, recycle bin and orphans, with hover linking',
+      'hub.overview.ui.r4.k': 'Activity',
+      'hub.overview.ui.r4.v': '8-week heatmap by default, switching between date / session / recycle-bin modes',
+      'hub.overview.ui.r5.k': 'Session table',
+      'hub.overview.ui.r5.v': 'Status filter, search, sort by title / workspace / size / status / last activity, pagination and row actions',
+      'hub.overview.ui.r6.k': 'Sidebar context menu',
+      'hub.overview.ui.r6.v': 'Session migration (submenu for ≤8 workspaces, search dialog above) and delete session',
+      'hub.overview.ui.r7.k': 'Drag migration',
+      'hub.overview.ui.r7.v': 'Drag one or several selected sessions to a target workspace; the drag ghost shows title and count',
+      'hub.overview.state.title': 'Status rules',
+      'hub.overview.state.hint': 'Based on session-activity, not on live residency',
+      'hub.overview.state.th1': 'Status',
+      'hub.overview.state.th2': 'Rule',
+      'hub.overview.state.th3': 'Deletable',
+      'hub.overview.state.r1.k': 'Deletable',
+      'hub.overview.state.r1.v': 'Not resident in memory and no running task',
+      'hub.overview.state.r1.a': 'Deletable',
+      'hub.overview.state.r2.k': 'Archived',
+      'hub.overview.state.r2.v': 'In the archive set; the log still occupies disk space',
+      'hub.overview.state.r2.a': 'Deletable',
+      'hub.overview.state.r3.k': 'Idle resident',
+      'hub.overview.state.r3.v': 'Still in memory but currently without a running task',
+      'hub.overview.state.r3.a': 'Deletable',
+      'hub.overview.state.r4.k': 'Busy',
+      'hub.overview.state.r4.v': 'Running turn / subagent / background job / schedule',
+      'hub.overview.state.r4.a': 'Blocked',
+      'hub.overview.state.r5.k': 'Not persisted',
+      'hub.overview.state.r5.v': 'New and not yet written to a log; nothing to delete',
+      'hub.overview.state.r5.a': 'Not deletable',
+      'hub.overview.install.title': 'Install and data',
+      'hub.overview.install.codeHead': 'Remote install source',
+      'hub.overview.install.note1': 'Enter the address above in',
+      'hub.overview.install.note2': ', or install it from the',
+      'hub.overview.install.note3': 'catalog. After installing, the “Session cleanup” entry appears in the sidebar.',
+      'hub.overview.data.dsh': 'Supported DSH',
+      'hub.overview.data.dshValue': '>=0.2.2-rc.5 (verified 0.2.2-rc.5 · 0.3.0-rc.1 · 0.4.0-rc.1)',
+      'hub.overview.data.platform': 'Platform',
+      'hub.overview.data.platformValue': 'Web (tested on macOS)',
+      'hub.overview.data.sessions': 'Sessions and recycle bin',
+      'hub.overview.data.cache': 'Cache and registry',
+      'hub.overview.data.boundary': 'Boundaries',
+      'hub.overview.data.boundaryValue': 'attachments/ is excluded from statistics and never cleaned; cross-page select-all is limited by the Host to the current page',
     }
 
     const ZH = {
@@ -341,8 +496,6 @@ window.__ModuleLoader__.load({
       'settings.autoSweep': '启动时自动清理',
       'settings.autoSweep.desc': '每次打开 DSH 清一次孤儿',
       'settings.autoSweep.hint': '只清孤儿，不碰真实会话',
-      'settings.keepBackup': '清理时保留备份',
-      'settings.keepBackup.hint': '孤儿也先移到回收站再删除',
       'settings.location': '回收站位置',
       'settings.location.hint': '与日志同卷，移动是原子 rename，不产生拷贝。',
       'settings.pageSize': '每页条数',
@@ -466,10 +619,167 @@ window.__ModuleLoader__.load({
       'direct.desc': '{n} 个会话 · {size}',
       'settings.directDelete': '直接删除模式',
       'settings.directDelete.hint': '侧栏删除会话时弹出红色确认框并跳过回收站',
+      'settings.group.general': '常规',
+      'settings.group.automation': '自动化',
+      'settings.group.danger': '危险操作',
+      'settings.copy': '复制',
+      'settings.copied': '已复制',
+      'settings.saved': '已保存',
+      'settings.saveFailed': '保存失败',
+      'settings.loading': '正在读取设置…',
+      'settings.unavailable': '当前部署没有提供这个插件的设置。',
+      'settings.readOnly': '当前部署的设置为只读。',
+      'settings.retentionWarn': '设为 0 表示随时可永久删除，不推荐',
+      'settings.directDeleteAlert': '已开启直接删除模式：删除操作将直接移除日志目录，不会写入回收站 manifest，也无法还原。',
+      'settings.reset': '恢复默认',
+      'settings.retention.unitShort': '天',
+      'settings.autoSave': '改动会立即保存',
+      'settings.nativeHint': '请在「插件」中找到「会话清理」的详情页修改设置：设置表单已迁到 DSH 原生插件详情页。',
+      'settings.more': '更多操作',
       'drag.drop': '释放以迁移到「{title}」',
       'drag.forbidden': '不能迁移到这里',
       'drag.badge': '已选 {n} 个会话',
       'drag.single': '1 个会话',
+      'version.title': '版本详情',
+      'version.subtitle': '从 GitHub main 分支读取最新版本，不会修改本地文件。',
+      'version.check': '检查更新',
+      'version.checking': '检查中…',
+      'version.recheck': '重新检查',
+      'version.checkingSub': '正在读取 GitHub main 分支的 package.json…',
+      'version.lastChecked': '上次检查于 {time}',
+      'version.upToDate': '当前已是最新版本',
+      'version.aheadNote': '远端 main 为 v{version}（本地版本较新）',
+      'version.updateAvailable': '有新版本 v{version} 可用',
+      'version.checkFailed': '检查更新失败',
+      'version.checkFailedSub': '请检查网络连接后重试。',
+      'version.viewUpdate': '查看更新 v{version}',
+      'version.fact.latest': '远端最新版本',
+      'version.fact.author': '作者',
+      'version.fact.license': '开源协议',
+      'version.fact.dshSupport': 'DSH 支持',
+      'version.fact.verified': '已验证',
+      'version.fact.artifact': '发布包',
+      'version.github': 'GitHub 仓库',
+      'version.changelog': '更新日志',
+      'version.latestTag': '最新',
+      'version.updateTitle': '更新「会话清理」',
+      'version.updateSource': '远端来源',
+      'version.updateSourceValue': 'GitHub main',
+      'version.updatePackage': '发布包',
+      'version.updateNotes': 'v{version} 更新摘要',
+      'version.updateManualTitle': '更新方式',
+      'version.updateManual': 'DSH 原生升级只覆盖 npm registry 安装与固定完整 commit 的 Git 安装；本插件当前是本地源码或 GitHub 简写安装，本页不会自行替换文件。',
+      'version.updateManualSteps': '在插件源码目录拉取最新代码（git pull），然后在 DSH 中停用再启用插件；或在「插件 → 添加插件」中重新安装。',
+      'version.openReleases': '打开 GitHub Releases',
+      'version.unknownNotes': '请前往 GitHub Releases 查看 v{version} 的更新说明。',
+      'hub.badge.remote': '远程插件',
+      'hub.badge.local': '本地源码',
+      'hub.badge.disabled': '已停用',
+      'hub.action.upgrade': '升级到 {version}',
+      'hub.action.disable': '停用插件',
+      'hub.action.enable': '启用插件',
+      'hub.action.more': '更多操作',
+      'hub.tab.settings': '设置',
+      'hub.tab.overview': '概述',
+      'hub.menu.recheck': '检查更新',
+      'hub.menu.changelog': '更新日志',
+      'hub.menu.github': '查看 GitHub 仓库',
+      'hub.menu.uninstall': '卸载插件',
+      'hub.banner.disabled': '插件当前已停用，侧栏入口与后台清理任务已暂停。启用后可继续修改设置。',
+      'hub.banner.reenabled': '插件已启用',
+      'hub.banner.busy': '处理中…',
+      'hub.banner.failed': '操作失败：{reason}',
+      'hub.uninstall.title': '卸载「会话清理」？',
+      'hub.uninstall.desc': '卸载后侧栏「会话清理」入口、右键迁移菜单与相关路由会立即移除。',
+      'hub.uninstall.keep': '本地会话日志与 ~/.dsh/trash/dsh-session-cleanup 中的回收站文件不会被删除，重新安装后可继续管理。',
+      'hub.uninstall.confirm': '卸载',
+      'hub.version.title': '版本信息',
+      'hub.fact.current': '当前版本',
+      'hub.fact.latest': '最新版本',
+      'hub.fact.install': '安装方式',
+      'hub.fact.channel': '发布渠道',
+      'hub.fact.source': '代码来源',
+      'hub.fact.package': '包名',
+      'hub.fact.author': '作者',
+      'hub.fact.license': '开源协议',
+      'hub.fact.dshSupport': 'DSH 支持',
+      'hub.fact.verified': '已验证',
+      'hub.fact.artifact': '发布包',
+      'hub.fact.localSource': '本地源码（link）',
+      'hub.fact.remoteSource': '远程插件',
+      'hub.fact.channelGithub': 'GitHub',
+      'hub.fact.channelLocal': '本地开发',
+      'hub.overview.intro1': '是面向 DeepSeek Harness 的会话管理与磁盘清理插件。DSH 只提供归档：日志字节原封不动；本插件补上真正的删除层：',
+      'hub.overview.intro2': '通过官方 API 热解绑注册表',
+      'hub.overview.intro3': '，将日志同卷 rename 进保留 7 天的回收站，可随时还原，并清理孤儿日志目录与投影缓存。全程无需退出应用，也无需手改',
+      'hub.overview.tag.zero': '零依赖 · 纯 ESM',
+      'hub.overview.tag.noToken': '不注册 Agent 工具 · 运行期 0 token',
+      'hub.overview.tag.dsh': 'DSH >=0.2.2-rc.5',
+      'hub.overview.tag.license': 'Apache-2.0',
+      'hub.overview.core': '核心能力',
+      'hub.overview.feat1.k': '真删除 · 可还原',
+      'hub.overview.feat1.d': '解绑注册表并原子移入回收站，保留期内支持按批次还原；到期后才允许永久清空。',
+      'hub.overview.feat2.k': '跨工作区迁移',
+      'hub.overview.feat2.d': '右键子菜单或拖拽会话至目标工作区，保持 sessionId 与日志不变，失败自动回滚。',
+      'hub.overview.feat3.k': '安全边界',
+      'hub.overview.feat3.d': '基于 session-activity 拦截运行中会话；所有写接口校验鉴权与同源。',
+      'hub.overview.feat4.k': '清理面板与统计',
+      'hub.overview.feat4.d': '左侧 3 层 5 卡指标、会话状态与空间分析环形图、8 周活跃度热力图与会话表。',
+      'hub.overview.feat5.k': '孤儿清理',
+      'hub.overview.feat5.d': '未注册的孤儿日志目录先进回收站；无对应日志的投影缓存直接清除。',
+      'hub.overview.feat6.k': '多选与批量',
+      'hub.overview.feat6.d': '5 列双向排序与实时搜索；多选后批量回收或删除，按钮带角标并逐条预检。',
+      'hub.overview.ui.title': '界面一览',
+      'hub.overview.ui.hint': '按侧栏「会话清理」入口打开',
+      'hub.overview.ui.th1': '区域',
+      'hub.overview.ui.th2': '作用',
+      'hub.overview.ui.r1.k': '指标区',
+      'hub.overview.ui.r1.v': '立即可回收空间（占总占用与分段进度条）、回收站与孤儿残留入口、单会话均值、已归档会话',
+      'hub.overview.ui.r2.k': '会话状态',
+      'hub.overview.ui.r2.v': '96px 环形图 + 单列纵向图例与内联数量，点击图例筛选会话表',
+      'hub.overview.ui.r3.k': '空间分析',
+      'hub.overview.ui.r3.v': '会话日志、投影缓存、回收站、孤儿残留的占用构成，支持悬停联动',
+      'hub.overview.ui.r4.k': '活跃度',
+      'hub.overview.ui.r4.v': '默认最近 8 周热力图，按日期 / 会话 / 回收站三种模式切换',
+      'hub.overview.ui.r5.k': '会话表',
+      'hub.overview.ui.r5.v': '状态筛选、搜索、按标题 / 工作区 / 大小 / 状态 / 最近活动排序、分页与行内操作',
+      'hub.overview.ui.r6.k': '侧栏右键菜单',
+      'hub.overview.ui.r6.v': '会话迁移（≤8 个工作区为子菜单，>8 个为搜索弹窗）与删除会话',
+      'hub.overview.ui.r7.k': '拖拽迁移',
+      'hub.overview.ui.r7.v': '单条或多选批量拖到目标工作区，Drag Ghost 显示标题与数量',
+      'hub.overview.state.title': '状态判定',
+      'hub.overview.state.hint': '依据 session-activity，不看 live 驻留',
+      'hub.overview.state.th1': '状态',
+      'hub.overview.state.th2': '判定说明',
+      'hub.overview.state.th3': '可删除',
+      'hub.overview.state.r1.k': '可删除',
+      'hub.overview.state.r1.v': '不在内存驻留且无运行中任务',
+      'hub.overview.state.r1.a': '可删',
+      'hub.overview.state.r2.k': '已归档',
+      'hub.overview.state.r2.v': '在归档集合中，日志仍占磁盘空间',
+      'hub.overview.state.r2.a': '可删',
+      'hub.overview.state.r3.k': '空闲驻留',
+      'hub.overview.state.r3.v': '仍在内存中但当前没有运行中任务',
+      'hub.overview.state.r3.a': '可删',
+      'hub.overview.state.r4.k': '有任务',
+      'hub.overview.state.r4.v': '存在运行中轮次 / 子代理 / 后台任务 / 定时任务',
+      'hub.overview.state.r4.a': '拦截',
+      'hub.overview.state.r5.k': '未落盘',
+      'hub.overview.state.r5.v': '新建后尚未写入日志，无可删内容',
+      'hub.overview.state.r5.a': '不可删',
+      'hub.overview.install.title': '安装与数据',
+      'hub.overview.install.codeHead': '远程安装源',
+      'hub.overview.install.note1': '在',
+      'hub.overview.install.note2': '中输入上述地址，或从',
+      'hub.overview.install.note3': '目录安装。安装后侧栏出现「会话清理」入口。',
+      'hub.overview.data.dsh': '支持 DSH',
+      'hub.overview.data.dshValue': '>=0.2.2-rc.5（已验证 0.2.2-rc.5 · 0.3.0-rc.1 · 0.4.0-rc.1）',
+      'hub.overview.data.platform': '运行平台',
+      'hub.overview.data.platformValue': 'Web（macOS 实测）',
+      'hub.overview.data.sessions': '会话与回收站',
+      'hub.overview.data.cache': '缓存与注册表',
+      'hub.overview.data.boundary': '边界说明',
+      'hub.overview.data.boundaryValue': 'attachments/ 不纳入统计且不会被清理；跨页全选受宿主限制仅作用于当前页',
     }
 
     /* -------------------------------------------------------- 文案绑定 */
@@ -486,7 +796,19 @@ window.__ModuleLoader__.load({
             // 某个订阅者抛错不该拖垮其他订阅者。
           }
         }
+        for (const listener of [...hubSectionListeners]) {
+          try {
+            listener()
+          } catch {}
+        }
       },
+    }
+
+    const hubSectionListeners = new Set()
+    const hubSectionEmit = () => {
+      for (const listener of [...hubSectionListeners]) {
+        try { listener() } catch {}
+      }
     }
 
     function format(template, vars) {
@@ -715,6 +1037,7 @@ window.__ModuleLoader__.load({
           if (mine === ticket.current) {
             setData(next)
             setError(null)
+            if (next && next.preferences) prefsStore.hydrate(next.preferences)
           }
         } catch (failure) {
           if (mine === ticket.current) setError(failure)
@@ -772,12 +1095,23 @@ window.__ModuleLoader__.load({
     }
 
     const prefsStore = (() => {
-      let prefs = { directDelete: false }
+      // 默认值：Host 的 inventory.preferences 回来后会被覆盖。
+      let prefs = { directDelete: false, pageSize: 10, retentionDays: 7, autoSweep: true, allowRunning: false }
       const listeners = new Set()
       const emit = () => { for (const listener of [...listeners]) { try { listener() } catch {} } }
       return {
         get() { return prefs },
         set(patch) { prefs = { ...prefs, ...patch }; emit() },
+        /** 从 Host 盘点结果同步偏好（直接删除模式、每页条数等）。 */
+        hydrate(next) {
+          if (!next || typeof next !== 'object') return
+          const merged = { ...prefs }
+          let changed = false
+          for (const key of ['directDelete', 'pageSize', 'retentionDays', 'autoSweep', 'allowRunning']) {
+            if (next[key] !== undefined && merged[key] !== next[key]) { merged[key] = next[key]; changed = true }
+          }
+          if (changed) { prefs = merged; emit() }
+        },
         subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
       }
     })()
@@ -2073,6 +2407,177 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 }
 .sc-row-ops .sc-btn--ghost .sc-btn-n{background:var(--sunk);color:var(--muted)}
 
+
+/* ==========================================================================
+   v1.2.5 插件设置页（DSH 原生插件详情 → 设置）
+   参考 design/settings-center.html：单列表单、无辅助小字、只在风险状态出提示。
+   所有选择器限定在 .sc-set 内，避免影响宿主页面；颜色全部用宿主 token。
+   ========================================================================== */
+.sc-set{
+  font-family:var(--dsw-font-family-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif);
+  font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary);
+  --ss-ink:var(--dsw-alias-label-primary);
+  --ss-muted:var(--dsw-alias-label-secondary);
+  --ss-faint:var(--dsw-alias-label-tertiary);
+  --ss-line:var(--dsw-alias-border-l2);
+  --ss-hair:var(--dsw-alias-border-l1);
+  --ss-sunk:var(--dsw-alias-bg-module-platform,var(--dsw-alias-bg-layer-2));
+  --ss-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in srgb,var(--ss-ink) 5%,transparent));
+  --ss-accent:var(--dsw-alias-state-business-primary,rgb(37,99,235));
+  --ss-danger:var(--dsw-alias-state-error-primary);
+  --ss-ok:var(--dsw-alias-state-success-primary);
+  --ss-warn:var(--dsw-alias-state-warn-primary);
+}
+.sc-set *,.sc-set *::before,.sc-set *::after{box-sizing:border-box}
+.sc-set button{font-family:inherit;font-size:inherit}
+.sc-set :focus-visible{outline:2px solid var(--ss-accent);outline-offset:2px;border-radius:4px}
+.sc-set-group{padding:0 0 6px}
+.sc-set-group + .sc-set-group{
+  border-top:1px solid var(--ss-hair);
+  margin-top:16px;padding-top:16px;
+}
+.sc-set-title{
+  margin:0 0 8px;font-size:14.5px;font-weight:620;letter-spacing:-.005em;line-height:1.4;
+  display:flex;align-items:center;gap:7px;color:var(--ss-ink);
+}
+.sc-set-title--danger{color:var(--ss-danger)}
+.sc-set-title svg{flex:none}
+.sc-set-row{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:9px 0;min-height:44px;
+}
+.sc-set-row + .sc-set-row{border-top:1px solid var(--ss-hair)}
+.sc-set-row--stack{flex-direction:column;align-items:stretch;gap:8px}
+.sc-set-label{flex:1 1 auto;min-width:0}
+.sc-set-label b{display:block;font-size:13.5px;font-weight:500;color:var(--ss-ink);line-height:1.35}
+.sc-set-warn{
+  display:inline-block;margin-top:4px;font-size:11.5px;line-height:1.45;
+  color:var(--ss-warn);
+}
+.sc-set-ctl{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+
+/* 数字步进器 */
+.sc-set-num{
+  display:inline-flex;align-items:center;height:32px;border-radius:16px;
+  background:var(--ss-sunk);overflow:hidden;flex:none;
+}
+.sc-set-num button{
+  appearance:none;border:0;background:transparent;width:30px;height:100%;cursor:pointer;
+  color:var(--ss-muted);font-size:15px;line-height:1;
+  transition:background-color .12s ease,color .12s ease;
+}
+.sc-set-num button:hover:not(:disabled){background:var(--ss-hover);color:var(--ss-ink)}
+.sc-set-num button:disabled{opacity:.4;cursor:default}
+.sc-set-num input{
+  width:42px;height:100%;border:0;text-align:center;background:transparent;
+  font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;
+  color:var(--ss-ink);outline:none;-moz-appearance:textfield;
+}
+.sc-set-num input::-webkit-outer-spin-button,.sc-set-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sc-set-unit{font-size:11.5px;color:var(--ss-faint);padding-right:11px}
+
+/* 胶囊下拉 */
+.sc-set-pill{
+  appearance:none;border:1px solid transparent;background:var(--ss-sunk);
+  color:var(--ss-ink);cursor:pointer;height:32px;padding:0 12px;border-radius:16px;
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:500;line-height:1;white-space:nowrap;
+  transition:background-color .14s ease;
+}
+.sc-set-pill:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,var(--ss-hover))}
+.sc-set-pill:disabled{opacity:.5;cursor:default}
+.sc-set-pill svg{color:var(--ss-muted);flex:none;transition:transform .14s ease}
+.sc-set-pill[aria-expanded="true"] svg{transform:rotate(180deg)}
+.sc-set-select{position:relative}
+.sc-set-menu{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:116px;
+  background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1));
+  border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:4px;
+  box-shadow:0 12px 32px rgba(0,0,0,.16);
+}
+.sc-set-opt{
+  appearance:none;border:0;background:transparent;cursor:pointer;width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 10px;border-radius:6px;font-size:12.5px;
+  color:var(--dsw-alias-label-primary);text-align:left;
+}
+.sc-set-opt:hover{background:var(--dsw-alias-interactive-bg-hover,var(--ss-hover))}
+.sc-set-opt[aria-selected="true"]{font-weight:600}
+.sc-set-opt svg{opacity:0}
+.sc-set-opt[aria-selected="true"] svg{opacity:1}
+
+/* 只读路径 */
+.sc-set-path{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 8px 6px 11px;border-radius:9px;
+  border:1px solid var(--ss-line);background:var(--dsw-alias-bg-layer-2);
+}
+.sc-set-path-val{
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;color:var(--ss-muted);
+  font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+}
+
+/* 开关 */
+.sc-set-switch{
+  appearance:none;width:38px;height:22px;border-radius:999px;
+  border:1px solid var(--ss-line);background:var(--ss-sunk);
+  position:relative;cursor:pointer;flex:none;padding:0;
+  transition:background-color .16s ease,border-color .16s ease;
+}
+.sc-set-switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:var(--dsw-alias-bg-layer-1,#fff);box-shadow:0 1px 2px rgba(0,0,0,.22);
+  transition:transform .16s ease;
+}
+.sc-set-switch[aria-checked="true"]{
+  background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary));
+  border-color:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary));
+}
+.sc-set-switch[aria-checked="true"]::after{transform:translateX(16px)}
+.sc-set-switch[aria-checked="true"].is-danger{
+  background:var(--ss-danger);border-color:var(--ss-danger);
+}
+.sc-set-switch:disabled{opacity:.5;cursor:default}
+
+/* 危险操作区 */
+.sc-set-danger{
+  margin-top:16px;border:1px solid color-mix(in srgb,var(--ss-danger) 26%,transparent);
+  border-radius:12px;padding:12px 16px 6px;
+  background:color-mix(in srgb,var(--ss-danger) 4%,transparent);
+}
+.sc-set-danger .sc-set-row{padding:8px 0 10px}
+.sc-set-alert{
+  margin:0 0 8px;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.5;
+  color:var(--ss-danger);
+  background:color-mix(in srgb,var(--ss-danger) 9%,transparent);
+}
+
+/* 底部状态栏 */
+.sc-set-foot{
+  margin-top:18px;padding-top:12px;border-top:1px solid var(--ss-hair);
+  display:flex;align-items:center;gap:8px;
+}
+.sc-set-dot{
+  width:6px;height:6px;border-radius:50%;flex:none;background:var(--ss-faint);
+  transition:background-color .16s ease;
+}
+.sc-set-dot[data-tone="ok"]{background:var(--ss-ok)}
+.sc-set-dot[data-tone="error"]{background:var(--ss-danger)}
+.sc-set-foot-text{font-size:12px;color:var(--ss-faint)}
+.sc-set-foot-text[data-tone="ok"]{color:var(--ss-ok)}
+.sc-set-foot-text[data-tone="error"]{color:var(--ss-danger)}
+.sc-set-reset{
+  margin-left:auto;appearance:none;border:0;background:transparent;cursor:pointer;
+  font-size:12px;color:var(--ss-muted);padding:4px 8px;border-radius:7px;
+}
+.sc-set-reset:hover{background:var(--ss-hover);color:var(--ss-ink)}
+.sc-set-reset:disabled{opacity:.45;cursor:default}
+.sc-set-note{
+  margin:0 0 12px;font-size:12px;line-height:1.55;color:var(--ss-muted);
+}
+.sc-set-note[data-tone="error"]{color:var(--ss-danger)}
+
 /* ------------------------------------------------- v1.2.1 右键菜单 / 拖拽 */
 .sc-menu-item{
   appearance:none;border:0;background:transparent;color:var(--ink);
@@ -2148,6 +2653,301 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 .sc-toast-x{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
 .sc-toast--inline{position:static;right:auto;bottom:auto;max-width:none;margin-top:12px}
 
+
+/* ==========================================================================
+   v1.2.5 版本信息（原生插件详情页：plugins.detail.section + detail.actions）
+   参考 design/settings-center.html：README 版本状态卡、键值版本表、日志弹层。
+   ========================================================================== */
+.sc-ver{
+  font-family:var(--dsw-font-family-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif);
+  font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary);
+  --ss-ink:var(--dsw-alias-label-primary);
+  --ss-muted:var(--dsw-alias-label-secondary);
+  --ss-faint:var(--dsw-alias-label-tertiary);
+  --ss-line:var(--dsw-alias-border-l2);
+  --ss-hair:var(--dsw-alias-border-l1);
+  --ss-sunk:var(--dsw-alias-bg-module-platform,var(--dsw-alias-bg-layer-2));
+  --ss-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in srgb,var(--ss-ink) 5%,transparent));
+  --ss-accent:var(--dsw-alias-state-business-primary,rgb(37,99,235));
+  --ss-danger:var(--dsw-alias-state-error-primary);
+  --ss-ok:var(--dsw-alias-state-success-primary);
+  --ss-warn:var(--dsw-alias-state-warn-primary);
+  --ss-card:var(--dsw-alias-bg-layer-1);
+  --ss-sunk2:var(--dsw-alias-bg-layer-2);
+  margin-top:28px;padding-top:20px;border-top:1px solid var(--ss-hair);min-width:0;
+}
+.sc-ver *,.sc-ver *::before,.sc-ver *::after{box-sizing:border-box}
+.sc-ver button{font-family:inherit;font-size:inherit}
+.sc-ver :focus-visible{outline:2px solid var(--ss-accent);outline-offset:2px;border-radius:4px}
+.sc-ver-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sc-ver-title{margin:0;font-size:14.5px;font-weight:620;letter-spacing:-.005em;color:var(--ss-ink)}
+.sc-ver-check{
+  margin-left:auto;appearance:none;border:0;background:transparent;cursor:pointer;
+  color:var(--ss-muted);font-size:12px;height:26px;padding:0 8px;border-radius:7px;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.sc-ver-check:hover:not(:disabled){background:var(--ss-hover);color:var(--ss-ink)}
+.sc-ver-check:disabled{opacity:.55;cursor:default}
+.sc-ver-spin{animation:sc-ver-spin .8s linear infinite}
+@keyframes sc-ver-spin{to{transform:rotate(360deg)}}
+.sc-ver-status{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:11px;
+  border:1px solid var(--ss-line);background:var(--ss-sunk2);margin-bottom:14px;
+}
+.sc-ver-status[data-tone="ok"]{border-color:color-mix(in srgb,var(--ss-ok) 32%,var(--ss-line));background:color-mix(in srgb,var(--ss-ok) 5%,transparent)}
+.sc-ver-status[data-tone="new"]{border-color:color-mix(in srgb,var(--ss-accent) 32%,var(--ss-line));background:color-mix(in srgb,var(--ss-accent) 6%,transparent)}
+.sc-ver-status[data-tone="error"]{border-color:color-mix(in srgb,var(--ss-danger) 32%,var(--ss-line));background:color-mix(in srgb,var(--ss-danger) 5%,transparent)}
+.sc-ver-ico{
+  flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--ss-ok) 14%,transparent);color:var(--ss-ok);
+}
+.sc-ver-status[data-tone="new"] .sc-ver-ico{background:color-mix(in srgb,var(--ss-accent) 14%,transparent);color:var(--ss-accent)}
+.sc-ver-status[data-tone="error"] .sc-ver-ico{background:color-mix(in srgb,var(--ss-danger) 14%,transparent);color:var(--ss-danger)}
+.sc-ver-status[data-tone="checking"] .sc-ver-ico{background:color-mix(in srgb,var(--ss-muted) 13%,transparent);color:var(--ss-muted)}
+.sc-ver-st-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.sc-ver-st-title{
+  appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:left;cursor:pointer;
+  font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ss-ink);
+}
+.sc-ver-st-title[data-clickable="true"]{color:var(--ss-accent)}
+.sc-ver-st-title[data-clickable="true"]:hover{text-decoration:underline}
+.sc-ver-st-title:disabled{cursor:default;color:var(--ss-ink)}
+.sc-ver-st-sub{font-size:11px;color:var(--ss-faint);line-height:1.4;font-variant-numeric:tabular-nums}
+.sc-ver-facts{display:flex;flex-direction:column;margin:0;border-top:1px solid var(--ss-hair)}
+.sc-ver-fact{
+  display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:baseline;
+  padding:7px 0;border-bottom:1px solid var(--ss-hair);margin:0;
+}
+.sc-ver-fact dt{font-size:11.5px;color:var(--ss-faint);white-space:nowrap}
+.sc-ver-fact dd{
+  margin:0;font-size:12px;color:var(--ss-ink);overflow-wrap:anywhere;line-height:1.45;
+  text-align:right;font-variant-numeric:tabular-nums;
+}
+.sc-ver-fact dd.mono,.sc-ver-mono{font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11px}
+.sc-ver-fact dd.accent{color:var(--ss-accent);font-weight:600}
+.sc-ver-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px}
+.sc-ver-link{
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;
+  color:var(--ss-accent);text-decoration:none;border:0;background:transparent;padding:0;cursor:pointer;
+}
+.sc-ver-link:hover{text-decoration:underline}
+.sc-ver-link svg{flex:none}
+.sc-ver-note{margin:0;font-size:12px;line-height:1.55;color:var(--ss-muted)}
+.sc-ver-action-wrap{display:inline-flex;align-items:center}
+.sc-ver-action{
+  appearance:none;border:1px solid var(--ss-line);background:var(--ss-card);color:var(--ss-ink);
+  cursor:pointer;height:36px;padding:0 15px;border-radius:9px;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+}
+.sc-ver-action:hover{background:var(--ss-hover)}
+.sc-ver-action:disabled{opacity:.55;cursor:default}
+.sc-ver-action svg{flex:none}
+.sc-ver-action--primary{background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary));color:var(--dsw-alias-label-primary-foreground,#fff);border-color:transparent;font-weight:590}
+.sc-ver-action--primary:hover{filter:brightness(1.08)}
+.sc-ver-modal-veil{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
+  background:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.42));backdrop-filter:blur(2px);
+  font-family:var(--dsw-font-family-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif);
+  --ss-accent:var(--dsw-alias-state-business-primary,rgb(37,99,235));
+  --ss-ink:var(--dsw-alias-label-primary);
+}
+.sc-ver-dialog{
+  width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);
+  border:1px solid var(--dsw-alias-border-l2);border-radius:14px;
+  box-shadow:0 24px 56px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.1);
+}
+.sc-ver-dialog-head{display:flex;align-items:center;gap:10px;padding:17px 20px 10px}
+.sc-ver-dialog-head h3{margin:0;font-size:16.5px;font-weight:640;letter-spacing:-.01em;line-height:1.35}
+.sc-ver-dialog-x{
+  margin-left:auto;appearance:none;border:0;background:transparent;cursor:pointer;
+  color:var(--dsw-alias-label-tertiary);width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:18px;line-height:1;
+}
+.sc-ver-dialog-x:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.sc-ver-dialog-body{padding:4px 20px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0;font-size:13px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.sc-ver-dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 20px 18px}
+.sc-ver-dialog-foot .sc-ver-action{height:34px;padding:0 16px;font-size:13px}
+.sc-ver-log-list{display:flex;flex-direction:column;gap:10px}
+.sc-ver-log-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}
+.sc-ver-log-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--dsw-alias-bg-layer-2);border-bottom:1px solid var(--dsw-alias-border-l1);font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.sc-ver-log-tag{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--ss-accent) 12%,transparent);color:var(--ss-accent)}
+.sc-ver-log-date{margin-left:auto;font-size:11px;color:var(--dsw-alias-label-tertiary);font-weight:400;font-variant-numeric:tabular-nums}
+.sc-ver-log-list ul{margin:0;padding:9px 12px 10px 26px;display:flex;flex-direction:column;gap:4px}
+.sc-ver-log-list li{font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.sc-ver-dialog b{color:var(--dsw-alias-label-primary);font-weight:600}
+.sc-ver-dialog .sc-ver-up-pill{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 14px;border-radius:12px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}
+.sc-ver-up-pill .old{font-size:20px;font-weight:600;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}
+.sc-ver-up-pill .new{font-size:20px;font-weight:700;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.sc-ver-up-pill .chev{display:flex;color:var(--dsw-alias-label-tertiary)}
+.sc-ver-up-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}
+.sc-ver-up-meta .k{color:var(--dsw-alias-label-tertiary);white-space:nowrap}
+.sc-ver-up-meta .v{color:var(--dsw-alias-label-primary);text-align:right;overflow-wrap:anywhere}
+.sc-ver-up-steps{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6}
+.sc-ver-up-steps li + li{margin-top:3px}
+.sc-ver-up-note{margin:0;font-size:12.5px;line-height:1.6}
+
+
+
+/* ==========================================================================
+   v1.2.5 自定义插件详情页（DSH 官方 pluginSections + plugins.section.detail）
+   视觉对齐 design/settings-center.html：顶部身份区 + 横向标签 + 双栏（主内容 + 持久化版本栏）。
+   含 sc-hub 前缀，只作用于本插件自己的详情页。
+   ========================================================================== */
+.sc-hub{
+  font-family:var(--dsw-font-family-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif);
+  font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary);
+  --sh-ink:var(--dsw-alias-label-primary);
+  --sh-muted:var(--dsw-alias-label-secondary);
+  --sh-faint:var(--dsw-alias-label-tertiary);
+  --sh-line:var(--dsw-alias-border-l2);
+  --sh-hair:var(--dsw-alias-border-l1);
+  --sh-sunk:var(--dsw-alias-bg-module-platform,var(--dsw-alias-bg-layer-2));
+  --sh-hover:var(--dsw-alias-interactive-bg-hover,color-mix(in srgb,var(--sh-ink) 5%,transparent));
+  --sh-accent:var(--dsw-alias-state-business-primary,rgb(37,99,235));
+  --sh-danger:var(--dsw-alias-state-error-primary);
+  --sh-ok:var(--dsw-alias-state-success-primary);
+  --sh-warn:var(--dsw-alias-state-warn-primary);
+  --sh-card:var(--dsw-alias-bg-layer-1);
+  --sh-sunk2:var(--dsw-alias-bg-layer-2);
+  --ss-ink:var(--sh-ink);
+  --ss-muted:var(--sh-muted);
+  --ss-faint:var(--sh-faint);
+  --ss-line:var(--sh-line);
+  --ss-hair:var(--sh-hair);
+  --ss-sunk:var(--sh-sunk);
+  --ss-hover:var(--sh-hover);
+  --ss-accent:var(--sh-accent);
+  --ss-danger:var(--sh-danger);
+  --ss-ok:var(--sh-ok);
+  --ss-warn:var(--sh-warn);
+  --ss-card:var(--sh-card);
+  --ss-sunk2:var(--sh-sunk2);
+  box-sizing:border-box;max-width:960px;margin:0 auto;min-width:0;
+}
+.sc-hub *,.sc-hub *::before,.sc-hub *::after{box-sizing:border-box}
+.sc-hub button,.sc-hub input{font-family:inherit}
+.sc-hub :focus-visible{outline:2px solid var(--sh-accent);outline-offset:2px;border-radius:4px}
+.sc-hub-btn{
+  appearance:none;height:36px;padding:0 15px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--sh-line);background:var(--sh-card);color:var(--sh-ink);
+  font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  transition:background-color .14s ease,border-color .14s ease,opacity .14s ease;text-decoration:none;
+}
+.sc-hub-btn:hover:not(:disabled){background:var(--sh-hover)}
+.sc-hub-btn:disabled{opacity:.48;cursor:not-allowed}
+.sc-hub-btn svg{flex:none}
+.sc-hub-btn--primary{background:var(--dsw-alias-button-primary-fill,var(--sh-ink));border-color:transparent;color:var(--dsw-alias-label-primary-foreground,#fff);font-weight:600}
+.sc-hub-btn--primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-fill,var(--sh-ink));opacity:.88}
+.sc-hub-btn--icon{width:36px;padding:0}
+.sc-hub-btn--danger{background:var(--sh-danger);border-color:transparent;color:#fff;font-weight:600}
+.sc-hub-btn--ghost{border-color:transparent;background:transparent;color:var(--sh-muted);font-size:12px;height:26px;padding:0 8px;border-radius:7px;gap:5px}
+.sc-hub-btn--ghost:hover:not(:disabled){background:var(--sh-hover);color:var(--sh-ink)}
+.sc-hub-btn--sm{height:30px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.sc-hub-id{display:flex;align-items:flex-start;gap:18px;padding-bottom:18px}
+.sc-hub-icon{width:56px;height:56px;border-radius:14px;flex:none;margin-top:2px;display:grid;place-items:center;
+  background:var(--dsw-icon-bg,var(--sh-sunk));color:var(--dsw-icon-fg,var(--sh-ink));border:1px solid var(--dsw-icon-border,var(--sh-hair));
+  box-shadow:0 4px 12px rgba(15,17,21,.14);overflow:hidden}
+.sc-hub-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-hub-idmain{flex:1 1 auto;min-width:0}
+.sc-hub-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.sc-hub-title h1{margin:0;font-size:22px;font-weight:660;letter-spacing:-.015em;line-height:1.25}
+.sc-hub-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;background:var(--sh-sunk);color:var(--sh-muted);font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-hub-badge--remote{background:color-mix(in srgb,var(--sh-accent) 10%,transparent);color:var(--sh-accent)}
+.sc-hub-badge--local{background:var(--sh-sunk);color:var(--sh-muted)}
+.sc-hub-badge--disabled{background:color-mix(in srgb,var(--sh-warn) 14%,transparent);color:var(--sh-warn)}
+.sc-hub-desc{margin:6px 0 0;font-size:13px;color:var(--sh-muted);line-height:1.58;max-width:660px}
+.sc-hub-actions{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sc-hub-morewrap{position:relative;display:inline-flex}
+.sc-hub-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:180px;background:var(--sh-card);border:1px solid var(--sh-line);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.sc-hub-moreitem{appearance:none;border:0;background:transparent;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;font-size:12.5px;line-height:1.25;color:var(--sh-ink);text-align:left;text-decoration:none}
+.sc-hub-moreitem:hover{background:var(--sh-hover)}
+.sc-hub-moreitem svg{flex:none;color:var(--sh-muted)}
+.sc-hub-moreitem--danger{color:var(--sh-danger)}
+.sc-hub-moreitem--danger svg{color:var(--sh-danger)}
+.sc-hub-moresep{height:1px;background:var(--sh-hair);margin:4px 6px}
+.sc-hub-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:12.5px;line-height:1.5;color:var(--sh-muted);border:1px solid var(--sh-line);background:var(--sh-sunk2)}
+.sc-hub-banner[data-tone="warn"]{border-color:color-mix(in srgb,var(--sh-warn) 34%,transparent);background:color-mix(in srgb,var(--sh-warn) 8%,transparent)}
+.sc-hub-banner[data-tone="ok"]{border-color:color-mix(in srgb,var(--sh-ok) 34%,transparent);background:color-mix(in srgb,var(--sh-ok) 8%,transparent)}
+.sc-hub-banner[data-tone="error"]{border-color:color-mix(in srgb,var(--sh-danger) 34%,transparent);background:color-mix(in srgb,var(--sh-danger) 8%,transparent)}
+.sc-hub-banner svg{flex:none}
+.sc-hub-banner[data-tone="warn"] svg{color:var(--sh-warn)}
+.sc-hub-banner[data-tone="ok"] svg{color:var(--sh-ok)}
+.sc-hub-banner .sc-hub-btn{margin-left:auto}
+.sc-hub-tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--sh-line);margin:0}
+.sc-hub-tab{appearance:none;border:0;background:transparent;cursor:pointer;padding:9px 14px 10px;margin-bottom:-1px;font-size:13.5px;font-weight:500;color:var(--sh-muted);border-bottom:2px solid transparent;border-radius:6px 6px 0 0;white-space:nowrap;transition:color .14s ease,border-color .14s ease}
+.sc-hub-tab:hover{color:var(--sh-ink)}
+.sc-hub-tab[aria-selected="true"]{color:var(--sh-ink);font-weight:600;border-bottom-color:var(--sh-ink)}
+.sc-hub-grid{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:32px;align-items:start;padding-top:18px}
+.sc-hub-main{min-width:0}
+.sc-hub-page[hidden]{display:none}
+.sc-hub-page:not([hidden]){animation:sc-hub-fade .14s ease}
+@keyframes sc-hub-fade{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.sc-hub-page:not([hidden]){animation:none}}
+@media (max-width:740px){
+  .sc-hub-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .sc-hub-rail{position:static;padding-left:0;border-left:0;border-top:1px solid var(--sh-hair);padding-top:18px}
+}
+.sc-hub-ovintro p{margin:0;font-size:13.5px;line-height:1.75;color:var(--sh-muted)}
+.sc-hub-ovintro strong,.sc-hub-ovintro b{color:var(--sh-ink);font-weight:600}
+.sc-hub-ovintro .sc-hub-mono{font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px}
+.sc-hub-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.sc-hub-tag{font-size:11.5px;line-height:1.5;padding:2px 9px;border-radius:999px;background:var(--sh-sunk);color:var(--sh-muted);font-weight:500}
+.sc-hub-h{margin:24px 0 10px;padding-top:18px;border-top:1px solid var(--sh-hair);font-size:15px;font-weight:640;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px;color:var(--sh-ink)}
+.sc-hub-h:first-of-type{margin-top:20px}
+.sc-hub-h .n{font-size:11.5px;font-weight:450;color:var(--sh-faint)}
+.sc-hub-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc-hub-feat{border:1px solid var(--sh-hair);border-radius:11px;padding:12px 14px;background:var(--sh-card);display:flex;flex-direction:column;gap:3px}
+.sc-hub-feat-ico{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--sh-accent) 10%,transparent);color:var(--sh-accent);margin-bottom:5px}
+.sc-hub-feat-k{font-size:13px;font-weight:600;color:var(--sh-ink)}
+.sc-hub-feat-d{font-size:12px;line-height:1.58;color:var(--sh-muted)}
+.sc-hub-table{border:1px solid var(--sh-hair);border-radius:11px;overflow:hidden;background:var(--sh-card)}
+.sc-hub-thead,.sc-hub-tr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 13px}
+.sc-hub-thead{background:var(--sh-sunk);font-size:11.5px;color:var(--sh-faint);font-weight:500}
+.sc-hub-tr{padding:10px 13px;border-top:1px solid var(--sh-hair);font-size:12.5px;line-height:1.58}
+.sc-hub-tr .k{font-weight:500;color:var(--sh-ink)}
+.sc-hub-tr .v{color:var(--sh-muted);min-width:0;overflow-wrap:anywhere}
+.sc-hub-thead--3,.sc-hub-tr--3{grid-template-columns:92px minmax(0,1fr) 70px}
+.sc-hub-tr--3 .a{text-align:right}
+.sc-hub-badge-yes,.sc-hub-badge-no{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:550;white-space:nowrap}
+.sc-hub-badge-yes{background:color-mix(in srgb,var(--sh-ok) 12%,transparent);color:var(--sh-ok)}
+.sc-hub-badge-no{background:color-mix(in srgb,var(--sh-danger) 10%,transparent);color:var(--sh-danger)}
+.sc-hub-code{border:1px solid var(--sh-hair);border-radius:11px;overflow:hidden;background:var(--sh-card)}
+.sc-hub-code-h{padding:7px 13px;background:var(--sh-sunk);font-size:11.5px;color:var(--sh-faint);font-weight:500}
+.sc-hub-code pre{margin:0;padding:11px 13px;font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px;line-height:1.6;color:var(--sh-ink);overflow-x:auto}
+.sc-hub-note{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--sh-muted)}
+.sc-hub-kv{display:flex;flex-direction:column;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sh-hair)}
+.sc-hub-kv>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:12px;line-height:1.55}
+.sc-hub-kv .k{color:var(--sh-faint)}
+.sc-hub-kv .v{color:var(--sh-muted);overflow-wrap:anywhere}
+.sc-hub-rail{min-width:0;position:sticky;top:20px;padding-left:24px;border-left:1px solid var(--sh-hair)}
+.sc-hub-verhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sc-hub-vertitle{margin:0;font-size:14px;font-weight:620;letter-spacing:-.005em}
+.sc-hub-vercheck{margin-left:auto}
+.sc-hub-status{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:11px;border:1px solid var(--sh-line);background:var(--sh-sunk2);margin-bottom:16px}
+.sc-hub-status[data-tone="new"]{border-color:color-mix(in srgb,var(--sh-accent) 32%,transparent);background:color-mix(in srgb,var(--sh-accent) 6%,transparent)}
+.sc-hub-status[data-tone="ok"]{border-color:color-mix(in srgb,var(--sh-ok) 32%,transparent);background:color-mix(in srgb,var(--sh-ok) 5%,transparent)}
+.sc-hub-status[data-tone="error"]{border-color:color-mix(in srgb,var(--sh-danger) 32%,transparent);background:color-mix(in srgb,var(--sh-danger) 5%,transparent)}
+.sc-hub-stico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sh-ok) 14%,transparent);color:var(--sh-ok)}
+.sc-hub-status[data-tone="new"] .sc-hub-stico{background:color-mix(in srgb,var(--sh-accent) 14%,transparent);color:var(--sh-accent)}
+.sc-hub-status[data-tone="error"] .sc-hub-stico{background:color-mix(in srgb,var(--sh-danger) 14%,transparent);color:var(--sh-danger)}
+.sc-hub-statustext{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.sc-hub-statustitle{appearance:none;border:0;background:transparent;padding:0;margin:0;text-align:left;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--sh-ink)}
+.sc-hub-statustitle[data-clickable="true"]{cursor:pointer;color:var(--sh-accent)}
+.sc-hub-statustitle[data-clickable="true"]:hover{text-decoration:underline}
+.sc-hub-statustitle:disabled{cursor:default;color:var(--sh-ink)}
+.sc-hub-statussub{font-size:11px;color:var(--sh-faint);line-height:1.4;font-variant-numeric:tabular-nums}
+.sc-hub-facts{display:flex;flex-direction:column;margin:0 0 14px;border-top:1px solid var(--sh-hair)}
+.sc-hub-fact{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--sh-hair);margin:0}
+.sc-hub-fact dt{font-size:11.5px;color:var(--sh-faint);white-space:nowrap}
+.sc-hub-fact dd{margin:0;font-size:12px;color:var(--sh-ink);overflow-wrap:anywhere;line-height:1.4;text-align:right;font-variant-numeric:tabular-nums}
+.sc-hub-fact dd.mono{font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11px}
+.sc-hub-fact dd.accent{color:var(--sh-accent);font-weight:600}
+.sc-hub-vlinks{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sc-hub-vlink{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--sh-accent);text-decoration:none;border:0;background:transparent;padding:0;cursor:pointer}
+.sc-hub-vlink:hover{text-decoration:underline}
+.sc-hub-spin{animation:sc-hub-spin .8s linear infinite}
+@keyframes sc-hub-spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.sc-hub-feats{grid-template-columns:minmax(0,1fr)}}
 
 `
 
@@ -2841,6 +3641,380 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
     }
 
 
+    /* ------------------------------------------------------ 版本信息与更新检查 */
+
+    const VERSION_PLUGIN_NAME = 'dsh-session-cleanup'
+    const VERSION_REPO_URL = 'https://github.com/FelixRaySun/dsh-session-cleanup'
+    const VERSION_RELEASES_URL = `${VERSION_REPO_URL}/releases`
+    const VERSION_RAW_SOURCES = [
+      'https://raw.githubusercontent.com/FelixRaySun/dsh-session-cleanup/main/package.json',
+      'https://raw.githubusercontent.com/FelixRaySun/dsh-session-cleanup/master/package.json',
+    ]
+
+    /** 版本记录：与 docs/RELEASE-*.md 同步维护，供版本信息区的更新日志弹层展示。 */
+    const VERSION_CHANGELOG = [
+      {
+        version: '1.2.5',
+        date: '2026-12-31',
+        items: [
+          '设置中心迁入 DSH 原生插件详情页，新增原生设置表单与版本信息区',
+          '回收站保留、每页条数、自动清理、允许运行中与直接删除模式均可立即生效',
+          '清理面板的「插件设置」跳转到原生详情页，概述页重整为产品文档结构',
+        ],
+      },
+      {
+        version: '1.2.4',
+        date: '2026-12-31',
+        items: [
+          '目录统计元数据补齐：采集安装目标版本与 GitHub Release 附件下载',
+          '同步 README、发布说明与目录条目',
+          '不改变 Host 端删除 / 迁移安全边界',
+        ],
+      },
+      {
+        version: '1.2.3',
+        date: '2026-12-30',
+        items: [
+          '会话表支持按标题、工作区、大小、状态、最近活动多维度排序',
+          '会话状态与空间分析图例改为单列纵向排版，子信息内联展示',
+          '优化插件设置弹窗排版密度与交互细节',
+        ],
+      },
+      {
+        version: '1.2.2',
+        date: '2026-12-30',
+        items: [
+          '左侧指标区重构为 3 层 5 卡：主卡、回收站 / 孤儿残留入口、单会话均值与已归档',
+          '新增占总占用徽标与分段进度条，保留状态与空间分析环形图',
+        ],
+      },
+      {
+        version: '1.2.1',
+        date: '2026-12-30',
+        items: [
+          '侧栏会话右键菜单新增「会话迁移」与「删除会话」',
+          '选中会话拖拽迁移，支持批量与目标工作区校验',
+          '新增直接删除模式，适配 DSH 0.4.0 移除 Workspace.path',
+        ],
+      },
+      {
+        version: '1.2.0',
+        date: '2026-12-13',
+        items: [
+          '适配 DSH 0.3.0 的 connection.admit 与投影缓存接口变更',
+          '新增多选批量操作与指标口径修正',
+        ],
+      },
+      {
+        version: '1.1.0',
+        date: '2026-12-12',
+        items: [
+          '按 dsh-context 设计语言重做界面：活跃度热力图与日期范围过滤',
+          '回收站按批次还原 / 到期清空，孤儿日志与缓存清理',
+        ],
+      },
+    ]
+
+    function compareVersions(left, right) {
+      const parse = (value) => String(value || '').replace(/^v/i, '').split('-')[0].split('.').map((part) => Number(part) || 0)
+      const a = parse(left)
+      const b = parse(right)
+      for (let index = 0; index < Math.max(a.length, b.length, 3); index += 1) {
+        const diff = (a[index] || 0) - (b[index] || 0)
+        if (diff !== 0) return diff > 0 ? 1 : -1
+      }
+      return 0
+    }
+
+    function formatVersionClock(stamp) {
+      if (!stamp) return ''
+      const date = new Date(stamp)
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+    }
+
+    const versionStore = (() => {
+      let state = { phase: 'idle', latest: null, checkedAt: null, error: null }
+      const listeners = new Set()
+      const emit = () => { for (const listener of [...listeners]) { try { listener() } catch {} } }
+      return {
+        get() { return state },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+        patch(next) { state = { ...state, ...next }; emit() },
+      }
+    })()
+
+    function useVersionState() {
+      const [snapshot, setSnapshot] = useState(() => versionStore.get())
+      useEffect(() => versionStore.subscribe(() => setSnapshot(versionStore.get())), [])
+      return snapshot
+    }
+
+    /** 只读检查 GitHub main 的 package.json 版本号；不写任何本地文件。 */
+    async function checkVersionRemote() {
+      if (versionStore.get().phase === 'checking') return
+      versionStore.patch({ phase: 'checking', error: null })
+      let lastError = null
+      for (const url of VERSION_RAW_SOURCES) {
+        try {
+          const response = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' })
+          if (!response.ok) { lastError = new Error(`http-${response.status}`); continue }
+          const data = await response.json()
+          const latest = data && typeof data.version === 'string' ? data.version.trim() : ''
+          if (!latest) { lastError = new Error('bad-payload'); continue }
+          versionStore.patch({ phase: 'done', latest, checkedAt: Date.now(), error: null })
+          return
+        } catch (error) {
+          lastError = error
+        }
+      }
+      versionStore.patch({ phase: 'error', error: String(lastError && lastError.message ? lastError.message : lastError) })
+    }
+
+    function usePluginMetaInfo() {
+      const [meta, setMeta] = useState(null)
+      useEffect(() => {
+        let alive = true
+        fetchInventory().then((data) => {
+          if (alive) setMeta(data && data.plugin ? data.plugin : null)
+        }, () => {})
+        return () => { alive = false }
+      }, [])
+      return meta
+    }
+
+    function VersionIcon(props) {
+      const size = props.size || 14
+      const common = {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: props.strokeWidth || 1.9, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, className: props.className,
+      }
+      if (props.name === 'check') return h('svg', common, h('path', { d: 'M20 6L9 17l-5-5' }))
+      if (props.name === 'alert') return h('svg', common, h('path', { d: 'M12 8v5' }), h('path', { d: 'M12 17h.01' }), h('circle', { cx: 12, cy: 12, r: 9 }))
+      if (props.name === 'up') return h('svg', common, h('path', { d: 'M12 19V5' }), h('path', { d: 'M6 11l6-6 6 6' }))
+      if (props.name === 'external') return h('svg', common, h('path', { d: 'M7 17L17 7' }), h('path', { d: 'M9 7h8v8' }))
+      if (props.name === 'refresh') return h('svg', common, h('path', { d: 'M20 12a8 8 0 1 1-2.6-5.9' }), h('path', { d: 'M20 4.5V9h-4.5' }))
+      if (props.name === 'chevron') return h('svg', common, h('path', { d: 'M9 6l6 6-6 6' }))
+      if (props.name === 'power') return h('svg', common, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M9.5 9.5v5' }), h('path', { d: 'M14.5 9.5v5' }))
+      if (props.name === 'dots') return h('svg', { ...common, fill: 'currentColor', stroke: 'none' }, h('circle', { cx: 5, cy: 12, r: 1.6 }), h('circle', { cx: 12, cy: 12, r: 1.6 }), h('circle', { cx: 19, cy: 12, r: 1.6 }))
+      if (props.name === 'document') return h('svg', common, h('path', { d: 'M6 4h12v16H6z' }), h('path', { d: 'M9 9h6' }), h('path', { d: 'M9 13h6' }), h('path', { d: 'M9 17h4' }))
+      if (props.name === 'trash') return h('svg', common, h('path', { d: 'M4 7h16' }), h('path', { d: 'M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7' }), h('path', { d: 'M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7' }))
+      return h('svg', common, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 8v5' }), h('path', { d: 'M12 17h.01' }))
+    }
+
+    function VersionStatusCard(props) {
+      const { phase, latest, checkedAt, hasUpdate, ahead, onUpdate } = props
+      let tone = 'checking'
+      let icon = 'refresh'
+      let spin = false
+      let title = t('version.checking')
+      let sub = t('version.checkingSub')
+      let clickable = false
+      if (phase === 'checking') {
+        spin = true
+      } else if (phase === 'error') {
+        tone = 'error'; icon = 'alert'; title = t('version.checkFailed'); sub = t('version.checkFailedSub')
+      } else if (phase === 'idle') {
+        tone = 'idle'; icon = 'refresh'; title = t('version.check'); sub = ''
+      } else if (phase === 'done') {
+        const timeText = checkedAt ? t('version.lastChecked', { time: formatVersionClock(checkedAt) }) : ''
+        if (hasUpdate) {
+          tone = 'new'; icon = 'up'; title = t('version.updateAvailable', { version: latest })
+          sub = timeText; clickable = true
+        } else {
+          tone = 'ok'; icon = 'check'; title = t('version.upToDate')
+          sub = timeText + (ahead ? ` · ${t('version.aheadNote', { version: latest })}` : '')
+        }
+      }
+      return h('div', { className: 'sc-ver-status', 'data-tone': tone, role: 'status' },
+        h('span', { className: 'sc-ver-ico', 'aria-hidden': true },
+          h(VersionIcon, { name: icon, size: 15, className: spin ? 'sc-ver-spin' : undefined })),
+        h('div', { className: 'sc-ver-st-text' },
+          h('button', {
+            type: 'button', className: 'sc-ver-st-title',
+            'data-clickable': clickable ? 'true' : undefined,
+            disabled: !clickable,
+            onClick: clickable ? onUpdate : undefined,
+          }, title),
+          sub ? h('span', { className: 'sc-ver-st-sub' }, sub) : null))
+    }
+
+    function VersionFacts(props) {
+      const { current, latest, phase, meta } = props
+      const info = meta || {}
+      const latestText = phase === 'checking' ? '…' : (latest || '—')
+      const verified = Array.isArray(info.dshVerified) && info.dshVerified.length
+        ? info.dshVerified.join(' · ')
+        : '0.2.2-rc.5 · 0.3.0-rc.1 · 0.4.0-rc.1'
+      const rows = [
+        { key: 'current', label: t('version.fact.current'), value: current || '—', mono: true },
+        { key: 'latest', label: t('version.fact.latest'), value: latestText, mono: true, accent: phase === 'done' && latest && current && compareVersions(latest, current) > 0 },
+        { key: 'package', label: t('version.fact.package'), value: info.name || VERSION_PLUGIN_NAME, mono: true },
+        { key: 'author', label: t('version.fact.author'), value: info.author || 'FelixSun' },
+        { key: 'license', label: t('version.fact.license'), value: info.license || 'Apache-2.0' },
+        { key: 'dshSupport', label: t('version.fact.dshSupport'), value: info.dshMinimum || '>=0.2.2-rc.5', mono: true },
+        { key: 'verified', label: t('version.fact.verified'), value: verified, mono: true },
+        { key: 'artifact', label: t('version.fact.artifact'), value: `${VERSION_PLUGIN_NAME}-${current || 'latest'}.tar.gz`, mono: true },
+      ]
+      return h('dl', { className: 'sc-ver-facts' },
+        rows.map((row) => h('div', { key: row.key, className: 'sc-ver-fact' },
+          h('dt', null, row.label),
+          h('dd', { className: `${row.mono ? 'mono' : ''}${row.accent ? ' accent' : ''}`.trim() || undefined }, row.value))))
+    }
+
+    function useDialogDismiss(onClose) {
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [onClose])
+    }
+
+    function VersionChangelogDialog(props) {
+      useLocaleRevision()
+      const { onClose } = props
+      useDialogDismiss(onClose)
+      const entries = VERSION_CHANGELOG
+      return h('div', {
+        className: 'sc-ver-modal-veil', role: 'presentation',
+        onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() },
+      },
+      h('div', { className: 'sc-ver-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'scVerChangelogTitle' },
+        h('div', { className: 'sc-ver-dialog-head' },
+          h('h3', { id: 'scVerChangelogTitle' }, t('version.changelog')),
+          h('button', { type: 'button', className: 'sc-ver-dialog-x', onClick: onClose, 'aria-label': t('action.close') }, '×')),
+        h('div', { className: 'sc-ver-dialog-body' },
+          h('div', { className: 'sc-ver-log-list' },
+            entries.map((entry, index) => h('div', { key: entry.version, className: 'sc-ver-log-card' },
+              h('div', { className: 'sc-ver-log-head' },
+                h('span', null, `v${entry.version}`),
+                index === 0 ? h('span', { className: 'sc-ver-log-tag' }, t('version.latestTag')) : null,
+                h('span', { className: 'sc-ver-log-date' }, entry.date)),
+              h('ul', null, entry.items.map((item) => h('li', { key: item }, item))))))),
+        h('div', { className: 'sc-ver-dialog-foot' },
+          h('button', { type: 'button', className: 'sc-ver-action sc-ver-action--primary', onClick: onClose }, t('action.close')))))
+    }
+
+    function VersionUpdateDialog(props) {
+      useLocaleRevision()
+      const { current, latest, onClose } = props
+      useDialogDismiss(onClose)
+      const entry = VERSION_CHANGELOG.find((item) => item.version === latest)
+      return h('div', {
+        className: 'sc-ver-modal-veil', role: 'presentation',
+        onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() },
+      },
+      h('div', { className: 'sc-ver-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'scVerUpdateTitle' },
+        h('div', { className: 'sc-ver-dialog-head' },
+          h('h3', { id: 'scVerUpdateTitle' }, t('version.updateTitle')),
+          h('button', { type: 'button', className: 'sc-ver-dialog-x', onClick: onClose, 'aria-label': t('action.close') }, '×')),
+        h('div', { className: 'sc-ver-dialog-body' },
+          h('div', { className: 'sc-ver-up-pill' },
+            h('span', { className: 'old' }, current || '—'),
+            h('span', { className: 'chev', 'aria-hidden': true }, h(VersionIcon, { name: 'chevron', size: 15 })),
+            h('span', { className: 'new' }, latest)),
+          h('div', { className: 'sc-ver-up-meta' },
+            h('span', { className: 'k' }, t('version.updateSource')),
+            h('span', { className: 'v sc-ver-mono' }, t('version.updateSourceValue'))),
+          h('div', { className: 'sc-ver-up-meta' },
+            h('span', { className: 'k' }, t('version.updatePackage')),
+            h('span', { className: 'v sc-ver-mono' }, `${VERSION_PLUGIN_NAME}-${latest}.tar.gz`)),
+          entry
+            ? h('div', null,
+              h('p', { className: 'sc-ver-up-note' }, h('b', null, t('version.updateNotes', { version: latest }))),
+              h('ul', { className: 'sc-ver-up-steps' }, entry.items.map((item) => h('li', { key: item }, item))))
+            : h('p', { className: 'sc-ver-up-note' }, t('version.unknownNotes', { version: latest })),
+          h('div', null,
+            h('p', { className: 'sc-ver-up-note' }, h('b', null, t('version.updateManualTitle'))),
+            h('p', { className: 'sc-ver-up-note' }, t('version.updateManual')),
+            h('p', { className: 'sc-ver-up-note' }, t('version.updateManualSteps')))),
+        h('div', { className: 'sc-ver-dialog-foot' },
+          h('a', {
+            className: 'sc-ver-action', href: VERSION_RELEASES_URL, target: '_blank', rel: 'noreferrer',
+            style: { textDecoration: 'none' },
+          }, t('version.openReleases'), h(VersionIcon, { name: 'external', size: 13 })),
+          h('button', { type: 'button', className: 'sc-ver-action', onClick: onClose }, t('action.close')))))
+    }
+
+    function isOurSubject(subject) {
+      return Boolean(subject && subject.kind === 'bundle' && subject.pkg && subject.pkg.name === VERSION_PLUGIN_NAME)
+    }
+
+    /** 原生详情页头部动作：检查更新 / 查看更新 vX。 */
+    function PluginVersionActions(props) {
+      useLocaleRevision()
+      const mine = isOurSubject(props.subject)
+      if (mine && hubServiceStore.get().hubActive) return null
+      const state = useVersionState()
+      const [updateOpen, setUpdateOpen] = useState(false)
+      useEffect(() => {
+        if (mine && versionStore.get().phase === 'idle') void checkVersionRemote()
+      }, [mine])
+      if (!mine) return null
+      const current = (props.subject.pkg && props.subject.pkg.version) || ''
+      const latest = state.latest
+      const hasUpdate = state.phase === 'done' && latest && current && compareVersions(latest, current) > 0
+      const busy = state.phase === 'checking'
+      const label = busy ? t('version.checking') : (hasUpdate ? t('version.viewUpdate', { version: latest }) : t('version.check'))
+      const onClick = () => {
+        if (busy) return
+        if (hasUpdate) { setUpdateOpen(true); return }
+        void checkVersionRemote()
+      }
+      return h('span', { className: 'sc-ver-action-wrap' },
+        h('button', {
+          type: 'button', className: `sc-ver-action${hasUpdate ? ' sc-ver-action--primary' : ''}`,
+          disabled: busy, 'aria-busy': busy ? 'true' : undefined, onClick,
+        },
+        h(VersionIcon, { name: hasUpdate ? 'up' : 'refresh', size: 14, className: busy ? 'sc-ver-spin' : undefined }),
+        label),
+        hasUpdate && updateOpen ? h(VersionUpdateDialog, { current, latest, onClose: () => setUpdateOpen(false) }) : null)
+    }
+
+    /** 原生详情页的版本信息区（右栏样式的状态卡 + 完整事实表）。 */
+    function PluginVersionSection(props) {
+      useLocaleRevision()
+      const mine = isOurSubject(props.subject)
+      if (mine && hubServiceStore.get().hubActive) return null
+      const state = useVersionState()
+      const meta = usePluginMetaInfo()
+      const [dialog, setDialog] = useState(null)
+      useEffect(() => {
+        if (mine && versionStore.get().phase === 'idle') void checkVersionRemote()
+      }, [mine])
+      if (!mine) return null
+      const pkg = props.subject.pkg
+      const current = pkg.version || (meta && meta.version) || ''
+      const latest = state.latest
+      const phase = state.phase
+      const hasUpdate = phase === 'done' && latest && current && compareVersions(latest, current) > 0
+      const ahead = phase === 'done' && latest && current && compareVersions(current, latest) > 0
+      const closeDialog = () => setDialog(null)
+      return h('section', { className: 'sc-ver', 'aria-label': t('version.title') },
+        h('div', { className: 'sc-ver-head' },
+          h('h2', { className: 'sc-ver-title' }, t('version.title')),
+          h('button', {
+            type: 'button', className: 'sc-ver-check', disabled: phase === 'checking',
+            onClick: () => { void checkVersionRemote() },
+          },
+          h(VersionIcon, { name: 'refresh', size: 13, className: phase === 'checking' ? 'sc-ver-spin' : undefined }),
+          phase === 'checking' ? t('version.checking') : t('version.recheck'))),
+        h(VersionStatusCard, {
+          phase, latest, checkedAt: state.checkedAt, hasUpdate, ahead,
+          onUpdate: () => setDialog('update'),
+        }),
+        h(VersionFacts, { current, latest, phase, meta }),
+        h('div', { className: 'sc-ver-links' },
+          h('a', {
+            className: 'sc-ver-link', href: VERSION_REPO_URL, target: '_blank', rel: 'noreferrer',
+          }, t('version.github'), h(VersionIcon, { name: 'external', size: 12 })),
+          h('button', { type: 'button', className: 'sc-ver-link', onClick: () => setDialog('changelog') }, t('version.changelog'))),
+        dialog === 'changelog' ? h(VersionChangelogDialog, { onClose: closeDialog }) : null,
+        dialog === 'update' && hasUpdate ? h(VersionUpdateDialog, { current, latest, onClose: closeDialog }) : null)
+    }
+
+
     /* ------------------------------------------------------ 弹窗 */
 
     function Modal(props) {
@@ -3265,6 +4439,788 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
     }
 
 
+
+    /* ------------------------------------------------------ 插件设置页（DSH 原生插件详情 → 设置） */
+
+    /**
+     * 配置表单的字段顺序与默认值（仅供 UI 展示；真实值由 DSH settings 提供）。
+     * 字段名与 Host 的 Config schema 一一对应。
+     */
+    const CONFIG_DEFAULTS = {
+      retentionDays: 7,
+      pageSize: 10,
+      autoSweep: true,
+      allowRunning: false,
+      directDelete: false,
+    }
+
+    /**
+     * 插件设置页：原生插件详情页「设置」标签里的表单。
+     * 值来自 DSH 的 configForms（volatile 字段，改动立即生效，无需重启插件）。
+     * 不渲染任何字段下方的小字说明；只在风险状态（保留天数为 0 / 直接删除模式开启）出现提示。
+     */
+    function useConfigFormState(form) {
+      const [snapshot, setSnapshot] = useState(() => (
+        form && typeof form.getSnapshot === 'function'
+          ? form.getSnapshot()
+          : { status: 'unavailable', value: undefined }
+      ))
+      useEffect(() => {
+        if (!form || typeof form.subscribe !== 'function' || typeof form.getSnapshot !== 'function') {
+          setSnapshot({ status: 'unavailable', value: undefined })
+          return undefined
+        }
+        const sync = () => setSnapshot(form.getSnapshot())
+        sync()
+        return form.subscribe(sync)
+      }, [form])
+      return snapshot
+    }
+
+    function PluginSettingsCard(props) {
+      useLocaleRevision()
+      const form = props.form || props.configForm || null
+      const state = useConfigFormState(form)
+      const ready = state.status === 'ready' && state.value !== undefined
+      const writable = ready && state.writable !== false
+      const values = { ...CONFIG_DEFAULTS, ...(ready ? state.value : {}) }
+      const [busyKey, setBusyKey] = useState(null)
+      const [saveState, setSaveState] = useState({ tone: '', text: '' })
+      const [menuOpen, setMenuOpen] = useState(false)
+      const [copied, setCopied] = useState(false)
+      const pageMenuRef = useRef(null)
+      const saveTimer = useRef(null)
+      const rootRef = useRef(null)
+
+      const flashSaved = useCallback((key) => {
+        setBusyKey(null)
+        setSaveState({ tone: 'ok', text: t('settings.saved') })
+        if (saveTimer.current) clearTimeout(saveTimer.current)
+        saveTimer.current = setTimeout(() => {
+          setSaveState({ tone: '', text: '' })
+          saveTimer.current = null
+        }, 2200)
+      }, [])
+
+      const saveField = useCallback((key, next) => {
+        if (!writable || busyKey !== null) return
+        if (values[key] === next) return
+        setBusyKey(key)
+        setSaveState({ tone: '', text: '' })
+        let pending
+        try {
+          pending = form.mutate([{ op: 'set', path: [key], value: next }])
+        } catch (error) {
+          setBusyKey(null)
+          setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+          return
+        }
+        Promise.resolve(pending).then((ok) => {
+          if (ok) flashSaved(key)
+          else {
+            setBusyKey(null)
+            setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+          }
+        }, () => {
+          setBusyKey(null)
+          setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+        })
+      }, [writable, busyKey, values, form, flashSaved])
+
+      const resetDefaults = useCallback(() => {
+        if (!writable || busyKey !== null) return
+        setBusyKey('reset')
+        setSaveState({ tone: '', text: '' })
+        const ops = Object.keys(CONFIG_DEFAULTS).map((key) => ({ op: 'unset', path: [key] }))
+        let pending
+        try {
+          pending = form.mutate(ops)
+        } catch (error) {
+          setBusyKey(null)
+          setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+          return
+        }
+        Promise.resolve(pending).then((ok) => {
+          if (ok) flashSaved('reset')
+          else {
+            setBusyKey(null)
+            setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+          }
+        }, () => {
+          setBusyKey(null)
+          setSaveState({ tone: 'error', text: t('settings.saveFailed') })
+        })
+      }, [writable, busyKey, form, flashSaved])
+
+      useEffect(() => {
+        return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
+      }, [])
+
+      useEffect(() => {
+        if (!menuOpen) return
+        const onDown = (event) => {
+          if (pageMenuRef.current && !pageMenuRef.current.contains(event.target)) setMenuOpen(false)
+        }
+        const onKey = (event) => { if (event.key === 'Escape') setMenuOpen(false) }
+        document.addEventListener('mousedown', onDown)
+        document.addEventListener('keydown', onKey)
+        return () => {
+          document.removeEventListener('mousedown', onDown)
+          document.removeEventListener('keydown', onKey)
+        }
+      }, [menuOpen])
+
+      const trashPath = (typeof props.trashPath === 'string' && props.trashPath !== '')
+        ? props.trashPath
+        : '~/.dsh/trash/dsh-session-cleanup'
+
+      const copyPath = useCallback(async () => {
+        try { await navigator.clipboard.writeText(trashPath) } catch { /* 剪贴板不可用时仍给出反馈 */ }
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1500)
+      }, [trashPath])
+
+      const retention = Number(values.retentionDays)
+      const retentionNum = Number.isFinite(retention) ? Math.min(365, Math.max(0, Math.floor(retention))) : 7
+      const stepRetention = (delta) => {
+        if (!writable || busyKey !== null) return
+        const next = Math.min(365, Math.max(0, retentionNum + delta))
+        saveField('retentionDays', next)
+      }
+      const onRetentionInput = (event) => {
+        const raw = event.target.value
+        if (raw === '') return
+        const num = Number(raw)
+        if (!Number.isFinite(num)) return
+        const next = Math.min(365, Math.max(0, Math.floor(num)))
+        saveField('retentionDays', next)
+      }
+      const setSwitch = (key, on) => saveField(key, on)
+
+      const disabled = !writable || busyKey !== null
+
+      const rowLabel = (label) => h('div', { className: 'sc-set-label' }, h('b', null, label))
+
+      const switchRow = (key, label, extra) => h('div', { className: 'sc-set-row' },
+        rowLabel(label),
+        h('div', { className: 'sc-set-ctl' },
+          h('button', {
+            type: 'button', className: `sc-set-switch${extra ? ' is-danger' : ''}`, role: 'switch',
+            'aria-checked': values[key] ? 'true' : 'false', 'aria-label': label,
+            disabled,
+            onClick: () => setSwitch(key, !values[key]),
+          })))
+
+      const PAGE_SIZES = [5, 10, 20, 50]
+
+      return h('div', { className: 'sc-set', ref: rootRef },
+
+        state.status === 'unavailable'
+          ? h('p', { className: 'sc-set-note', role: 'status' }, t('settings.unavailable'))
+          : null,
+        state.status === 'ready' && !writable
+          ? h('p', { className: 'sc-set-note', role: 'status' }, t('settings.readOnly'))
+          : null,
+        state.status === 'loading'
+          ? h('p', { className: 'sc-set-note', role: 'status' }, t('settings.loading'))
+          : null,
+
+        // ---------- 常规 ----------
+        h('div', { className: 'sc-set-group', role: 'group', 'aria-label': t('settings.group.general') },
+          h('div', { className: 'sc-set-title' }, t('settings.group.general')),
+          h('div', { className: 'sc-set-row' },
+            h('div', { className: 'sc-set-label' },
+              h('b', null, t('settings.retention')),
+              retentionNum === 0 ? h('span', { className: 'sc-set-warn' }, t('settings.retentionWarn')) : null),
+            h('div', { className: 'sc-set-ctl' },
+              h('div', { className: 'sc-set-num' },
+                h('button', { type: 'button', disabled, 'aria-label': '-', onClick: () => stepRetention(-1) }, '−'),
+                h('input', {
+                  type: 'number', min: 0, max: 365, value: retentionNum,
+                  disabled, 'aria-label': t('settings.retention'),
+                  onChange: onRetentionInput,
+                }),
+                h('button', { type: 'button', disabled, 'aria-label': '+', onClick: () => stepRetention(1) }, '+'),
+                h('span', { className: 'sc-set-unit' }, t('settings.retention.unitShort'))))),
+          h('div', { className: 'sc-set-row' },
+            rowLabel(t('settings.pageSize')),
+            h('div', { className: 'sc-set-ctl sc-set-select' },
+              h('button', {
+                type: 'button', className: 'sc-set-pill', id: 'scSetPageSize',
+                'aria-haspopup': 'listbox', 'aria-expanded': menuOpen ? 'true' : 'false',
+                disabled,
+                onClick: () => setMenuOpen((open) => !open),
+              },
+                h('span', null, `${Number(values.pageSize)} 条`),
+                h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M6 9l6 6 6-6' }))),
+              menuOpen ? h('div', {
+                ref: pageMenuRef, className: 'sc-set-menu', role: 'listbox', 'aria-label': t('settings.pageSize'),
+              }, PAGE_SIZES.map((n) => h('button', {
+                key: n, type: 'button', role: 'option', 'aria-selected': Number(values.pageSize) === n ? 'true' : 'false',
+                className: 'sc-set-opt',
+                onClick: () => { setMenuOpen(false); saveField('pageSize', n) },
+              }, `${n} 条`, Number(values.pageSize) === n
+                ? h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M20 6L9 17l-5-5' }))
+                : null))) : null)),
+          h('div', { className: 'sc-set-row sc-set-row--stack' },
+            rowLabel(t('settings.location')),
+            h('div', { className: 'sc-set-path' },
+              h('span', { className: 'sc-set-path-val', title: trashPath }, trashPath),
+              h('button', {
+                type: 'button', className: 'sc-set-reset', style: { marginLeft: 0, flex: 'none' },
+                onClick: copyPath,
+              }, copied ? t('settings.copied') : t('settings.copy'))))),
+
+        // ---------- 自动化 ----------
+        h('div', { className: 'sc-set-group', role: 'group', 'aria-label': t('settings.group.automation') },
+          h('div', { className: 'sc-set-title' }, t('settings.group.automation')),
+          switchRow('autoSweep', t('settings.autoSweep')),
+          switchRow('allowRunning', t('settings.allowRunning'))),
+
+        // ---------- 危险操作 ----------
+        h('div', { className: 'sc-set-danger' },
+          h('div', { className: 'sc-set-title sc-set-title--danger' },
+            h('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+              h('path', { d: 'M12 3l9.5 16.5h-19z' }), h('path', { d: 'M12 9v5' }), h('path', { d: 'M12 17.5h.01' })),
+            t('settings.group.danger')),
+          switchRow('directDelete', t('settings.directDelete'), true),
+          values.directDelete
+            ? h('div', { className: 'sc-set-alert' }, t('settings.directDeleteAlert'))
+            : null),
+
+        // ---------- 底部状态栏 ----------
+        h('div', { className: 'sc-set-foot' },
+          h('span', { className: 'sc-set-dot', 'data-tone': saveState.tone, 'aria-hidden': true }),
+          h('span', { className: 'sc-set-foot-text', 'data-tone': saveState.tone, role: 'status' },
+            saveState.text || (ready ? t('settings.autoSave') : '')),
+          h('button', {
+            type: 'button', className: 'sc-set-reset', disabled,
+            onClick: resetDefaults,
+          }, t('settings.reset'))))
+    }
+
+    /**
+     * 读取插件自身的设置状态：inventory 里的回收站路径来自 Host，
+     * 表单字段来自 DSH configForms（volatile）。
+     */
+    function PluginSettingsPage(props) {
+      const [trashPath, setTrashPath] = useState('')
+      useEffect(() => {
+        let alive = true
+        fetchInventory().then((data) => {
+          if (!alive) return
+          const path = data && data.preferences && data.preferences.trashPath
+          if (typeof path === 'string') setTrashPath(path)
+        }, () => {})
+        return () => { alive = false }
+      }, [])
+      return h(PluginSettingsCard, { configForm: props.configForm, trashPath })
+    }
+
+    /* ------------------------------------------------------ 自定义插件详情页 */
+    /* DSH 官方 pluginSections + plugins.section.detail 扩展点：完整对齐 demo 的双栏版本页。 */
+
+    const HUB_SECTION_ID = 'dsh-session-cleanup-hub'
+    const HUB_SECTION_ENTRY = 'detail'
+
+    const hubServiceStore = (() => {
+      let state = {
+        pkg: null, plugins: null, status: 'idle', error: null,
+        busy: null, notice: null,
+        enabled: null, installed: null, removable: null, update: null, source: null,
+        actions: null, loadedOnce: false, form: null, pm: null, nav: null, hubActive: false,
+      }
+      const listeners = new Set()
+      const emit = () => { for (const listener of [...listeners]) { try { listener() } catch {} } }
+      return {
+        get() { return state },
+        subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+        patch(next) {
+          state = { ...state, ...next }
+          emit()
+          hubSectionEmit()
+        },
+      }
+    })()
+
+    function useHubService() {
+      const [snapshot, setSnapshot] = useState(() => hubServiceStore.get())
+      useEffect(() => hubServiceStore.subscribe(() => setSnapshot(hubServiceStore.get())), [])
+      return snapshot
+    }
+
+    function hubRemoteOf(ctx) {
+      const stored = hubServiceStore.get().pm
+      if (stored && typeof stored.listBundles === 'function') return stored
+      try {
+        const direct = ctx && typeof ctx.get === 'function' ? ctx.get('remote:pluginManager') : undefined
+        if (direct && typeof direct.listBundles === 'function') return direct
+      } catch {}
+      try {
+        const remote = ctx && ctx.remote
+        if (remote && remote.pluginManager && typeof remote.pluginManager.listBundles === 'function') return remote.pluginManager
+      } catch {}
+      try {
+        const svc = ctx && typeof ctx.get === 'function' ? ctx.get('remote') : undefined
+        if (svc && svc.pluginManager && typeof svc.pluginManager.listBundles === 'function') return svc.pluginManager
+      } catch {}
+      return null
+    }
+
+    async function hubRefresh(pmOverride) {
+      const ctx = clientContext
+      const pm = pmOverride || hubRemoteOf(ctx)
+      if (!pm) { hubServiceStore.patch({ status: 'unavailable', error: 'no-remote' }); return }
+      hubServiceStore.patch({ status: 'loading', error: null })
+      try {
+        const [bundles, plugins] = await Promise.all([
+          pm.listBundles({}),
+          typeof pm.listPlugins === 'function' ? pm.listPlugins() : Promise.resolve({ ok: true, value: [] }),
+        ])
+        if (!bundles || bundles.ok !== true) {
+          hubServiceStore.patch({ status: 'error', error: bundles && bundles.error ? bundles.error.message || bundles.error.code : 'list-failed' })
+          return
+        }
+        const list = Array.isArray(bundles.value) ? bundles.value : []
+        const pkg = list.find((item) => item && item.name === VERSION_PLUGIN_NAME) || null
+        hubServiceStore.patch({
+          pkg, status: 'ready', loadedOnce: true,
+          enabled: pkg ? Boolean(pkg.enabled) : null,
+          installed: pkg ? Boolean(pkg.installed) : null,
+          removable: pkg ? pkg.removable === true : null,
+          update: pkg && pkg.update ? pkg.update : null,
+          source: pkg && typeof pkg.source === 'string' ? pkg.source : null,
+          error: pkg && pkg.error ? (pkg.error.message || pkg.error.diagnostic || pkg.error.code) : null,
+        })
+        const rawMeta = (pkg && pkg.meta) || {}
+        const icon = typeof rawMeta.icon === 'string' ? rawMeta.icon : (rawMeta.icon && rawMeta.icon.en) || ''
+        hubServiceStore.patch({
+          meta: {
+            icon: icon || '',
+            title: hubLocalized(rawMeta.title, pkg && pkg.name) || t('panel.title'),
+            description: hubLocalized(rawMeta.description, pkg && pkg.description) || '',
+          },
+        })
+      } catch (failure) {
+        hubServiceStore.patch({ status: 'error', error: failure && failure.message ? failure.message : String(failure) })
+      }
+    }
+
+    function hubLocalized(value, fallback) {
+      if (typeof value === 'string' && value) return value
+      if (value && typeof value === 'object') {
+        const zh = String(localeBridge.localeId || '').toLowerCase().startsWith('zh')
+        const keys = zh ? ['zh', 'zh-CN', 'zh-cn', 'en'] : ['en', 'zh', 'zh-CN']
+        for (const key of keys) if (typeof value[key] === 'string' && value[key]) return value[key]
+        for (const key of Object.keys(value)) if (typeof value[key] === 'string' && value[key]) return value[key]
+      }
+      return fallback || ''
+    }
+
+    /** 原生启停/卸载调用：都走 DSH pluginManager Remote，与原生页面同一套实现。 */
+    async function hubRunAction(action, payload) {
+      if (hubServiceStore.get().busy) return
+      hubServiceStore.patch({ busy: action })
+      const pm = hubRemoteOf(clientContext)
+      if (!pm) {
+        hubServiceStore.patch({ busy: null, notice: { tone: 'error', text: t('hub.banner.failed', { reason: 'plugin manager unavailable' }) } })
+        return
+      }
+      let result = null
+      try {
+        if (action === 'enable' || action === 'disable') {
+          result = await pm.setBundleEnabled(VERSION_PLUGIN_NAME, action === 'enable')
+        } else if (action === 'uninstall') {
+          result = await pm.removeBundle(VERSION_PLUGIN_NAME)
+        } else if (action === 'reinstall') {
+          result = await pm.installBundle(payload && payload.spec ? payload.spec : 'github:FelixRaySun/dsh-session-cleanup')
+        }
+      } catch (failure) {
+        result = { ok: false, error: { message: failure && failure.message ? failure.message : String(failure) } }
+      }
+      const ok = result && result.ok === true && result.value && result.value.application !== 'failed'
+      if (ok) {
+        const msgKey = action === 'enable' ? 'hub.banner.reenabled' : (action === 'disable' ? 'hub.banner.disabledSaved' : 'hub.banner.reinstalled')
+        hubServiceStore.patch({ busy: null, notice: { tone: 'ok', text: t(msgKey) } })
+      } else {
+        const reason = result && result.error ? (result.error.message || result.error.diagnostic || result.error.code) : ''
+        hubServiceStore.patch({ busy: null, notice: { tone: 'error', text: t('hub.banner.failed', { reason: reason || '—' }) } })
+      }
+      await hubRefresh()
+    }
+
+    function HubOverview() {
+      useLocaleRevision()
+      const V = 'sc-hub-ov'
+      const FeatIcon = (props) => h('span', { className: 'sc-hub-feat-ico', 'aria-hidden': true }, props.children)
+      const feature = (key, icon) => h('div', { key, className: 'sc-hub-feat' },
+        h(FeatIcon, null, icon),
+        h('div', { className: 'sc-hub-feat-k' }, t(`hub.overview.${key}.k`)),
+        h('div', { className: 'sc-hub-feat-d' }, t(`hub.overview.${key}.d`)))
+      const row = (key) => h('div', { key, className: 'sc-hub-tr' },
+        h('span', { className: 'k' }, t(`hub.overview.${key}.k`)),
+        h('span', { className: 'v' }, t(`hub.overview.${key}.v`)))
+      const stateRow = (key, yes) => h('div', { key, className: 'sc-hub-tr sc-hub-tr--3' },
+        h('span', { className: 'k' }, t(`hub.overview.${key}.k`)),
+        h('span', { className: 'v' }, t(`hub.overview.${key}.v`)),
+        h('span', { className: 'a' }, h('span', { className: `sc-hub-badge-${yes ? 'yes' : 'no'}` }, t(`hub.overview.${key}.a`))))
+      const endPunct = String(localeBridge.localeId || '').toLowerCase().startsWith('zh') ? '。' : '.'
+      const svg = (body, size) => h('svg', {
+        width: size || 15, height: size || 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+      }, body)
+      return h('section', { className: 'sc-hub-page sc-hub-ov', 'aria-label': t('hub.tab.overview') },
+        h('div', { className: 'sc-hub-ovintro' },
+          h('p', null,
+            h('strong', null, 'dsh-session-cleanup'), ' ', t('hub.overview.intro1'), ' ',
+            h('b', null, t('hub.overview.intro2')), t('hub.overview.intro3'), ' ',
+            h('span', { className: 'sc-hub-mono' }, 'workspace.json'), endPunct),
+          h('div', { className: 'sc-hub-tags' },
+            [t('hub.overview.tag.zero'), t('hub.overview.tag.noToken'), t('hub.overview.tag.dsh'), t('hub.overview.tag.license')]
+              .map((tag) => h('span', { key: tag, className: 'sc-hub-tag' }, tag)))),
+
+        h('h2', { className: 'sc-hub-h' }, t('hub.overview.core')),
+        h('div', { className: 'sc-hub-feats' },
+          feature('feat1', svg([h('path', { key: 'p1', d: 'M4 7h16' }), h('path', { key: 'p2', d: 'M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7' }), h('path', { key: 'p3', d: 'M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7' })])),
+          feature('feat2', svg(h('path', { d: 'M5 12h14' }), h('path', { d: 'M13 6l6 6-6 6' }))),
+          feature('feat3', svg(h('path', { d: 'M12 3l8 4v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7z' }), h('path', { d: 'M9 12l2 2 4-4' }))),
+          feature('feat4', svg(h('path', { d: 'M4 6h16' }), h('path', { d: 'M4 12h16' }), h('path', { d: 'M4 18h10' }))),
+          feature('feat5', svg(h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 7v5l3 2' }))),
+          feature('feat6', svg(h('path', { d: 'M4 7h16' }), h('path', { d: 'M8 12h8' }), h('path', { d: 'M10 17h4' })))),
+
+        h('h2', { className: 'sc-hub-h' }, t('hub.overview.ui.title'), h('span', { className: 'n' }, t('hub.overview.ui.hint'))),
+        h('div', { className: 'sc-hub-table' },
+          h('div', { className: 'sc-hub-thead' }, h('span', null, t('hub.overview.ui.th1')), h('span', null, t('hub.overview.ui.th2'))),
+          ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'].map((key) => row(`ui.${key}`))),
+
+        h('h2', { className: 'sc-hub-h' }, t('hub.overview.state.title'), h('span', { className: 'n' }, t('hub.overview.state.hint'))),
+        h('div', { className: 'sc-hub-table' },
+          h('div', { className: 'sc-hub-thead sc-hub-thead--3' },
+            h('span', null, t('hub.overview.state.th1')), h('span', null, t('hub.overview.state.th2')), h('span', { style: { textAlign: 'right' } }, t('hub.overview.state.th3'))),
+          stateRow('state.r1', true), stateRow('state.r2', true), stateRow('state.r3', true), stateRow('state.r4', false), stateRow('state.r5', false)),
+
+        h('h2', { className: 'sc-hub-h' }, t('hub.overview.install.title')),
+        h('div', { className: 'sc-hub-code' },
+          h('div', { className: 'sc-hub-code-h' }, t('hub.overview.install.codeHead')),
+          h('pre', null, 'github:FelixRaySun/dsh-session-cleanup')),
+        h('p', { className: 'sc-hub-note' },
+          t('hub.overview.install.note1'), ' ', h('b', null, 'DSH → 插件 → 添加插件'), ' ', t('hub.overview.install.note2'), ' ',
+          h('span', { className: 'sc-hub-mono' }, 'awesome-dsh-plugin'), ' ', t('hub.overview.install.note3')),
+        h('div', { className: 'sc-hub-kv' },
+          h('div', null, h('span', { className: 'k' }, t('hub.overview.data.dsh')), h('span', { className: 'v' }, t('hub.overview.data.dshValue'))),
+          h('div', null, h('span', { className: 'k' }, t('hub.overview.data.platform')), h('span', { className: 'v' }, t('hub.overview.data.platformValue'))),
+          h('div', null, h('span', { className: 'k' }, t('hub.overview.data.sessions')), h('span', { className: 'v' }, '~/.dsh/sessions · ~/.dsh/trash/dsh-session-cleanup')),
+          h('div', null, h('span', { className: 'k' }, t('hub.overview.data.cache')), h('span', { className: 'v' }, '~/.dsh/storages/session_projcache · workspace.json')),
+          h('div', null, h('span', { className: 'k' }, t('hub.overview.data.boundary')), h('span', { className: 'v' }, t('hub.overview.data.boundaryValue')))))
+    }
+
+    function HubVersionRail(props) {
+      useLocaleRevision()
+      const state = useVersionState()
+      const meta = usePluginMetaInfo()
+      const svc = useHubService()
+      const [dialog, setDialog] = useState(null)
+      useEffect(() => {
+        if (versionStore.get().phase === 'idle') void checkVersionRemote()
+      }, [])
+      const pkg = svc.pkg || {}
+      const info = meta || {}
+      const current = pkg.version || info.version || ''
+      const latest = state.latest
+      const phase = state.phase
+      const hasUpdate = phase === 'done' && latest && current && compareVersions(latest, current) > 0
+      const ahead = phase === 'done' && latest && current && compareVersions(current, latest) > 0
+      const isLocal = Boolean(svc.source && String(svc.source).startsWith('link:')) || (svc.update == null)
+      const sourceText = svc.source || (svc.status === 'ready' ? `github:${VERSION_REPO_URL.replace(/^https?:\/\/github\.com\//, '')}` : '—')
+      const artifact = `${VERSION_PLUGIN_NAME}-${latest || current || 'latest'}.tar.gz`
+      const closeDialog = () => setDialog(null)
+      return h('aside', { className: 'sc-hub-rail', 'aria-label': t('hub.version.title') },
+        h('div', { className: 'sc-hub-verhead' },
+          h('h2', { className: 'sc-hub-vertitle' }, t('hub.version.title')),
+          h('button', {
+            type: 'button', className: 'sc-hub-btn sc-hub-btn--ghost sc-hub-vercheck', disabled: phase === 'checking',
+            onClick: () => { void checkVersionRemote() },
+          },
+          h(VersionIcon, { name: 'refresh', size: 13, className: phase === 'checking' ? 'sc-hub-spin' : undefined }),
+          phase === 'checking' ? t('version.checking') : t('version.recheck'))),
+        h(VersionStatusCard, {
+          phase, latest, checkedAt: state.checkedAt, hasUpdate, ahead,
+          onUpdate: () => setDialog('update'),
+        }),
+        h('dl', { className: 'sc-hub-facts' },
+          [
+            { key: 'current', label: t('hub.fact.current'), value: current || '—', mono: true },
+            { key: 'latest', label: t('hub.fact.latest'), value: phase === 'checking' ? '…' : (latest || '—'), mono: true, accent: hasUpdate },
+            { key: 'install', label: t('hub.fact.install'), value: isLocal ? t('hub.fact.localSource') : t('hub.fact.remoteSource') },
+            { key: 'channel', label: t('hub.fact.channel'), value: isLocal ? t('hub.fact.channelLocal') : t('hub.fact.channelGithub') },
+            { key: 'source', label: t('hub.fact.source'), value: sourceText, mono: true },
+            { key: 'package', label: t('hub.fact.package'), value: info.name || VERSION_PLUGIN_NAME, mono: true },
+            { key: 'author', label: t('hub.fact.author'), value: info.author || 'FelixSun' },
+            { key: 'license', label: t('hub.fact.license'), value: info.license || 'Apache-2.0' },
+            { key: 'dshSupport', label: t('hub.fact.dshSupport'), value: (info.dshMinimum && /^[<>=^~]/.test(String(info.dshMinimum)) ? info.dshMinimum : ('>=' + (info.dshMinimum || '0.2.2-rc.5'))), mono: true },
+            { key: 'verified', label: t('hub.fact.verified'), value: Array.isArray(info.dshVerified) && info.dshVerified.length ? info.dshVerified.join(' · ') : '0.2.2-rc.5 · 0.3.0-rc.1 · 0.4.0-rc.1', mono: true },
+            { key: 'artifact', label: t('hub.fact.artifact'), value: artifact, mono: true },
+          ].map((row) => h('div', { key: row.key, className: 'sc-hub-fact' },
+            h('dt', null, row.label),
+            h('dd', { className: `${row.mono ? 'mono' : ''}${row.accent ? ' accent' : ''}`.trim() || undefined }, row.value))),
+        ),
+        h('div', { className: 'sc-hub-vlinks' },
+          h('a', { className: 'sc-hub-vlink', href: VERSION_REPO_URL, target: '_blank', rel: 'noreferrer' },
+            t('version.github'), h(VersionIcon, { name: 'external', size: 12 })),
+          h('button', { type: 'button', className: 'sc-hub-vlink', onClick: () => setDialog('changelog') }, t('version.changelog'))),
+        dialog === 'changelog' ? h(VersionChangelogDialog, { onClose: closeDialog }) : null,
+        dialog === 'update' && hasUpdate ? h(VersionUpdateDialog, { current, latest, onClose: closeDialog }) : null)
+    }
+
+    function hubIsLocal(svc) {
+      if (!svc || svc.status !== 'ready') return true
+      return Boolean(svc.source && String(svc.source).startsWith('link:')) || svc.update == null
+    }
+
+    function HubDetailPage(props) {
+      useLocaleRevision()
+      const svc = useHubService()
+      const [tab, setTab] = useState('settings')
+      const [menuOpen, setMenuOpen] = useState(false)
+      const [confirmOpen, setConfirmOpen] = useState(false)
+      const [trashPath, setTrashPath] = useState('')
+      const menuRef = useRef(null)
+      const [updateOpen, setUpdateOpen] = useState(false)
+      const [changelogOpen, setChangelogOpen] = useState(false)
+      const form = svc.form || props.form || null
+
+      useEffect(() => { void hubRefresh() }, [])
+
+      useEffect(() => {
+        let alive = true
+        fetchInventory().then((data) => {
+          if (!alive) return
+          const path = data && data.preferences && data.preferences.trashPath
+          if (typeof path === 'string') setTrashPath(path)
+        }, () => {})
+        return () => { alive = false }
+      }, [])
+
+      useEffect(() => {
+        const ctx = clientContext
+        if (!ctx) return undefined
+        const disposers = []
+        try {
+          const pm = ctx.remote
+          if (pm && typeof pm.$on === 'function') {
+            disposers.push(pm.$on('plugin-manager/changed', () => { void hubRefresh() }))
+          }
+        } catch {}
+        try {
+          if (typeof ctx.on === 'function') {
+            disposers.push(ctx.on('connection/reset', () => { void hubRefresh() }))
+          }
+        } catch {}
+        return () => { for (const dispose of disposers) { try { if (typeof dispose === 'function') dispose() } catch {} } }
+      }, [])
+
+      useEffect(() => {
+        if (!menuOpen) return undefined
+        const onDown = (event) => {
+          if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false)
+        }
+        document.addEventListener('mousedown', onDown)
+        return () => document.removeEventListener('mousedown', onDown)
+      }, [menuOpen])
+
+      const pkg = svc.pkg || {}
+      const current = pkg.version || ''
+      const enabled = svc.enabled !== false
+      const busy = svc.busy
+      const meta = svc.meta || {}
+      const title = meta.title || t('panel.title')
+      const desc = meta.description || ''
+      const stateValue = useVersionState()
+      const latest = stateValue.latest
+      const activeUpdate = stateValue.phase === 'done' && latest && current && compareVersions(latest, current) > 0
+
+      const doToggle = () => {
+        if (busy) return
+        setMenuOpen(false)
+        void hubRunAction(enabled ? 'disable' : 'enable')
+      }
+      const doUninstall = () => {
+        if (busy) return
+        setConfirmOpen(false)
+        setMenuOpen(false)
+        void hubRunAction('uninstall')
+      }
+      const notice = svc.notice || null
+      useEffect(() => {
+        if (!notice) return undefined
+        const timer = setTimeout(() => { hubServiceStore.patch({ notice: null }) }, 2400)
+        return () => clearTimeout(timer)
+      }, [notice])
+      const bannerTone = !enabled ? 'warn' : (notice ? notice.tone : '')
+      const bannerText = !enabled ? t('hub.banner.disabled') : (notice ? notice.text : '')
+
+      return h('div', { className: 'sc-hub', 'data-plugin-detail': VERSION_PLUGIN_NAME },
+        h('div', { className: 'sc-hub-id' },
+          h('span', { className: 'sc-hub-icon', 'aria-hidden': true },
+            meta.icon ? h('img', { src: meta.icon, alt: '' }) : h(CleanupIcon, { size: 28 })),
+          h('div', { className: 'sc-hub-idmain' },
+            h('div', { className: 'sc-hub-title' },
+              h('h1', null, title),
+              h('span', { className: 'sc-hub-badge' }, current ? `v${current}` : 'v—'),
+              h('span', { className: `sc-hub-badge ${hubIsLocal(svc) ? 'sc-hub-badge--local' : 'sc-hub-badge--remote'}` },
+                hubIsLocal(svc) ? t('hub.badge.local') : t('hub.badge.remote')),
+              !enabled ? h('span', { className: 'sc-hub-badge sc-hub-badge--disabled' }, t('hub.badge.disabled')) : null),
+            desc ? h('p', { className: 'sc-hub-desc' }, desc) : null,
+            h('div', { className: 'sc-hub-actions' },
+              activeUpdate ? h('button', {
+                type: 'button', className: 'sc-hub-btn sc-hub-btn--primary', disabled: Boolean(busy),
+                onClick: () => { setUpdateOpen(true) },
+              }, h(VersionIcon, { name: 'up', size: 14 }), t('hub.action.upgrade', { version: latest })) : null,
+              h('button', {
+                type: 'button', className: `sc-hub-btn${!enabled ? ' sc-hub-btn--primary' : ''}`, disabled: Boolean(busy),
+                onClick: doToggle,
+              }, h(VersionIcon, { name: 'power', size: 15 }), busy === 'enable' || busy === 'disable' ? t('hub.banner.busy') : (enabled ? t('hub.action.disable') : t('hub.action.enable'))),
+              h('div', { className: 'sc-hub-morewrap', ref: menuRef },
+                h('button', {
+                  type: 'button', className: 'sc-hub-btn sc-hub-btn--icon', 'aria-label': t('hub.action.more'),
+                  'aria-haspopup': 'menu', 'aria-expanded': menuOpen ? 'true' : 'false', disabled: Boolean(busy),
+                  onClick: () => setMenuOpen((open) => !open),
+                }, h(VersionIcon, { name: 'dots', size: 16 })),
+                menuOpen ? h('div', { className: 'sc-hub-menu', role: 'menu' },
+                  h('button', { type: 'button', className: 'sc-hub-moreitem', role: 'menuitem', onClick: () => { setMenuOpen(false); void checkVersionRemote() } },
+                    h(VersionIcon, { name: 'refresh', size: 14 }), t('hub.menu.recheck')),
+                  h('button', { type: 'button', className: 'sc-hub-moreitem', role: 'menuitem', onClick: () => { setMenuOpen(false); setChangelogOpen(true) } },
+                    h(VersionIcon, { name: 'document', size: 14 }), t('hub.menu.changelog')),
+                  h('a', { className: 'sc-hub-moreitem', href: VERSION_REPO_URL, target: '_blank', rel: 'noreferrer', role: 'menuitem', onClick: () => setMenuOpen(false) },
+                    h(VersionIcon, { name: 'external', size: 14 }), t('hub.menu.github')),
+                  h('div', { className: 'sc-hub-moresep', role: 'separator' }),
+                  h('button', { type: 'button', className: 'sc-hub-moreitem sc-hub-moreitem--danger', role: 'menuitem', onClick: () => { setConfirmOpen(true); setMenuOpen(false) } },
+                    h(VersionIcon, { name: 'trash', size: 14 }), t('hub.menu.uninstall'))) : null)))),
+
+        bannerText ? h('div', { className: 'sc-hub-banner', 'data-tone': bannerTone, role: 'status' },
+          h(VersionIcon, { name: bannerTone === 'warn' ? 'alert' : 'check', size: 15 }),
+          h('span', null, bannerText),
+          !enabled ? h('button', { type: 'button', className: 'sc-hub-btn sc-hub-btn--sm', disabled: Boolean(busy), onClick: doToggle }, t('hub.action.enable')) : null) : null,
+
+        h('div', { className: 'sc-hub-tabs', role: 'tablist', 'aria-label': t('panel.title') },
+          h('button', { type: 'button', role: 'tab', className: 'sc-hub-tab', id: 'scHubTabSettings', 'aria-selected': tab === 'settings' ? 'true' : 'false', 'aria-controls': 'scHubPageSettings', onClick: () => setTab('settings') }, t('hub.tab.settings')),
+          h('button', { type: 'button', role: 'tab', className: 'sc-hub-tab', id: 'scHubTabOverview', 'aria-selected': tab === 'overview' ? 'true' : 'false', 'aria-controls': 'scHubPageOverview', onClick: () => setTab('overview') }, t('hub.tab.overview'))),
+
+        h('div', { className: 'sc-hub-grid' },
+          h('div', { className: 'sc-hub-main' },
+            h('section', { id: 'scHubPageSettings', role: 'tabpanel', 'aria-labelledby': 'scHubTabSettings', className: 'sc-hub-page', hidden: tab !== 'settings' },
+              h(PluginSettingsCard, { configForm: form, trashPath })),
+            h('section', { id: 'scHubPageOverview', role: 'tabpanel', 'aria-labelledby': 'scHubTabOverview', className: 'sc-hub-page', hidden: tab !== 'overview' },
+              h(HubOverview))),
+          h(HubVersionRail)),
+
+        confirmOpen ? h('div', { className: 'sc-ver-modal-veil', role: 'presentation', onMouseDown: (event) => { if (event.target === event.currentTarget) setConfirmOpen(false) } },
+          h('div', { className: 'sc-ver-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('hub.uninstall.title') },
+            h('div', { className: 'sc-ver-dialog-head' },
+              h('h3', null, t('hub.uninstall.title')),
+              h('button', { type: 'button', className: 'sc-ver-dialog-x', 'aria-label': t('action.close'), onClick: () => setConfirmOpen(false) }, '×')),
+            h('div', { className: 'sc-ver-dialog-body' },
+              h('p', { className: 'sc-ver-up-note' }, t('hub.uninstall.desc')),
+              h('p', { className: 'sc-ver-up-note' }, t('hub.uninstall.keep'))),
+            h('div', { className: 'sc-ver-dialog-foot' },
+              h('button', { type: 'button', className: 'sc-ver-action', onClick: () => setConfirmOpen(false) }, t('action.cancel')),
+              h('button', { type: 'button', className: 'sc-ver-action', style: { background: 'var(--dsw-alias-state-error-primary)', color: '#fff', borderColor: 'transparent' }, disabled: Boolean(busy), onClick: doUninstall }, t('hub.uninstall.confirm'))))) : null,
+
+        updateOpen && activeUpdate ? h(VersionUpdateDialog, { current, latest, onClose: () => setUpdateOpen(false) }) : null,
+        changelogOpen ? h(VersionChangelogDialog, { onClose: () => setChangelogOpen(false) }) : null)
+    }
+
+    function hubRegisterSection(ctx) {
+      const registerSection = (scope) => {
+        try {
+          hubServiceStore.patch({ hubActive: true })
+          scope.effect(() => scope.pluginSections.register({
+            id: HUB_SECTION_ID,
+            order: 0,
+            source: {
+              getSnapshot: () => ({
+                label: t('panel.title'),
+                ownedPackages: [VERSION_PLUGIN_NAME],
+                entries: [{ id: HUB_SECTION_ENTRY, label: t('panel.title'), enabled: hubServiceStore.get().enabled !== false }],
+              }),
+              subscribe: (listener) => {
+                hubSectionListeners.add(listener)
+                return () => hubSectionListeners.delete(listener)
+              },
+            },
+          }), 'dsh-session-cleanup: hub section')
+        } catch (error) {
+          console.warn('[dsh-session-cleanup] registering hub plugin section failed:', error)
+        }
+      }
+      try {
+        ctx.slots.inject('plugins.section.detail', () => ctx.slots.register({
+          name: 'plugins.section.detail',
+          key: HUB_SECTION_ID,
+          locale: NS,
+        }, HubDetailPage))
+      } catch (error) {
+        console.warn('[dsh-session-cleanup] registering custom detail page failed:', error)
+      }
+      try {
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['pluginSections'], (scope) => { registerSection(scope) })
+        } else if (ctx.pluginSections) {
+          registerSection(ctx)
+        }
+      } catch (error) {
+        console.warn('[dsh-session-cleanup] waiting for pluginSections failed:', error)
+      }
+      try {
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['remote', 'remote:pluginManager'], (scope) => {
+            const pm = (scope.remote && scope.remote.pluginManager)
+              || (typeof scope.get === 'function' ? scope.get('remote:pluginManager') : undefined)
+            if (!pm || typeof pm.listBundles !== 'function') return
+            hubServiceStore.patch({ pm })
+            void hubRefresh(pm)
+          })
+        }
+      } catch (error) {
+        console.warn('[dsh-session-cleanup] waiting for remote pluginManager failed in hub:', error)
+      }
+      // 同一份 configForms 表单：原生设置页与自定义详情页共用，写入仍走 DSH 配置系统。
+      try {
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['pluginNavigation'], (scope) => {
+            if (scope.pluginNavigation) hubServiceStore.patch({ nav: scope.pluginNavigation })
+          })
+        }
+      } catch (error) {
+        console.warn('[dsh-session-cleanup] waiting for pluginNavigation failed:', error)
+      }
+      try {
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['configForms'], (scope) => {
+            const configForms = scope.configForms || (typeof scope.get === 'function' ? scope.get('configForms') : undefined)
+            if (!configForms || typeof configForms.get !== 'function') return
+            const bindForm = () => {
+              const form = configForms.get('dsh-session-cleanup')
+              hubServiceStore.patch({ form })
+              return () => hubServiceStore.patch({ form: null })
+            }
+            try {
+              if (typeof configForms.whileServed === 'function' && typeof scope.effect === 'function') {
+                scope.effect(() => configForms.whileServed(['dsh-session-cleanup'], bindForm), 'dsh-session-cleanup: hub settings form')
+              } else {
+                bindForm()
+              }
+            } catch (error) {
+              console.warn('[dsh-session-cleanup] binding hub config form failed:', error)
+            }
+          })
+        }
+      } catch (error) {
+        console.warn('[dsh-session-cleanup] waiting for configForms failed in hub:', error)
+      }
+    }
+
+
     /* ------------------------------------------------------ 主页面 */
 
 
@@ -3296,10 +5252,9 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       const [query, setQuery] = useState('')
       const [sort, setSort] = useState(null)
       const [page, setPage] = useState(1)
-      const [pageSize, setPageSize] = useState(10)
       const [dialog, setDialog] = useState(null)
       const [notice, setNotice] = useState(null)
-      const [settings, setSettings] = useState({ retention: 7, autoSweep: true, allowRunning: false, keepBackup: true })
+      const pageSize = prefs.pageSize
       const [scannedAt, setScannedAt] = useState(Date.now())
       const [heatMode, setHeatMode] = useState('sessions')
       const [rangeMode, setRangeMode] = useState('30d')
@@ -3468,6 +5423,18 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         await reload()
       }, [reload])
 
+      const openPluginSettings = useCallback(() => {
+        // 设置中心已迁到 DSH 原生插件详情页（plugins.bundle.config）；
+        // 通过 pluginNavigation.openBundle 跳过去，不再打开旧的内嵌弹窗。
+        try {
+          const nav = hubServiceStore.get().nav
+            || (typeof clientContext?.get === 'function' ? clientContext.get('pluginNavigation') : undefined)
+          if (nav && typeof nav.openSection === 'function') { nav.openSection(HUB_SECTION_ID, HUB_SECTION_ENTRY); return }
+          if (nav && typeof nav.openBundle === 'function') { nav.openBundle('dsh-session-cleanup'); return }
+        } catch {}
+        setDialog({ kind: 'settings', legacy: true })
+      }, [])
+
       const orphanBytes = totals.orphanBytes + totals.orphanCacheBytes
       const spaceTotal = totals.sessionBytes + totals.sessionCacheBytes + totals.trashBytes + orphanBytes
 
@@ -3502,7 +5469,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 
             // 左侧组：设置 / 重新扫描 / 新版本
             h('div', { className: 'sc-toolbar' },
-              h('button', { type: 'button', className: 'sc-pill', onClick: () => setDialog({ kind: 'settings' }) },
+              h('button', { type: 'button', className: 'sc-pill', onClick: openPluginSettings },
                 h(GearIcon), t('action.settings')),
               h('button', { type: 'button', className: 'sc-pill', onClick: rescan, disabled: busy },
                 h(RefreshIcon), t('action.rescan'),
@@ -3694,11 +5661,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           h('span', null, t('hint.orphans'))),
         h('div', { className: 'sc-kv' },
           h(KvRow, { label: t('orphan.dirs'), value: `${orphans.length} · ${formatBytes(totals.orphanBytes)}`, percent: orphans.length ? 100 : 0, color: 'var(--sc-accent)' }),
-          h(KvRow, { label: t('orphan.caches'), value: `${orphanCaches.length} · ${formatBytes(totals.orphanCacheBytes)}`, percent: orphanCaches.length ? 100 : 0, color: 'var(--sc-ok)' })),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center', gap: 9 } },
-            h(Switch, { checked: settings.keepBackup, label: t('settings.keepBackup'), onChange: (v) => setSettings({ ...settings, keepBackup: v }) }),
-            h('span', { className: 'sc-help' }, t('settings.keepBackup.hint'))))) : null,
+          h(KvRow, { label: t('orphan.caches'), value: `${orphanCaches.length} · ${formatBytes(totals.orphanCacheBytes)}`, percent: orphanCaches.length ? 100 : 0, color: 'var(--sc-ok)' }))) : null,
 
         // ---------- 弹窗：回收站 ----------
         dialog && dialog.kind === 'trash' ? h(Modal, {
@@ -3797,77 +5760,17 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             h('span', { className: 'sc-help' },
               `${t('range.today')} / ${t('range.7d')} / ${t('range.30d')}`)))) : null,
 
-        // ---------- 弹窗：设置 ----------
+        // ---------- 弹窗：设置（旧入口，仅当无法跳转到原生插件页时兜底） ----------
         dialog && dialog.kind === 'settings' ? h(Modal, {
           title: t('action.settings'),
           onClose: () => setDialog(null),
           compact: true,
           footer: [
-            h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
-            h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--primary', onClick: () => setDialog(null) }, t('action.save')),
+            h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.close')),
           ],
         },
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.retention')),
-          h('div', { className: 'sc-field-c' },
-            h('input', {
-              className: 'sc-input', type: 'number', min: 0, max: 365,
-              value: settings.retention,
-              onChange: (e) => setSettings({ ...settings, retention: Number(e.target.value) }),
-            }))),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.pageSize')),
-          h('div', { className: 'sc-field-c' },
-            h('div', { className: 'sc-seg', role: 'group' },
-              [5, 10, 20, 50].map((n) => h('button', {
-                key: n, type: 'button',
-                'aria-pressed': pageSize === n ? 'true' : 'false',
-                onClick: () => { setPageSize(n); setPage(1) },
-              }, String(n)))))),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.autoSweep')),
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
-            h(Switch, { checked: settings.autoSweep, label: t('settings.autoSweep'), onChange: (v) => setSettings({ ...settings, autoSweep: v }) }))),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.allowRunning')),
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
-            h(Switch, { checked: settings.allowRunning, label: t('settings.allowRunning'), onChange: (v) => setSettings({ ...settings, allowRunning: v }) }))),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.directDelete')),
-          h('div', { className: 'sc-field-c', style: { flexDirection: 'row', alignItems: 'center' } },
-            h(Switch, { checked: prefs.directDelete, label: t('settings.directDelete'), onChange: (v) => prefsStore.set({ directDelete: v }) }))),
-        h('div', { className: 'sc-field' },
-          h('div', { className: 'sc-field-l' }, t('settings.location')),
-          h('div', { className: 'sc-field-c' },
-            h('input', { className: 'sc-input', type: 'text', readOnly: true, value: data ? `${data.home}/trash/dsh-session-cleanup` : '' }))),
-
-        // ---- 关于：插件名 / 版本 / 作者 / 协议 ----
-        h('div', { className: 'sc-about' },
-          h('div', { className: 'sc-about-h' }, t('settings.about')),
-          h('dl', { className: 'sc-about-list' },
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.name')),
-              h('dd', null, (data && data.plugin ? data.plugin.name : 'dsh-session-cleanup'))),
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.version')),
-              h('dd', null, h('code', null, `v${data && data.plugin ? data.plugin.version : '0.1.0'}`))),
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.author')),
-              h('dd', null, (data && data.plugin ? data.plugin.author : 'FelixSun'))),
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.license')),
-              h('dd', null, (data && data.plugin ? data.plugin.license : 'Apache-2.0'))),
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.repo')),
-              h('dd', null,
-                h('a', {
-                  href: (data && data.plugin ? data.plugin.repository : 'https://github.com/FelixRaySun/dsh-session-cleanup'),
-                  target: '_blank',
-                  rel: 'noreferrer',
-                }, t('settings.repo.open')))),
-            h('div', { className: 'sc-about-row' },
-              h('dt', null, t('settings.dshRange')),
-              h('dd', null, h('code', null, (data && data.plugin ? data.plugin.dshTested : '>=0.2.2-rc.5 <0.3.0'))))))) : null)
+        h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--muted)' } },
+          t('settings.nativeHint'))) : null)
     }
 
 
@@ -3877,6 +5780,53 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       inject: ['slots'],
       apply(ctx) {
         clientContext = ctx
+        // 原生插件详情页 → 设置：注册 plugins.bundle.config，key 为 bundle 包名。
+        // 配置表单由 DSH 的 configForms 提供（volatile 字段，改动立即生效）。
+        try {
+          if (typeof ctx.inject === 'function') {
+            ctx.inject(['configForms'], (scope) => {
+              const configForms = scope.configForms || (typeof scope.get === 'function' ? scope.get('configForms') : undefined)
+              const registerCard = () => {
+                const form = configForms && typeof configForms.get === 'function'
+                  ? configForms.get('dsh-session-cleanup')
+                  : undefined
+                return scope.slots.inject('plugins.bundle.config', () => scope.slots.register({
+                  name: 'plugins.bundle.config',
+                  key: 'dsh-session-cleanup',
+                  locale: NS,
+                  inject: () => ({ configForm: form }),
+                }, PluginSettingsPage))
+              }
+              try {
+                if (configForms && typeof configForms.whileServed === 'function') {
+                  scope.effect(() => configForms.whileServed(['dsh-session-cleanup'], registerCard), 'dsh-session-cleanup: plugin settings page')
+                } else {
+                  registerCard()
+                }
+              } catch (error) {
+                console.warn('[dsh-session-cleanup] registering the plugin settings form failed:', error)
+              }
+            })
+          }
+        } catch (error) {
+          console.warn('[dsh-session-cleanup] waiting for configForms failed:', error)
+        }
+        // 原生插件详情页：版本信息区、头部检查更新动作、停用徽标。
+        // 仅使用 DSH 公开的 plugins.detail.* 槽位，不覆盖宿主 DOM。
+        try {
+          const registerDetail = (name, id, order, component) => {
+            ctx.slots.inject(name, () => ctx.slots.register({
+              name, id, order, locale: NS,
+            }, component))
+          }
+          registerDetail('plugins.detail.actions', 'dsh-session-cleanup.version-actions', 100, PluginVersionActions)
+          registerDetail('plugins.detail.section', 'dsh-session-cleanup.version-section', 100, PluginVersionSection)
+        } catch (error) {
+          console.warn('[dsh-session-cleanup] registering plugin detail contributions failed:', error)
+        }
+
+        hubRegisterSection(ctx)
+
         // locale 服务晚于 apply 就绪：先试一次，拿不到就等它
         if (!attachLocale(ctx) && typeof ctx.inject === 'function') {
           try {
