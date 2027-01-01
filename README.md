@@ -4,11 +4,11 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.5-green.svg)](package.json)
-[![Version](https://img.shields.io/badge/version-1.2.5-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.2.6-blue.svg)](package.json)
 
 作者：[FelixSun](https://github.com/FelixRaySun)
 
-> 当前版本：**v1.2.5**
+> 当前版本：**v1.2.6**
 > 支持 DSH `>=0.2.2-rc.5`（已验证 `0.2.2-rc.5` / `0.3.0-rc.1` / `0.4.0-rc.1`）
 
 DSH 只有归档：归档只往一个 id 数组里加一项，日志文件一个字节都不动。这个插件补上磁盘清理层：通过官方 API 热解绑会话，把日志原子移动到保留 7 天的回收站，并清理孤儿日志目录与投影缓存。整个删除过程**不需要退出应用、不需要手改 `workspace.json`**。
@@ -169,8 +169,8 @@ DSH 从不驱逐打开过的会话，`ctx.sessions.list()` 长期包含大量历
 
 - 右侧版本信息栏（设置 / 概述两个标签共用、位置不动）显示状态卡与 11 项事实：当前版本、最新版本、安装方式、发布渠道、代码来源、包名、作者、开源协议、DSH 支持、已验证、发布包，底部有 GitHub 仓库与更新日志入口
 - 版式对齐原型，但数据全部来自真实宿主：本机为 `link:` 安装，因此安装方式显示「本地源码（link）」、发布渠道显示「本地开发」、代码来源显示真实 `link:` 路径；只有 registry / 固定 commit Git 安装才显示「远程插件」与「GitHub Release」
-- 版本检查只发出只读 GET 请求，不修改本地文件；支持「检查更新 / 重新检查」，并区分三种状态：有可用更新、当前已是最新、本地版本较新（远端 main 低于本地）。当前远端 main 为 `1.2.4`、本地 `1.2.5`，因此显示「本地版本较新」
-- **更新日志**弹层列出 v1.2.5 → v1.1.0 的版本摘要
+- 版本检查只发出只读 GET 请求，不修改本地文件；支持「检查更新 / 重新检查」，并区分三种状态：有可用更新、当前已是最新、本地版本较新（远端 main 低于本地）。当前远端 main 为 `1.2.5`、本地 `1.2.6`，因此显示「本地版本较新」
+- **更新日志**弹层列出 v1.2.6 → v1.1.0 的版本摘要
 - 检测到新版本时，页头显示「升级到 vX」主按钮；弹层展示版本跃迁、远端来源、发布包与更新摘要；**不会自行替换文件**——DSH 原生自动升级只覆盖 npm registry 安装与固定完整 commit 的 Git 安装，本项目当前是本地源码 / GitHub 简写安装，插件给出 `git pull` 后重新启用或重新安装的手动步骤，并链接 GitHub Releases
 - 停用 / 启用 / 卸载调用 DSH 的 `pluginManager` 接口（与原生页同一套实现）。停用后自定义页随客户端插件一起卸载，回到原生插件详情页；重新启用后自定义分区与详情页恢复
 - 自定义详情页所在分区归属于「我的」插件列表中的独立分组，原「已安装」分组不再重复列出该插件
@@ -193,7 +193,7 @@ DSH 从不驱逐打开过的会话，`ctx.sessions.list()` 长期包含大量历
 
 ## 安装
 
-### 从源码（当前 v1.2.5）
+### 从源码（当前 v1.2.6）
 
 ```bash
 git clone https://github.com/FelixRaySun/dsh-session-cleanup.git
@@ -202,7 +202,7 @@ cd dsh-session-cleanup
 
 在 **DSH → 插件 → 从本地目录安装** 里选择克隆下来的目录，或通过本地软链安装到目标 profile。
 
-> `dist/` 中保留了历史版本的打包文件（1.2.0 及更早）；当前封板版本以本地源码软链方式安装。v1.2.5 将设置中心迁到 DSH 原生插件详情页并接入真实配置。
+> `dist/` 中保留了历史版本的打包文件（1.2.5 及更早）；当前版本 v1.2.6 以本地源码软链方式安装。v1.2.5 将设置中心迁到 DSH 原生插件详情页并接入真实配置，v1.2.6 集中修复会话管理交互并新增真取消归档。
 
 安装后在侧栏出现「会话清理」入口。
 
@@ -291,6 +291,7 @@ GET /api/dsh-session-cleanup/inventory
 
 ## 文档与更新日志
 
+- [更新日志 v1.2.6](docs/RELEASE-v1.2.6.md)
 - [更新日志 v1.2.5](docs/RELEASE-v1.2.5.md)
 - [更新日志 v1.2.4](docs/RELEASE-v1.2.4.md)（已封板）
 - [更新日志 v1.2.3](docs/RELEASE-v1.2.3.md)（已封板）

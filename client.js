@@ -171,6 +171,12 @@ window.__ModuleLoader__.load({
       'stat.trash.value': '{n} item(s) · {size}',
       'stat.trash.sub': '{busy} busy · ready to empty',
       'stat.trash.subWarn': '{busy} busy · confirmation needed',
+      'stat.trash.subEmpty': 'Empty',
+      'stat.trash.subBatches': '{expired} expired · {waiting} waiting',
+      'op.migrate': 'Move',
+      'result.unarchived': 'Unarchived {n} session(s).',
+      'trash.batchMeta': '{n} item(s) · {size}',
+      'trash.purgeOne': 'Purge',
       'stat.orphan.healthy': 'Healthy',
       'stat.orphan.attention': 'Needs cleanup',
       'stat.average.formula': '(logs + cache) ÷ {n}',
@@ -256,6 +262,7 @@ window.__ModuleLoader__.load({
       'settings.retentionWarn': '0 lets you delete permanently at any time — not recommended.',
       'settings.directDeleteAlert': 'Direct delete mode is on: deleting removes the log directory without a recycle-bin manifest, so it cannot be restored.',
       'settings.reset': 'Reset to defaults',
+      'settings.pageSize.unit': '{n} rows',
       'settings.retention.unitShort': 'days',
       'settings.autoSave': 'Changes are saved automatically',
       'settings.nativeHint': 'Open this plugin\'s page under Plugins to change its settings: the settings form now lives on the DSH plugin detail page.',
@@ -477,6 +484,7 @@ window.__ModuleLoader__.load({
       'col.recent': '最近活动',
       'filter.all': '全部',
       'op.delete': '删除',
+      'op.migrate': '迁移',
       'op.recycle': '回收',
       'op.stop': '停止',
       'op.unarchive': '取消归档',
@@ -487,7 +495,8 @@ window.__ModuleLoader__.load({
       'purge.warning': '此操作不可恢复。与移到回收站不同，这里不会保留任何副本，也不会写入 manifest。',
       'result.needHost': '这个操作需要宿主先重新加载该会话。',
       'result.trashed': '已移动 {n} 个会话到回收站，{size}。',
-      'search.placeholder': '搜索标题或路径…',
+      'result.unarchived': '已取消归档 {n} 个会话。',
+      'search.placeholder': '搜索标题、工作区或路径…',
       'section.space': '空间分析',
       'section.status': '会话状态',
       'settings.allowRunning': '允许删除运行中',
@@ -547,6 +556,10 @@ window.__ModuleLoader__.load({
       'stat.trash.value': '{n} 项 · {size}',
       'stat.trash.sub': '{busy} 个有任务 · 可清空',
       'stat.trash.subWarn': '{busy} 个有任务 · 需确认',
+      'stat.trash.subEmpty': '暂无待清理批次',
+      'stat.trash.subBatches': '可清空 {expired} 批 · 保留中 {waiting} 批',
+      'trash.batchMeta': '{n} 项 · {size}',
+      'trash.purgeOne': '清空',
       'stat.orphan.healthy': '健康',
       'stat.orphan.attention': '待清理',
       'stat.average.formula': '（日志+缓存）÷ {n}',
@@ -632,6 +645,7 @@ window.__ModuleLoader__.load({
       'settings.retentionWarn': '设为 0 表示随时可永久删除，不推荐',
       'settings.directDeleteAlert': '已开启直接删除模式：删除操作将直接移除日志目录，不会写入回收站 manifest，也无法还原。',
       'settings.reset': '恢复默认',
+      'settings.pageSize.unit': '{n} 条',
       'settings.retention.unitShort': '天',
       'settings.autoSave': '改动会立即保存',
       'settings.nativeHint': '请在「插件」中找到「会话清理」的详情页修改设置：设置表单已迁到 DSH 原生插件详情页。',
@@ -1267,17 +1281,25 @@ window.__ModuleLoader__.load({
         const done = results.filter((item) => item.ok)
         const busy = results.filter((item) => !item.ok && item.code === 'busy')
         const failed = results.filter((item) => !item.ok && item.code !== 'busy')
+        const parts = []
+        let action = null
         if (done.length > 0) {
           selectionStore.remove(done.map((item) => item.id))
           refreshBus.bump()
           const title = data.targetWorkspaceTitle || targetTitle || ''
-          showToast(t('toast.migrated', { n: done.length, title }), 'ok', {
+          parts.push(t('toast.migrated', { n: done.length, title }))
+          action = {
             label: t('toast.undo'),
             onClick: () => { void undoMigrate(done) },
-          })
+          }
         }
-        if (busy.length > 0) showToast(t('toast.busyBlocked', { n: busy.length }), 'error')
-        if (failed.length > 0) showToast(t('toast.migrateFailed', { n: failed.length }), 'error')
+        if (busy.length > 0) parts.push(t('toast.busyBlocked', { n: busy.length }))
+        if (failed.length > 0) parts.push(t('toast.migrateFailed', { n: failed.length }))
+        if (parts.length > 0) {
+          const hasIssue = busy.length > 0 || failed.length > 0
+          const tone = hasIssue ? (done.length > 0 ? 'warn' : 'error') : 'ok'
+          showToast(parts.join(' · '), tone, action)
+        }
       } catch (failure) {
         const suffix = failure && failure.code ? ` (${failure.code})` : ''
         showToast(t('toast.migrateFailed', { n: cleanIds.length }) + suffix, 'error')
@@ -1323,13 +1345,19 @@ window.__ModuleLoader__.load({
           const results = Array.isArray(data.results) ? data.results : []
           const done = results.filter((item) => item.ok)
           const busy = results.filter((item) => !item.ok && item.code === 'busy')
+          const parts = []
           if (done.length > 0) {
             selectionStore.remove(done.map((item) => item.id))
             refreshBus.bump()
-            showToast(t('toast.deleted', { n: done.length }), 'ok')
+            parts.push(t('toast.deleted', { n: done.length }))
           }
-          if (busy.length > 0) showToast(t('toast.busyBlocked', { n: busy.length }), 'error')
-          if (done.length === 0 && busy.length === 0) showToast(t('toast.deleteFailed'), 'error')
+          if (busy.length > 0) parts.push(t('toast.busyBlocked', { n: busy.length }))
+          if (parts.length === 0) {
+            showToast(t('toast.deleteFailed'), 'error')
+          } else {
+            const tone = busy.length > 0 ? (done.length > 0 ? 'warn' : 'error') : 'ok'
+            showToast(parts.join(' · '), tone)
+          }
         } catch {
           showToast(t('toast.deleteFailed'), 'error')
         }
@@ -1701,9 +1729,9 @@ button.sc-metric:hover .sc-metric-arrow{color:var(--muted);transform:translateX(
 .sc-table td.sc-td-ops{text-align:center;padding-left:0;padding-right:0}
 /* 行内操作常驻显示，不依赖悬停 */
 .sc-row-ops{
-  display:inline-flex;gap:6px;align-items:center;justify-content:center;
+  display:inline-flex;gap:5px;align-items:center;justify-content:center;
 }
-.sc-row-ops .sc-btn{height:22px;padding:0;font-size:11px;width:58px;justify-content:center;white-space:nowrap}
+.sc-row-ops .sc-btn{height:22px;padding:0 7px;font-size:11px;min-width:44px;justify-content:center;white-space:nowrap}
 
 /* ---------------------------------------------------------------- 标签 */
 .sc-tag{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:var(--r-pill);font-size:11px;font-weight:540;white-space:nowrap}
@@ -2038,7 +2066,10 @@ button.sc-metric:hover .sc-metric-arrow{color:var(--muted);transform:translateX(
 .sc-trash-head .sc-th-main{flex:1 1 auto;min-width:0}
 .sc-trash-head .sc-th-days{flex:0 0 auto;white-space:nowrap;margin-left:auto;margin-right:11px}
 .sc-trash-head .sc-th-actions{flex:0 0 170px;text-align:right}
-.sc-trash-row{display:flex;align-items:center;gap:11px;padding:4.5px 15px;border-bottom:1px solid var(--hair);min-width:0}
+.sc-trash-list{
+  border:1px solid var(--hair);border-radius:10px;overflow:auto;max-height:240px;
+}
+.sc-trash-row{display:flex;align-items:center;gap:10px;padding:7px 11px;border-bottom:1px solid var(--hair);min-width:0}
 .sc-trash-row:last-child{border-bottom:0}
 .sc-trash-row:hover{background:var(--hover)}
 .sc-trash-main{display:flex;flex-direction:column;gap:0;min-width:0;flex:1 1 auto;line-height:1.35}
@@ -2271,6 +2302,7 @@ button.sc-metric:hover .sc-metric-arrow{color:var(--muted);transform:translateX(
 .sc-heat-cell[data-level="4"]{background:color-mix(in srgb,var(--sc-accent) 92%,transparent)}
 button.sc-heat-cell{cursor:pointer}
 button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-accent) 70%,transparent)}
+button.sc-heat-cell[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .sc-heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding-top:6px}
 .sc-heat-legend>.sc-heat-cell{width:10px;height:10px;border-radius:20%;flex:0 0 10px}
 .sc-heat-key{color:var(--muted);font-size:10px;margin:0 2px}
@@ -2862,8 +2894,22 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 .sc-hub-moreitem{appearance:none;border:0;background:transparent;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;font-size:12.5px;line-height:1.25;color:var(--sh-ink);text-align:left;text-decoration:none}
 .sc-hub-moreitem:hover{background:var(--sh-hover)}
 .sc-hub-moreitem svg{flex:none;color:var(--sh-muted)}
+.sc-set-copy{
+  appearance:none;height:26px;padding:0 10px;border-radius:7px;flex:none;cursor:pointer;
+  border:1px solid var(--ss-line);background:var(--ss-card);color:var(--ss-ink);
+  font-size:12px;font-weight:500;white-space:nowrap;
+  transition:background-color .14s ease,border-color .14s ease;
+}
+.sc-set-copy:hover{background:var(--ss-hover)}
+.sc-hub[data-disabled="true"] .sc-hub-tabs,
+.sc-hub[data-disabled="true"] .sc-hub-grid{opacity:.46;pointer-events:none;user-select:none}
 .sc-hub-moreitem--danger{color:var(--sh-danger)}
 .sc-hub-moreitem--danger svg{color:var(--sh-danger)}
+.sc-hub-moreitem--danger:hover{background:color-mix(in srgb,var(--sh-danger) 10%,transparent)}
+.sc-hub-keep{
+  margin:0;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.55;
+  background:var(--sh-sunk2);border:1px solid var(--sh-hair);color:var(--sh-muted);
+}
 .sc-hub-moresep{height:1px;background:var(--sh-hair);margin:4px 6px}
 .sc-hub-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:12.5px;line-height:1.5;color:var(--sh-muted);border:1px solid var(--sh-line);background:var(--sh-sunk2)}
 .sc-hub-banner[data-tone="warn"]{border-color:color-mix(in srgb,var(--sh-warn) 34%,transparent);background:color-mix(in srgb,var(--sh-warn) 8%,transparent)}
@@ -2902,8 +2948,9 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 .sc-hub-feat-d{font-size:12px;line-height:1.58;color:var(--sh-muted)}
 .sc-hub-table{border:1px solid var(--sh-hair);border-radius:11px;overflow:hidden;background:var(--sh-card)}
 .sc-hub-thead,.sc-hub-tr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:8px 13px}
-.sc-hub-thead{background:var(--sh-sunk);font-size:11.5px;color:var(--sh-faint);font-weight:500}
-.sc-hub-tr{padding:10px 13px;border-top:1px solid var(--sh-hair);font-size:12.5px;line-height:1.58}
+.sc-hub-thead{background:var(--sh-sunk2);border-bottom:1px solid var(--sh-hair);font-size:11.5px;color:var(--sh-muted);font-weight:600}
+.sc-hub-tr{padding:9px 13px;border-top:1px solid var(--sh-hair);font-size:12.5px;line-height:1.55;align-items:baseline}
+.sc-hub-tr:first-of-type{border-top:0}
 .sc-hub-tr .k{font-weight:500;color:var(--sh-ink)}
 .sc-hub-tr .v{color:var(--sh-muted);min-width:0;overflow-wrap:anywhere}
 .sc-hub-thead--3,.sc-hub-tr--3{grid-template-columns:92px minmax(0,1fr) 70px}
@@ -2911,8 +2958,8 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 .sc-hub-badge-yes,.sc-hub-badge-no{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:550;white-space:nowrap}
 .sc-hub-badge-yes{background:color-mix(in srgb,var(--sh-ok) 12%,transparent);color:var(--sh-ok)}
 .sc-hub-badge-no{background:color-mix(in srgb,var(--sh-danger) 10%,transparent);color:var(--sh-danger)}
-.sc-hub-code{border:1px solid var(--sh-hair);border-radius:11px;overflow:hidden;background:var(--sh-card)}
-.sc-hub-code-h{padding:7px 13px;background:var(--sh-sunk);font-size:11.5px;color:var(--sh-faint);font-weight:500}
+.sc-hub-code{border:1px solid var(--sh-line);border-radius:11px;overflow:hidden;background:var(--sh-sunk2)}
+.sc-hub-code-h{padding:7px 13px;font-size:11.5px;color:var(--sh-muted);font-weight:580;border-bottom:1px solid var(--sh-hair)}
 .sc-hub-code pre{margin:0;padding:11px 13px;font-family:var(--dsw-font-family-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px;line-height:1.6;color:var(--sh-ink);overflow-x:auto}
 .sc-hub-note{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--sh-muted)}
 .sc-hub-kv{display:flex;flex-direction:column;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid var(--sh-hair)}
@@ -3172,7 +3219,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
      * 分档：0 / 1 / 2 / 3+ 会话，四档颜色由浅到深。
      */
     function Heatmap(props) {
-      const { days, trashDays, mode, onModeChange, onPickDate } = props
+      const { days, trashDays, mode, onModeChange, onPickDate, activeDate } = props
 
       /**
        * 三种模式的数据源：
@@ -3275,6 +3322,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                         type: clickable ? 'button' : undefined,
                         className: 'sc-heat-cell',
                         'data-level': String(level),
+                        'aria-pressed': clickable && activeDate === cell.key ? 'true' : undefined,
                         title: tipFor(cell),
                         'aria-label': clickable ? tipFor(cell) : undefined,
                         onClick: clickable ? () => onPickDate(cell.key) : undefined,
@@ -3440,27 +3488,36 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 
     const OPS_BY_STATUS = {
       deletable: [{ id: 'trash', label: () => t('op.recycle'), variant: 'ghost' },
+                  { id: 'migrate', label: () => t('op.migrate'), variant: 'ghost' },
                   { id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost' }],
-      archived:  [{ id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost' },
-                  { id: 'unarchive', label: () => t('op.unarchive'), variant: 'ghost' }],
-      busy:      [{ id: 'stop', label: () => t('op.stop'), variant: 'ghost' },
-                  { id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost', disabled: true }],
+      archived:  [{ id: 'unarchive', label: () => t('op.unarchive'), variant: 'ghost' },
+                  { id: 'migrate', label: () => t('op.migrate'), variant: 'ghost' },
+                  { id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost' }],
+      busy:      [{ id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost', disabled: true, title: () => t('hint.live') }],
       resident:  [{ id: 'trash', label: () => t('op.recycle'), variant: 'ghost' },
+                  { id: 'migrate', label: () => t('op.migrate'), variant: 'ghost' },
                   { id: 'purge', label: () => t('op.delete'), variant: 'danger-ghost' }],
       nolog:     [],
     }
 
+    function buildPageList(current, total) {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+      const pages = [1]
+      const left = Math.max(2, current - 1)
+      const right = Math.min(total - 1, current + 1)
+      if (left > 2) pages.push('…')
+      for (let p = left; p <= right; p += 1) pages.push(p)
+      if (right < total - 1) pages.push('…')
+      pages.push(total)
+      return pages
+    }
+
     function SessionTable(props) {
       const { sessions, selected, onToggle, onToggleAll, onRowAction, filter, onFilter,
-        query, onQuery, sort, onSort, page, pageSize, onPage, rangeLabel, onClearRange } = props
+        query, onQuery, sort, onSort, page, pageSize, onPage, rangeLabel, onClearRange, submitting } = props
 
       const visible = useMemo(() => {
         let list = sessions
-        if (filter) list = list.filter((s) => statusKeyOf(s) === filter)
-        if (query) {
-          const q = query.toLowerCase()
-          list = list.filter((s) => `${s.title} ${s.cwd || ''}`.toLowerCase().includes(q))
-        }
         if (sort !== null && sort !== undefined) {
           const direction = sort.dir === 'asc' ? 1 : -1
           const statusOrder = { deletable: 0, archived: 1, busy: 2, resident: 3, nolog: 4 }
@@ -3485,7 +3542,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           })
         }
         return list
-      }, [sessions, filter, query, sort])
+      }, [sessions, sort])
 
       const totalPages = Math.max(1, Math.ceil(visible.length / pageSize))
       const safePage = Math.min(page, totalPages)
@@ -3538,7 +3595,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             h('col', { style: { width: 34 } }), h('col', { style: { width: '100%' } }),
             h('col', { style: { width: 96 } }), h('col', { style: { width: 92 } }),
             h('col', { style: { width: 80 } }), h('col', { style: { width: 88 } }),
-            h('col', { style: { width: 168 } })),
+            h('col', { style: { width: 184 } })),
           h('thead', null, h('tr', null,
             h('th', { className: 'sc-td-check' },
               h('input', {
@@ -3581,15 +3638,15 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                       // 并把 title 换成批量提示，避免用户以为只删这一行。
                       ops.map((op) => {
                         const batch = selected.has(s.id) && selected.size > 1
-                          && (op.id === 'trash' || op.id === 'purge')
+                          && (op.id === 'trash' || op.id === 'purge' || op.id === 'migrate')
                         return h('button', {
                           key: op.id, type: 'button',
                           className: `sc-btn sc-btn--sm sc-btn--${op.variant}`,
-                          disabled: op.disabled === true,
+                          disabled: op.disabled === true || Boolean(submitting),
                           'data-batch': batch ? 'true' : undefined,
                           title: batch
                             ? t('hint.multiPick')
-                            : undefined,
+                            : (typeof op.title === 'function' ? op.title() : undefined),
                           onClick: () => onRowAction(op.id, s),
                         },
                         op.label(),
@@ -3602,14 +3659,15 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             visible.length === 0 ? t('pager.none') : `${START}–${END} / ${visible.length}`),
           h('div', { className: 'sc-pager-a' },
             h('button', { type: 'button', className: 'sc-pg', disabled: safePage <= 1, onClick: () => onPage(safePage - 1) }, '‹'),
-            Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-              const n = i + 1
-              return h('button', {
-                key: n, type: 'button', className: 'sc-pg',
-                'aria-current': n === safePage ? 'page' : undefined,
-                onClick: () => onPage(n),
-              }, String(n))
-            }),
+            buildPageList(safePage, totalPages).map((item, idx) => (
+              item === '…'
+                ? h('span', { key: `gap-${idx}`, className: 'sc-pg-gap', 'aria-hidden': true }, '…')
+                : h('button', {
+                  key: item, type: 'button', className: 'sc-pg',
+                  'aria-current': item === safePage ? 'page' : undefined,
+                  onClick: () => onPage(item),
+                }, String(item))
+            )),
             h('button', { type: 'button', className: 'sc-pg', disabled: safePage >= totalPages, onClick: () => onPage(safePage + 1) }, '›'))),
 
         )
@@ -3653,6 +3711,15 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 
     /** 版本记录：与 docs/RELEASE-*.md 同步维护，供版本信息区的更新日志弹层展示。 */
     const VERSION_CHANGELOG = [
+      {
+        version: '1.2.6',
+        date: '2027-01-01',
+        items: [
+          'Host 新增 POST /unarchive 接口实现真取消归档，移除运行中会话的假「停止」按钮',
+          '修复热力图按日筛选、时间范围联动指标与环形图、超过 5 页分页、切筛选隐藏选中防误删与多条 Toast 覆盖',
+          '新增表格行内/批量迁移入口、工作区名/ID 搜索、三态排序、回收站按批次还原/清空与拖拽节流修复',
+        ],
+      },
       {
         version: '1.2.5',
         date: '2026-12-31',
@@ -4158,9 +4225,15 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           onClose()
           selectionStore.remove(done.map((item) => item.id))
           refreshBus.bump()
-          if (done.length > 0) showToast(t('toast.purged', { n: done.length }), 'ok')
-          if (blocked.length > 0) showToast(t('toast.busyBlocked', { n: blocked.length }), 'error')
-          if (done.length === 0 && blocked.length === 0) showToast(t('toast.deleteFailed'), 'error')
+          const parts = []
+          if (done.length > 0) parts.push(t('toast.purged', { n: done.length }))
+          if (blocked.length > 0) parts.push(t('toast.busyBlocked', { n: blocked.length }))
+          if (parts.length === 0) {
+            showToast(t('toast.deleteFailed'), 'error')
+          } else {
+            const tone = blocked.length > 0 ? (done.length > 0 ? 'warn' : 'error') : 'ok'
+            showToast(parts.join(' · '), tone)
+          }
         } catch (failure) {
           setBusy(false)
           setError(failure && failure.code ? failure.code : t('toast.deleteFailed'))
@@ -4239,7 +4312,6 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 
       useEffect(() => {
         const SESSION_DRAG_TYPE = 'application/x-dsh-session'
-        let gate = null
 
         const clearHighlight = () => {
           document.querySelectorAll('.sc-drop-target, .sc-drop-forbidden').forEach((element) => {
@@ -4258,24 +4330,6 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           } catch {
             return false
           }
-        }
-        const onPointerDown = (e) => {
-          if (e.button !== 0) return
-          const target = e.target
-          if (!target || typeof target.closest !== 'function') return
-          if (target.closest('button, input, textarea, select, a, [role="menu"]')) return
-          const row = target.closest('[data-row-key^="session:"]')
-          if (!row) return
-          gate = {
-            id: row.getAttribute('data-row-key').slice('session:'.length),
-            x: e.clientX, y: e.clientY, passed: false,
-          }
-        }
-        const onPointerMove = (e) => {
-          if (!gate || gate.passed) return
-          const dx = e.clientX - gate.x
-          const dy = e.clientY - gate.y
-          if (dx * dx + dy * dy >= 25) gate.passed = true
         }
         const onDragStartCapture = (e) => {
           if (menuOpen()) {
@@ -4358,11 +4412,13 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             dataTransfer.dropEffect = 'none'
           }
           const title = target.title || target.path || workspaceId
-          const changed = info.targetWorkspaceId !== workspaceId || info.valid !== valid || info.idsToMove !== idsToMove
+          const moveKey = idsToMove.join(',')
+          const changed = info.targetWorkspaceId !== workspaceId || info.valid !== valid || info.moveKey !== moveKey
           info.targetWorkspaceId = workspaceId
           info.targetTitle = title
           info.valid = valid
           info.idsToMove = idsToMove
+          info.moveKey = moveKey
           const now = Date.now()
           if (changed || now - info.lastRender > 60) {
             info.lastRender = now
@@ -4399,16 +4455,12 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         }
         const onDragEnd = () => { cleanupDrag() }
 
-        document.addEventListener('pointerdown', onPointerDown, true)
-        document.addEventListener('pointermove', onPointerMove, true)
         document.addEventListener('dragstart', onDragStartCapture, true)
         document.addEventListener('dragstart', onDragStart, false)
         document.addEventListener('dragover', onDragOver, true)
         document.addEventListener('drop', onDrop, true)
         document.addEventListener('dragend', onDragEnd, true)
         return () => {
-          document.removeEventListener('pointerdown', onPointerDown, true)
-          document.removeEventListener('pointermove', onPointerMove, true)
           document.removeEventListener('dragstart', onDragStartCapture, true)
           document.removeEventListener('dragstart', onDragStart, false)
           document.removeEventListener('dragover', onDragOver, true)
@@ -4651,7 +4703,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                 disabled,
                 onClick: () => setMenuOpen((open) => !open),
               },
-                h('span', null, `${Number(values.pageSize)} 条`),
+                h('span', null, t('settings.pageSize.unit', { n: Number(values.pageSize) })),
                 h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M6 9l6 6 6-6' }))),
               menuOpen ? h('div', {
                 ref: pageMenuRef, className: 'sc-set-menu', role: 'listbox', 'aria-label': t('settings.pageSize'),
@@ -4659,7 +4711,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                 key: n, type: 'button', role: 'option', 'aria-selected': Number(values.pageSize) === n ? 'true' : 'false',
                 className: 'sc-set-opt',
                 onClick: () => { setMenuOpen(false); saveField('pageSize', n) },
-              }, `${n} 条`, Number(values.pageSize) === n
+              }, t('settings.pageSize.unit', { n }), Number(values.pageSize) === n
                 ? h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M20 6L9 17l-5-5' }))
                 : null))) : null)),
           h('div', { className: 'sc-set-row sc-set-row--stack' },
@@ -4667,7 +4719,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             h('div', { className: 'sc-set-path' },
               h('span', { className: 'sc-set-path-val', title: trashPath }, trashPath),
               h('button', {
-                type: 'button', className: 'sc-set-reset', style: { marginLeft: 0, flex: 'none' },
+                type: 'button', className: 'sc-set-copy',
                 onClick: copyPath,
               }, copied ? t('settings.copied') : t('settings.copy'))))),
 
@@ -4865,10 +4917,10 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         h('span', { className: 'v' }, t(`hub.overview.${key}.v`)),
         h('span', { className: 'a' }, h('span', { className: `sc-hub-badge-${yes ? 'yes' : 'no'}` }, t(`hub.overview.${key}.a`))))
       const endPunct = String(localeBridge.localeId || '').toLowerCase().startsWith('zh') ? '。' : '.'
-      const svg = (body, size) => h('svg', {
-        width: size || 15, height: size || 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+      const svg = (...children) => h('svg', {
+        width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
         strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
-      }, body)
+      }, ...children)
       return h('section', { className: 'sc-hub-page sc-hub-ov', 'aria-label': t('hub.tab.overview') },
         h('div', { className: 'sc-hub-ovintro' },
           h('p', null,
@@ -4881,12 +4933,12 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
 
         h('h2', { className: 'sc-hub-h' }, t('hub.overview.core')),
         h('div', { className: 'sc-hub-feats' },
-          feature('feat1', svg([h('path', { key: 'p1', d: 'M4 7h16' }), h('path', { key: 'p2', d: 'M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7' }), h('path', { key: 'p3', d: 'M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7' })])),
-          feature('feat2', svg(h('path', { d: 'M5 12h14' }), h('path', { d: 'M13 6l6 6-6 6' }))),
-          feature('feat3', svg(h('path', { d: 'M12 3l8 4v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7z' }), h('path', { d: 'M9 12l2 2 4-4' }))),
-          feature('feat4', svg(h('path', { d: 'M4 6h16' }), h('path', { d: 'M4 12h16' }), h('path', { d: 'M4 18h10' }))),
-          feature('feat5', svg(h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 7v5l3 2' }))),
-          feature('feat6', svg(h('path', { d: 'M4 7h16' }), h('path', { d: 'M8 12h8' }), h('path', { d: 'M10 17h4' })))),
+          feature('feat1', svg(h('path', { key: 'p1', d: 'M4 7h16' }), h('path', { key: 'p2', d: 'M9.5 7V5.2c0-.7.6-1.2 1.3-1.2h2.4c.7 0 1.3.5 1.3 1.2V7' }), h('path', { key: 'p3', d: 'M6.4 7l.8 11.1c.05.8.7 1.4 1.5 1.4h6.6c.8 0 1.45-.6 1.5-1.4L17.6 7' }))),
+          feature('feat2', svg(h('path', { key: 'p1', d: 'M5 12h14' }), h('path', { key: 'p2', d: 'M13 6l6 6-6 6' }))),
+          feature('feat3', svg(h('path', { key: 'p1', d: 'M12 3l8 4v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7z' }), h('path', { key: 'p2', d: 'M9 12l2 2 4-4' }))),
+          feature('feat4', svg(h('path', { key: 'p1', d: 'M4 6h16' }), h('path', { key: 'p2', d: 'M4 12h16' }), h('path', { key: 'p3', d: 'M4 18h10' }))),
+          feature('feat5', svg(h('circle', { key: 'p1', cx: 12, cy: 12, r: 9 }), h('path', { key: 'p2', d: 'M12 7v5l3 2' }))),
+          feature('feat6', svg(h('path', { key: 'p1', d: 'M4 7h16' }), h('path', { key: 'p2', d: 'M8 12h8' }), h('path', { key: 'p3', d: 'M10 17h4' })))),
 
         h('h2', { className: 'sc-hub-h' }, t('hub.overview.ui.title'), h('span', { className: 'n' }, t('hub.overview.ui.hint'))),
         h('div', { className: 'sc-hub-table' },
@@ -5020,13 +5072,22 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       }, [])
 
       useEffect(() => {
-        if (!menuOpen) return undefined
+        if (!menuOpen && !confirmOpen) return undefined
         const onDown = (event) => {
-          if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false)
+          if (menuOpen && menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          if (confirmOpen) setConfirmOpen(false)
+          else if (menuOpen) setMenuOpen(false)
         }
         document.addEventListener('mousedown', onDown)
-        return () => document.removeEventListener('mousedown', onDown)
-      }, [menuOpen])
+        document.addEventListener('keydown', onKey)
+        return () => {
+          document.removeEventListener('mousedown', onDown)
+          document.removeEventListener('keydown', onKey)
+        }
+      }, [menuOpen, confirmOpen])
 
       const pkg = svc.pkg || {}
       const current = pkg.version || ''
@@ -5059,7 +5120,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       const bannerTone = !enabled ? 'warn' : (notice ? notice.tone : '')
       const bannerText = !enabled ? t('hub.banner.disabled') : (notice ? notice.text : '')
 
-      return h('div', { className: 'sc-hub', 'data-plugin-detail': VERSION_PLUGIN_NAME },
+      return h('div', { className: 'sc-hub', 'data-plugin-detail': VERSION_PLUGIN_NAME, 'data-disabled': !enabled ? 'true' : 'false' },
         h('div', { className: 'sc-hub-id' },
           h('span', { className: 'sc-hub-icon', 'aria-hidden': true },
             meta.icon ? h('img', { src: meta.icon, alt: '' }) : h(CleanupIcon, { size: 28 })),
@@ -5121,7 +5182,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
               h('button', { type: 'button', className: 'sc-ver-dialog-x', 'aria-label': t('action.close'), onClick: () => setConfirmOpen(false) }, '×')),
             h('div', { className: 'sc-ver-dialog-body' },
               h('p', { className: 'sc-ver-up-note' }, t('hub.uninstall.desc')),
-              h('p', { className: 'sc-ver-up-note' }, t('hub.uninstall.keep'))),
+              h('div', { className: 'sc-hub-keep' }, t('hub.uninstall.keep'))),
             h('div', { className: 'sc-ver-dialog-foot' },
               h('button', { type: 'button', className: 'sc-ver-action', onClick: () => setConfirmOpen(false) }, t('action.cancel')),
               h('button', { type: 'button', className: 'sc-ver-action', style: { background: 'var(--dsw-alias-state-error-primary)', color: '#fff', borderColor: 'transparent' }, disabled: Boolean(busy), onClick: doUninstall }, t('hub.uninstall.confirm'))))) : null,
@@ -5254,6 +5315,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       const [page, setPage] = useState(1)
       const [dialog, setDialog] = useState(null)
       const [notice, setNotice] = useState(null)
+      const [submitting, setSubmitting] = useState(false)
       const pageSize = prefs.pageSize
       const [scannedAt, setScannedAt] = useState(Date.now())
       const [heatMode, setHeatMode] = useState('sessions')
@@ -5262,13 +5324,15 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       const [customStart, setCustomStart] = useState(null)
       const [customEnd, setCustomEnd] = useState(null)
 
-      // 当前生效的时间范围（快捷区间或自定义）
+      // 当前生效的时间范围（快捷区间或自定义，统一归一化到本地 00:00）
       const { rangeStart, rangeEnd } = useMemo(() => {
         if (rangeMode === 'custom' && customStart !== null) {
           return { rangeStart: customStart, rangeEnd: customEnd ?? customStart }
         }
         const span = { today: 1, '7d': 7, '30d': 30 }[rangeMode] ?? 30
-        const end = Date.now()
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        const end = today.getTime()
         return { rangeStart: end - (span - 1) * 86_400_000, rangeEnd: end }
       }, [rangeMode, customStart, customEnd])
 
@@ -5295,20 +5359,46 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         selectionStore.setSessions(data && Array.isArray(data.sessions) ? data.sessions : [])
       }, [data])
 
-      // 选中项跟随数据变化（被删掉的不该留在集合里）
+      /**
+       * 按当前时间范围过滤后的会话：顶部指标卡、环形图与会话表统一按此口径联动。
+       */
+      const rangedSessions = useMemo(() => {
+        const lo = rangeStart
+        const hi = rangeEnd + 86_400_000 - 1
+        return sessions.filter((s) => {
+          const stamp = s.updatedAt ?? s.createdAt
+          if (typeof stamp !== 'number') return true
+          return stamp >= lo && stamp <= hi
+        })
+      }, [sessions, rangeStart, rangeEnd])
+
+      // 与会话表完全一致的可见集合（严格保持状态筛选与上方环形图 5 状态 1:1 映射）
+      const visibleSessions = useMemo(() => {
+        let list = rangedSessions
+        if (filter) list = list.filter((s) => statusKeyOf(s) === filter)
+        if (query) {
+          const q = query.trim().toLowerCase()
+          if (q !== '') {
+            list = list.filter((s) => `${s.title} ${s.workspaceTitle || ''} ${s.cwd || ''} ${s.id || ''}`.toLowerCase().includes(q))
+          }
+        }
+        return list
+      }, [rangedSessions, filter, query])
+
+      // 选中项跟随当前可见集合收敛：切换筛选/搜索/时间范围或删除后，自动移除不可见 ID 防止误删
       useEffect(() => {
-        const list = data && Array.isArray(data.sessions) ? data.sessions : []
         setSelected((cur) => {
-          const alive = new Set(list.map((s) => s.id))
+          if (cur.size === 0) return cur
+          const alive = new Set(visibleSessions.map((s) => s.id))
           const next = new Set([...cur].filter((id) => alive.has(id)))
           return next.size === cur.size ? cur : next
         })
-      }, [data])
+      }, [visibleSessions, setSelected])
 
       const statusRows = useMemo(() => {
         const counts = { deletable: 0, archived: 0, busy: 0, resident: 0, nolog: 0 }
-        for (const s of sessions) counts[statusKeyOf(s)] += 1
-        const total = sessions.length || 1
+        for (const s of rangedSessions) counts[statusKeyOf(s)] += 1
+        const total = rangedSessions.length || 1
         return STATUS_DEFS.map((def) => ({
           key: def.key,
           label: def.label(),
@@ -5317,19 +5407,24 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           percent: pct(counts[def.key], total),
           count: counts[def.key],
         }))
-      }, [sessions])
+      }, [rangedSessions])
 
       const statusLegendRows = useMemo(() => {
         const visible = statusRows.filter((row) => row.count > 0)
         return visible.length > 0 ? visible : statusRows
       }, [statusRows])
 
+      const rangedSessionBytes = useMemo(() => rangedSessions.reduce((sum, s) => sum + (s.bytes || 0), 0), [rangedSessions])
+      const rangedCacheBytes = useMemo(() => rangedSessions.reduce((sum, s) => sum + (s.cacheBytes || 0), 0), [rangedSessions])
+      const orphanBytes = totals.orphanBytes + totals.orphanCacheBytes
+      const spaceTotal = rangedSessionBytes + rangedCacheBytes + totals.trashBytes + orphanBytes
+
       const spaceRows = useMemo(() => {
         const items = [
-          { key: 'log', label: t('space.log'), bytes: totals.sessionBytes, color: 'var(--sc-accent)' },
-          { key: 'cache', label: t('space.cache'), bytes: totals.sessionCacheBytes, color: 'var(--sc-ok)' },
+          { key: 'log', label: t('space.log'), bytes: rangedSessionBytes, color: 'var(--sc-accent)' },
+          { key: 'cache', label: t('space.cache'), bytes: rangedCacheBytes, color: 'var(--sc-ok)' },
           { key: 'trash', label: t('space.trash'), bytes: totals.trashBytes, color: 'var(--sc-warn)' },
-          { key: 'orphan', label: t('space.orphan'), bytes: totals.orphanBytes + totals.orphanCacheBytes, color: 'var(--sc-faint)' },
+          { key: 'orphan', label: t('space.orphan'), bytes: orphanBytes, color: 'var(--sc-faint)' },
         ]
         const sum = items.reduce((a, b) => a + b.bytes, 0) || 1
         return items.map((item) => ({
@@ -5337,14 +5432,18 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           value: formatBytes(item.bytes),
           percent: pct(item.bytes, sum),
         }))
-      }, [totals])
+      }, [rangedSessionBytes, rangedCacheBytes, totals.trashBytes, orphanBytes])
 
       const spaceLegendRows = useMemo(() => {
         const visible = spaceRows.filter((row) => row.bytes > 0)
         return (visible.length > 0 ? visible : spaceRows).map((row) => ({ ...row, sub: row.value }))
       }, [spaceRows])
 
+      const submittingRef = useRef(false)
       const run = useCallback(async (task, describe) => {
+        if (submittingRef.current) return
+        submittingRef.current = true
+        setSubmitting(true)
         setNotice(null)
         try {
           const result = await task()
@@ -5354,9 +5453,11 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         } catch (failure) {
           setNotice({ tone: 'error', text: failure && failure.code ? failure.code : String(failure) })
         } finally {
+          submittingRef.current = false
+          setSubmitting(false)
           setDialog(null)
         }
-      }, [reload])
+      }, [reload, setSelected])
 
       const toggle = useCallback((id) => {
         setSelected((cur) => {
@@ -5377,18 +5478,27 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
       }, [])
 
       /**
-       * 行内操作。多选时以选中集合为准：只要这一行在选中里，就对整批生效，
+       * 行内操作。多选时以当前可见的选中集合为准：只要这一行在选中里，就对整批生效，
        * 行的操作按钮因此变成「批量操作」的入口。未选中时才只作用这一行。
        */
       const rowAction = useCallback((op, session) => {
-        // 这一行没被选中，或者只选了一行 → 单条语义
+        if (submittingRef.current) return
         const multi = selected.has(session.id) && selected.size > 1
         const targets = multi
-          ? sessions.filter((item) => selected.has(item.id))
+          ? visibleSessions.filter((item) => selected.has(item.id))
           : [session]
         const ids = targets.map((item) => item.id)
+        if (ids.length === 0) return
         const totalBytes = targets.reduce((sum, item) => sum + (item.bytes || 0), 0)
 
+        if (op === 'migrate') {
+          const uniqueWorkspaces = new Set(targets.map((item) => item.workspaceId ? String(item.workspaceId) : ''))
+          const sourceWorkspaceId = uniqueWorkspaces.size === 1 && !uniqueWorkspaces.has('')
+            ? [...uniqueWorkspaces][0]
+            : null
+          uiStore.openPicker({ ids, sourceWorkspaceId })
+          return
+        }
         if (op === 'purge') {
           if (multi) setDialog({ kind: 'purge-batch', sessions: targets })
           else setDialog({ kind: 'purge-one', session })
@@ -5406,9 +5516,16 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           )
           return
         }
-        if (op === 'unarchive') setNotice({ tone: 'ok', text: t('result.needHost') })
-        else if (op === 'stop') setNotice({ tone: 'warn', text: t('result.needHost') })
-      }, [run, selected, sessions])
+        if (op === 'unarchive') {
+          void run(
+            () => postJson('unarchive', { ids: [session.id] }),
+            (r) => {
+              const done = (r.results || []).filter((x) => x.ok)
+              return done.length === 0 ? t('result.none') : t('result.unarchived', { n: done.length })
+            },
+          )
+        }
+      }, [run, selected, visibleSessions])
 
       const sweepOrphans = useCallback(() => {
         void run(() => postJson('sweep', {}), (r) => {
@@ -5435,29 +5552,22 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         setDialog({ kind: 'settings', legacy: true })
       }, [])
 
-      const orphanBytes = totals.orphanBytes + totals.orphanCacheBytes
-      const spaceTotal = totals.sessionBytes + totals.sessionCacheBytes + totals.trashBytes + orphanBytes
-
-      /**
-       * 按当前时间范围过滤后的会话。
-       * 用「createdAt 或 updatedAt 落在范围内」判定，避免把老会话误删。
-       */
-      const rangedSessions = useMemo(() => {
-        const lo = rangeStart
-        const hi = rangeEnd + 86_400_000 - 1
-        return sessions.filter((s) => {
-          const stamp = s.updatedAt ?? s.createdAt
-          if (typeof stamp !== 'number') return true       // 无时间戳的不排除
-          return stamp >= lo && stamp <= hi
-        })
-      }, [sessions, rangeStart, rangeEnd])
-
-      // v1.2.2 指标口径：立即可回收空间、动作入口与辅助信息
+      // v1.2.6 指标口径：会话级指标随当前时间范围联动；回收站副标反映自身批次状态
       const reclaimable = totals.trashBytes + orphanBytes
       const reclaimPercent = spaceTotal > 0 ? Math.round((reclaimable / spaceTotal) * 1000) / 10 : 0
-      const busyCount = statusRows.find((row) => row.key === 'busy')?.count ?? 0
       const archivedCount = statusRows.find((row) => row.key === 'archived')?.count ?? 0
       const idleCount = statusRows.find((row) => row.key === 'resident')?.count ?? 0
+      const averageSessionBytes = rangedSessions.length > 0
+        ? Math.round((rangedSessionBytes + rangedCacheBytes) / rangedSessions.length)
+        : 0
+      const expiredTrashCount = trash.filter((b) => b.purgeable).length
+      const waitingTrashCount = trash.length - expiredTrashCount
+      const activeHeatDate = rangeMode === 'custom' && customStart !== null && (customEnd ?? customStart) === customStart
+        ? formatDay(customStart)
+        : null
+      const rangeChipLabel = rangeMode === 'custom' && customStart !== null
+        ? (activeHeatDate || `${formatDay(rangeStart)} → ${formatDay(rangeEnd)}`)
+        : (rangeMode !== '30d' ? t(`range.${rangeMode}`) : null)
 
       return h('div', { className: 'sc' },
         h(StyleTag),
@@ -5499,6 +5609,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                     setCustomStart(start)
                     setCustomEnd(end)
                     setRangeMode('custom')
+                    setPage(1)
                   },
                 })) : null),
               h('div', { className: 'sc-seg sc-seg--range', role: 'group' },
@@ -5506,7 +5617,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                   .map(([key, label]) => h('button', {
                     key, type: 'button',
                     'aria-pressed': rangeMode === key ? 'true' : 'false',
-                    onClick: () => setRangeMode(key),
+                    onClick: () => { setRangeMode(key); setPage(1) },
                   }, label))))),
 
           notice ? h('div', { className: 'sc-banner', 'data-tone': notice.tone === 'ok' ? 'ok' : 'error', style: { marginBottom: 12 } },
@@ -5535,10 +5646,10 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
               h(EntryMetric, {
                 label: t('stat.trash'),
                 value: t('stat.trash.value', { n: trash.length, size: formatBytes(totals.trashBytes) }),
-                sub: busyCount > 0
-                  ? t('stat.trash.subWarn', { busy: busyCount })
-                  : t('stat.trash.sub', { busy: busyCount }),
-                dotTone: busyCount > 0 ? 'var(--warn)' : 'var(--ok)',
+                sub: trash.length === 0
+                  ? t('stat.trash.subEmpty')
+                  : t('stat.trash.subBatches', { expired: expiredTrashCount, waiting: waitingTrashCount }),
+                dotTone: expiredTrashCount > 0 ? 'var(--warn)' : 'var(--ok)',
                 onClick: () => setDialog({ kind: 'trash' }),
                 expanded: Boolean(dialog && dialog.kind === 'trash'),
               }),
@@ -5554,8 +5665,8 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
               }),
               h(PlainMetric, {
                 label: t('stat.averageTitle'),
-                value: formatBytes(totals.averageSessionBytes ?? 0),
-                sub: t('stat.average.formula', { n: sessions.length }),
+                value: formatBytes(averageSessionBytes),
+                sub: t('stat.average.formula', { n: rangedSessions.length }),
               }),
               h(PlainMetric, {
                 label: t('stat.archived'),
@@ -5571,7 +5682,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                   h('div', { className: 'sc-status-title' },
                     h(StatusIcon),
                     h('h2', { className: 'sc-card-t' }, t('section.status'))),
-                  h('span', { className: 'sc-card-n' }, `${sessions.length}`),
+                  h('span', { className: 'sc-card-n' }, `${rangedSessions.length}`),
                   h('span', { className: 'sc-qwrap' },
                     h('span', { className: 'sc-q', tabIndex: 0, role: 'note' }, '?'),
                     h('span', { className: 'sc-tip', role: 'tooltip' }, t('tip.status')))),
@@ -5581,7 +5692,7 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
                       key: r.key, color: r.color, value: r.count,
                     })),
                     size: 96,
-                    centerTop: String(sessions.length),
+                    centerTop: String(rangedSessions.length),
                     centerSub: t('section.sessions'),
                     hoverKey: hoverStatus,
                     onHoverKey: setHoverStatus,
@@ -5620,41 +5731,54 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
               trashDays: trashActivityDays,
               sessions,
               mode: heatMode,
+              activeDate: activeHeatDate,
               onModeChange: setHeatMode,
               onPickDate: (date) => {
-                // 按日期：把搜索框填成该日期对应的会话标题前缀，起到筛选作用
-                setQuery(date || '')
+                if (!date) return
+                const [y, m, d] = String(date).split('-').map(Number)
+                if (!y || !m || !d) return
+                const dayStart = new Date(y, m - 1, d).getTime()
+                if (activeHeatDate === date) {
+                  setRangeMode('30d')
+                  setCustomStart(null)
+                  setCustomEnd(null)
+                } else {
+                  setCustomStart(dayStart)
+                  setCustomEnd(dayStart)
+                  setRangeMode('custom')
+                }
                 setPage(1)
               },
             })),
 
           // ---------- 会话表 ----------
           h(SessionTable, {
-            sessions: rangedSessions, selected, toggle, toggleAll,
+            sessions: visibleSessions, selected, toggle, toggleAll,
             onToggle: toggle, onToggleAll: toggleAll,
             onRowAction: rowAction,
             filter, onFilter: (v) => { setFilter(v); setPage(1) },
             query, onQuery: (v) => { setQuery(v); setPage(1) },
             sort,
-            onSort: (key) => setSort((cur) => (
-              cur === null || cur.key !== key
-                ? { key, dir: 'asc' }
-                : { key, dir: cur.dir === 'asc' ? 'desc' : 'asc' }
-            )),
+            onSort: (key) => setSort((cur) => {
+              if (cur === null || cur.key !== key) return { key, dir: 'asc' }
+              if (cur.dir === 'asc') return { key, dir: 'desc' }
+              return null
+            }),
             page, pageSize, onPage: setPage,
-            rangeLabel: rangeMode === 'custom' ? null : t(`range.${rangeMode}`),
-            onClearRange: () => setRangeMode('30d'),
+            rangeLabel: rangeChipLabel,
+            onClearRange: () => { setRangeMode('30d'); setCustomStart(null); setCustomEnd(null); setPage(1) },
+            submitting,
           }),
           ui.toast ? h(Toast, { toast: ui.toast, onClose: uiStore.clearToast, inline: true }) : null),
 
         // ---------- 弹窗：孤儿残留 ----------
         dialog && dialog.kind === 'orphan' ? h(Modal, {
           title: t('stat.orphan'), meta: formatBytes(orphanBytes),
-          onClose: () => setDialog(null),
+          onClose: () => { if (!submitting) setDialog(null) },
           footer: [
-            h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
+            h('button', { key: 'c', type: 'button', className: 'sc-btn', disabled: submitting, onClick: () => setDialog(null) }, t('action.cancel')),
             h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--primary',
-              disabled: orphanBytes === 0, onClick: sweepOrphans }, t('action.sweep')),
+              disabled: orphanBytes === 0 || submitting, onClick: sweepOrphans }, t('action.sweep')),
           ],
         },
         h('div', { className: 'sc-warnbox', style: { background: 'var(--sc-tint-accent)', borderColor: 'color-mix(in srgb, var(--sc-accent) 30%, transparent)' } },
@@ -5663,20 +5787,21 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
           h(KvRow, { label: t('orphan.dirs'), value: `${orphans.length} · ${formatBytes(totals.orphanBytes)}`, percent: orphans.length ? 100 : 0, color: 'var(--sc-accent)' }),
           h(KvRow, { label: t('orphan.caches'), value: `${orphanCaches.length} · ${formatBytes(totals.orphanCacheBytes)}`, percent: orphanCaches.length ? 100 : 0, color: 'var(--sc-ok)' }))) : null,
 
-        // ---------- 弹窗：回收站 ----------
+        // ---------- 弹窗：回收站（支持汇总与按批次单条还原/清空） ----------
         dialog && dialog.kind === 'trash' ? h(Modal, {
           title: t('stat.trash'), meta: `${trash.length} · ${formatBytes(totals.trashBytes)}`,
-          onClose: () => setDialog(null),
+          wide: trash.length > 0,
+          onClose: () => { if (!submitting) setDialog(null) },
           footer: [
-            h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.close')),
+            h('button', { key: 'c', type: 'button', className: 'sc-btn', disabled: submitting, onClick: () => setDialog(null) }, t('action.close')),
             h('button', { key: 'restore', type: 'button', className: 'sc-btn sc-btn--danger-ghost',
-              disabled: trash.length === 0,
+              disabled: trash.length === 0 || submitting,
               onClick: () => {
                 const ids = trash.flatMap((b) => b.entries.map((e) => e.id))
                 void run(() => postJson('restore', { ids }), (r) => t('result.restored', { n: (r.results || []).filter((x) => x.ok).length }))
               } }, t('action.restore')),
             h('button', { key: 'purge', type: 'button', className: 'sc-btn sc-btn--danger',
-              disabled: !trash.some((b) => b.purgeable),
+              disabled: !trash.some((b) => b.purgeable) || submitting,
               onClick: () => {
                 const stamps = trash.filter((b) => b.purgeable).map((b) => b.stamp)
                 void run(() => postJson('empty-trash', { stamps }), (r) => {
@@ -5691,16 +5816,40 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
         h('div', { className: 'sc-kv' },
           h(KvRow, {
             label: t('trash.waiting'),
-            value: `${trash.filter((b) => !b.purgeable).length} · ${formatBytes(trash.filter((b) => !b.purgeable).reduce((a, b) => a + b.bytes, 0))}`,
-            percent: trash.length ? pct(trash.filter((b) => !b.purgeable).length, trash.length) : 0,
+            value: `${waitingTrashCount} · ${formatBytes(trash.filter((b) => !b.purgeable).reduce((a, b) => a + b.bytes, 0))}`,
+            percent: trash.length ? pct(waitingTrashCount, trash.length) : 0,
             color: 'var(--sc-ok)',
           }),
           h(KvRow, {
             label: t('trash.expired'),
-            value: `${trash.filter((b) => b.purgeable).length} · ${formatBytes(trash.filter((b) => b.purgeable).reduce((a, b) => a + b.bytes, 0))}`,
-            percent: trash.length ? pct(trash.filter((b) => b.purgeable).length, trash.length) : 0,
+            value: `${expiredTrashCount} · ${formatBytes(trash.filter((b) => b.purgeable).reduce((a, b) => a + b.bytes, 0))}`,
+            percent: trash.length ? pct(expiredTrashCount, trash.length) : 0,
             color: 'var(--sc-danger)',
-          }))) : null,
+          })),
+        trash.length > 0 ? h('div', { className: 'sc-trash-list' },
+          trash.map((batch) => {
+            const batchIds = (batch.entries || []).map((e) => e.id)
+            const firstTitle = batch.entries && batch.entries[0] ? (batch.entries[0].title || batch.entries[0].id) : batch.stamp
+            const batchLabel = batchIds.length > 1 ? `${firstTitle} (+${batchIds.length - 1})` : firstTitle
+            return h('div', { key: batch.stamp, className: 'sc-trash-row' },
+              h('div', { className: 'sc-trash-main' },
+                h('span', { className: 'sc-trash-t', title: batchLabel }, batchLabel),
+                h('span', { className: 'sc-trash-s' }, `${batch.stamp} · ${t('trash.batchMeta', { n: batchIds.length, size: formatBytes(batch.bytes || 0) })}`)),
+              h('span', { className: 'sc-days', 'data-ready': batch.purgeable ? 'true' : 'false' },
+                batch.purgeable ? t('retention.purgeable') : t('retention.wait', { days: batch.remainingDays })),
+              h('div', { className: 'sc-trash-a', style: { flex: '0 0 auto' } },
+                h('button', {
+                  type: 'button', className: 'sc-btn sc-btn--sm', disabled: submitting || batchIds.length === 0,
+                  onClick: () => void run(() => postJson('restore', { ids: batchIds }), (r) => t('result.restored', { n: (r.results || []).filter((x) => x.ok).length })),
+                }, t('action.restore')),
+                h('button', {
+                  type: 'button', className: 'sc-btn sc-btn--sm sc-btn--danger-ghost', disabled: submitting || !batch.purgeable,
+                  onClick: () => void run(() => postJson('empty-trash', { stamps: [batch.stamp] }), (r) => {
+                    const bytes = (r.results || []).filter((x) => x.ok).reduce((a, x) => a + (x.bytes || 0), 0)
+                    return t('result.purged', { size: formatBytes(bytes) })
+                  }),
+                }, t('trash.purgeOne'))))
+          })) : null) : null,
 
         // ---------- 弹窗：直接删除 ----------
         // 直接删除确认：单条与批量共用一个弹窗，targets 为 1 时就是单条。
@@ -5715,10 +5864,10 @@ button.sc-heat-cell:hover{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sc-acce
             meta: targets.length > 1
               ? t('purge.metaMany', { n: targets.length, size: formatBytes(bytes) })
               : formatBytes(bytes),
-            onClose: () => setDialog(null),
+            onClose: () => { if (!submitting) setDialog(null) },
             footer: [
-              h('button', { key: 'c', type: 'button', className: 'sc-btn', onClick: () => setDialog(null) }, t('action.cancel')),
-              h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger',
+              h('button', { key: 'c', type: 'button', className: 'sc-btn', disabled: submitting, onClick: () => setDialog(null) }, t('action.cancel')),
+              h('button', { key: 'ok', type: 'button', className: 'sc-btn sc-btn--danger', disabled: submitting,
                 onClick: () => void run(
                   () => postJson('purge', { ids }),
                   (r) => {

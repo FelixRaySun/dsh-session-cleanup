@@ -588,6 +588,28 @@ export function apply(ctx, config = {}) {
   }
 
   /**
+   * 取消归档会话：走官方 API，durable 且实时广播。
+   * @param {string[]} ids - 会话 id。
+   * @returns {Promise<any>} 逐条结果。
+   */
+  const unarchiveSessions = async (ids) => {
+    const results = []
+    for (const id of ids.map(String)) {
+      if (!ctx.workspaceRegistry.archivedSessionIds.includes(id)) {
+        results.push({ id, ok: false, code: 'not-archived' })
+        continue
+      }
+      try {
+        await ctx.workspaceRegistry.unarchiveSession(id)
+        results.push({ id, ok: true })
+      } catch (error) {
+        results.push({ id, ok: false, code: 'failed', message: String(error && error.message ? error.message : error) })
+      }
+    }
+    return { ok: true, results }
+  }
+
+  /**
    * 清理孤儿：磁盘上有、注册表里没有的日志目录，以及没有对应日志的投影缓存。
    * @returns {Promise<any>} 逐条结果。
    */
@@ -778,6 +800,14 @@ export function apply(ctx, config = {}) {
             return
           }
           sendJson(res, 200, await exclusive(() => migrateSessions(ids, targetWorkspaceId)))
+          return
+        }
+        if (method === 'unarchive') {
+          if (ids.length === 0) {
+            sendJson(res, 400, { ok: false, code: 'empty' })
+            return
+          }
+          sendJson(res, 200, await exclusive(() => unarchiveSessions(ids)))
           return
         }
         if (method === 'sweep') {
